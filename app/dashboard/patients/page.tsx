@@ -63,7 +63,7 @@ export default function PatientsPage() {
 
     try {
       const res = await fetch("/api/patients");
-      if (!res.ok) throw new Error("Failed to load patients");
+      if (!res.ok) throw new Error("Error al cargar pacientes");
 
       const data = await res.json();
       const mapped = (data.patients ?? []).map(toPatient);
@@ -78,7 +78,7 @@ export default function PatientsPage() {
       }
     } catch (err) {
       console.error("[patients] Failed to fetch:", err);
-      setError(err instanceof Error ? err.message : "Failed to load patients");
+      setError(err instanceof Error ? err.message : "Error al cargar pacientes");
     } finally {
       setLoading(false);
     }

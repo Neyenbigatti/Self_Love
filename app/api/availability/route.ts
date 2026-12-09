@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       (data.dayOfWeek !== undefined && data.specificDate !== undefined) ||
       (data.dayOfWeek === undefined && data.specificDate === undefined)
     ) {
-      return badRequest('Exactly one of dayOfWeek or specificDate is required');
+      return badRequest('Se requiere exactamente uno entre dayOfWeek o specificDate');
     }
 
     // ── Infer isAvailable from type if not provided ─────────────────────────

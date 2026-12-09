@@ -35,7 +35,7 @@ export async function PATCH(
       .limit(1);
 
     if (!existing) {
-      return notFound('Availability entry not found');
+      return notFound('Horario no encontrado');
     }
 
     // ── Build update ────────────────────────────────────────────────────────
@@ -118,7 +118,7 @@ export async function DELETE(
       .limit(1);
 
     if (!existing) {
-      return notFound('Availability entry not found');
+      return notFound('Horario no encontrado');
     }
 
     await db.delete(availability).where(eq(availability.id, id));

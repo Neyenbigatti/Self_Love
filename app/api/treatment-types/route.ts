@@ -29,7 +29,7 @@ export async function GET(request: Request) {
     } else if (user.role === 'professional') {
       targetProfessionalId = user.id;
     } else {
-      return badRequest('professionalId is required for patients');
+      return badRequest('professionalId es obligatorio para pacientes');
     }
 
     const conditions = [eq(treatmentTypes.professionalId, targetProfessionalId)];
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
       .limit(1);
 
     if (existing) {
-      return conflict('A treatment type with this name already exists');
+      return conflict('Ya existe un tratamiento con este nombre');
     }
 
     const id = randomUUID();

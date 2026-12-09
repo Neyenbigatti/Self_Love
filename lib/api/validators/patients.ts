@@ -5,9 +5,9 @@ export const searchPatientsSchema = z.object({
 });
 
 export const createPatientSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Invalid email address'),
-  phone: z.string().min(1, 'Phone is required'),
+  name: z.string().min(1, 'El nombre es obligatorio'),
+  email: z.string().email('Email inválido'),
+  phone: z.string().min(1, 'El teléfono es obligatorio'),
   dateOfBirth: z.string().optional(),
   gender: z.enum(['male', 'female', 'other']).optional(),
   address: z.string().optional(),

@@ -56,7 +56,7 @@ export async function GET(
       .limit(1);
 
     if (!appointment) {
-      return notFound('Appointment not found');
+      return notFound('Turno no encontrado');
     }
 
     // Ownership check
@@ -102,7 +102,7 @@ export async function PATCH(
       .limit(1);
 
     if (!existing) {
-      return notFound('Appointment not found');
+      return notFound('Turno no encontrado');
     }
 
     // Ownership check
@@ -212,7 +212,7 @@ export async function DELETE(
       .limit(1);
 
     if (!existing) {
-      return notFound('Appointment not found');
+      return notFound('Turno no encontrado');
     }
 
     if (existing.professionalId !== user.id) {

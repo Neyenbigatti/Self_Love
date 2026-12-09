@@ -36,7 +36,7 @@ export async function PATCH(
       .limit(1);
 
     if (!existing) {
-      return notFound('Clinical note not found');
+      return notFound('Nota clínica no encontrada');
     }
 
     const body = await request.json();
@@ -107,7 +107,7 @@ export async function DELETE(
       .limit(1);
 
     if (!existing) {
-      return notFound('Clinical note not found');
+      return notFound('Nota clínica no encontrada');
     }
 
     // ── Delete note ─────────────────────────────────────────────────────────

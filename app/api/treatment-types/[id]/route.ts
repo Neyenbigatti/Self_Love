@@ -28,7 +28,7 @@ export async function PATCH(
       .limit(1);
 
     if (!existing) {
-      return notFound('Treatment type not found');
+      return notFound('Tipo de tratamiento no encontrado');
     }
 
     if (existing.professionalId !== user.id) {
@@ -102,7 +102,7 @@ export async function DELETE(
       .limit(1);
 
     if (!existing) {
-      return notFound('Treatment type not found');
+      return notFound('Tipo de tratamiento no encontrado');
     }
 
     if (existing.professionalId !== user.id) {

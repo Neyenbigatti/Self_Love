@@ -14,7 +14,7 @@ export const createAvailabilitySchema = z
   .refine(
     (data) => data.dayOfWeek !== undefined || data.specificDate !== undefined,
     {
-      message: 'Either dayOfWeek or specificDate is required',
+      message: 'Se requiere dayOfWeek o specificDate',
       path: ['dayOfWeek'],
     },
   );

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/accordion";
 import type { TreatmentRecord } from "@/lib/types";
 import { format } from "date-fns";
+import { es } from "date-fns/locale";
 
 interface TreatmentHistoryTabProps {
   treatments: TreatmentRecord[];
@@ -49,7 +50,7 @@ export function TreatmentHistoryTab({ treatments }: TreatmentHistoryTabProps) {
               <div>
                 <p className="font-medium">{treatment.treatment}</p>
                 <p className="text-sm text-muted-foreground">
-                  {format(treatment.date, "MMMM d, yyyy")}
+                  {format(treatment.date, "d 'de' MMMM 'de' yyyy", { locale: es })}
                 </p>
               </div>
             </div>

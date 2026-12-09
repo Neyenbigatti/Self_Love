@@ -6,6 +6,7 @@ import {
   startOfWeek, endOfWeek, addDays, format, isSameDay,
   parseISO,
 } from 'date-fns'
+import { es } from 'date-fns/locale'
 import { StatsCard } from '@/components/dashboard/stats-card'
 import { AppointmentsTable } from '@/components/dashboard/appointments-table'
 import { WeeklySchedule } from '@/components/dashboard/weekly-schedule'
@@ -160,7 +161,7 @@ function buildWeeklySchedule(
     }
 
     days.push({
-      day: format(day, 'EEE'),
+      day: format(day, 'EEE', { locale: es }),
       date: format(day, 'd'),
       isToday,
       slots,
@@ -282,7 +283,7 @@ export default function DashboardPage() {
       ].every((r) => r.ok)
 
       if (!allOk) {
-        throw new Error('Failed to load dashboard data')
+        throw new Error('Error al cargar los datos del panel')
       }
 
       const meData = await meRes.json()
@@ -308,7 +309,7 @@ export default function DashboardPage() {
       setWeeklyScheduleData(schedule)
     } catch (err) {
       console.error('[dashboard] Failed to load:', err)
-      setError(err instanceof Error ? err.message : 'Failed to load dashboard')
+      setError(err instanceof Error ? err.message : 'Error al cargar el panel')
     } finally {
       setLoading(false)
     }

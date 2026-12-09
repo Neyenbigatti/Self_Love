@@ -15,8 +15,8 @@ const fieldTypeEnum = z.enum([
 // ─── TemplateConfig schema ──────────────────────────────────────────────────────
 
 export const templateConfigFieldSchema = z.object({
-  key: z.string().min(1, 'Field key is required'),
-  label: z.string().min(1, 'Field label is required'),
+  key: z.string().min(1, 'La clave del campo es obligatoria'),
+  label: z.string().min(1, 'La etiqueta del campo es obligatoria'),
   type: fieldTypeEnum,
   options: z.array(z.string()).optional(),
   required: z.boolean().optional(),
@@ -26,8 +26,8 @@ export const templateConfigFieldSchema = z.object({
 });
 
 export const templateConfigSectionSchema = z.object({
-  id: z.string().min(1, 'Section id is required'),
-  title: z.string().min(1, 'Section title is required'),
+  id: z.string().min(1, 'El id de la sección es obligatorio'),
+  title: z.string().min(1, 'El título de la sección es obligatorio'),
   fields: z.array(templateConfigFieldSchema).min(1, 'Section must have at least one field'),
 });
 
@@ -48,9 +48,9 @@ export const templateConfigSchema = z.object({
 export const createExplorationTemplateSchema = z.object({
   slug: z
     .string()
-    .min(1, 'Slug is required')
+    .min(1, 'El identificador es obligatorio')
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase kebab-case'),
-  name: z.string().min(1, 'Name is required'),
+  name: z.string().min(1, 'El nombre es obligatorio'),
   description: z.string().optional(),
   config: templateConfigSchema,
   isActive: z.boolean().optional(),
@@ -61,7 +61,7 @@ export const createExplorationTemplateSchema = z.object({
 // The caller restricts slug changes for system templates at the route level.
 
 export const updateExplorationTemplateSchema = z.object({
-  name: z.string().min(1, 'Name is required').optional(),
+  name: z.string().min(1, 'El nombre es obligatorio').optional(),
   description: z.string().optional(),
   config: templateConfigSchema.optional(),
   isActive: z.boolean().optional(),

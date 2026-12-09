@@ -41,12 +41,12 @@ export async function GET(
       .limit(1);
 
     if (!row) {
-      return notFound('Template not found');
+      return notFound('Plantilla no encontrada');
     }
 
     // Ownership check: system templates are visible to all; others must belong
     if (!row.isSystem && row.professionalId !== user.id) {
-      return notFound('Template not found');
+      return notFound('Plantilla no encontrada');
     }
 
     return NextResponse.json({
@@ -85,12 +85,12 @@ export async function PUT(
       .limit(1);
 
     if (!existing) {
-      return notFound('Template not found');
+      return notFound('Plantilla no encontrada');
     }
 
     // ── Ownership check ────────────────────────────────────────────────────
     if (!existing.isSystem && existing.professionalId !== user.id) {
-      return notFound('Template not found');
+      return notFound('Plantilla no encontrada');
     }
 
     const body = await request.json();

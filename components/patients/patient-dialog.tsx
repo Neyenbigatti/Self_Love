@@ -28,6 +28,7 @@ import {
 import { CalendarIcon, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { es } from "date-fns/locale";
 import type { Patient } from "@/lib/types";
 
 interface PatientDialogProps {
@@ -208,7 +209,7 @@ export function PatientDialog({
                     )}
                   >
                     <CalendarIcon className="mr-2 size-4" />
-                    {dateOfBirth ? format(dateOfBirth, "PPP") : "Seleccionar fecha"}
+                    {dateOfBirth ? format(dateOfBirth, "PPP", { locale: es }) : "Seleccionar fecha"}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">

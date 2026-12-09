@@ -6,7 +6,7 @@ import { dateStringSchema } from './common';
 
 export const photoSchema = z.object({
   angle: z.enum(['front', 'left', 'right', 'up', 'down']),
-  url: z.string().min(1, 'Photo URL is required'),
+  url: z.string().min(1, 'La URL de la foto es obligatoria'),
   originalName: z.string().optional(),
   mimeType: z.string().optional(),
   fileSize: z.number().int().positive().optional(),
@@ -17,7 +17,7 @@ export const photoSchema = z.object({
 // If templateId is provided, store in responses and null out legacy columns.
 
 export const createExplorationSchema = z.object({
-  patientId: z.string().min(1, 'Patient is required'),
+  patientId: z.string().min(1, 'El paciente es obligatorio'),
   date: dateStringSchema,
   skinEvaluation: z.record(z.unknown()).optional(),
   facialAnalysis: z.record(z.unknown()).optional(),

@@ -1,6 +1,7 @@
 "use client";
 
 import { format } from "date-fns";
+import { es } from "date-fns/locale";
 import { Calendar, Clock, Upload, MapPin, XCircle } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -89,8 +90,8 @@ export function AppointmentCard({
             </div>
             <div>
               <p className="font-medium text-foreground">
-                <span className="sm:hidden">{format(appointment.date, "EEE d MMM")}</span>
-                <span className="hidden sm:inline">{format(appointment.date, "EEEE, MMMM d, yyyy")}</span>
+                <span className="sm:hidden">{format(appointment.date, "EEE d MMM", { locale: es })}</span>
+                <span className="hidden sm:inline">{format(appointment.date, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}</span>
               </p>
             </div>
           </div>
@@ -115,7 +116,7 @@ export function AppointmentCard({
                 Cosmética Lu
               </p>
               <p className="text-xs text-muted-foreground">
-                Calle 50 entre 128 y 129 N°: 9999
+                Calle 50 entre 128 y 129 N°: 1374
               </p>
             </div>
           </div>

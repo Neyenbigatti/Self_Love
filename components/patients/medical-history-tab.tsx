@@ -38,9 +38,9 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
         <CardHeader className="pb-2">
           <div className="flex items-center gap-2">
             <AlertCircle className="size-5 text-destructive" />
-            <CardTitle className="text-base">Allergies</CardTitle>
+            <CardTitle className="text-base">Alergias</CardTitle>
           </div>
-          <CardDescription>Known allergies and sensitivities</CardDescription>
+          <CardDescription>Alergias y sensibilidades conocidas</CardDescription>
         </CardHeader>
         <CardContent>
           {history.allergies.length > 0 ? (
@@ -52,7 +52,7 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No known allergies</p>
+            <p className="text-sm text-muted-foreground">Sin alergias conocidas</p>
           )}
         </CardContent>
       </Card>
@@ -61,9 +61,9 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
         <CardHeader className="pb-2">
           <div className="flex items-center gap-2">
             <Pill className="size-5 text-accent" />
-            <CardTitle className="text-base">Current Medications</CardTitle>
+            <CardTitle className="text-base">Medicación actual</CardTitle>
           </div>
-          <CardDescription>Medications currently being taken</CardDescription>
+          <CardDescription>Medicamentos que toma actualmente</CardDescription>
         </CardHeader>
         <CardContent>
           {history.medications.length > 0 ? (
@@ -75,7 +75,7 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No current medications</p>
+            <p className="text-sm text-muted-foreground">Sin medicación actual</p>
           )}
         </CardContent>
       </Card>
@@ -84,7 +84,7 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
         <CardHeader className="pb-2">
           <div className="flex items-center gap-2">
             <Heart className="size-5 text-pink-500" />
-            <CardTitle className="text-base">Medical Conditions</CardTitle>
+            <CardTitle className="text-base">Condiciones médicas</CardTitle>
           </div>
           <CardDescription>Existing health conditions</CardDescription>
         </CardHeader>
@@ -98,7 +98,7 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No known conditions</p>
+            <p className="text-sm text-muted-foreground">Sin condiciones conocidas</p>
           )}
         </CardContent>
       </Card>
@@ -107,7 +107,7 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
         <CardHeader className="pb-2">
           <div className="flex items-center gap-2">
             <Syringe className="size-5 text-blue-500" />
-            <CardTitle className="text-base">Previous Treatments</CardTitle>
+            <CardTitle className="text-base">Tratamientos previos</CardTitle>
           </div>
           <CardDescription>Prior aesthetic treatments elsewhere</CardDescription>
         </CardHeader>
@@ -122,7 +122,7 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              No previous treatments recorded
+              Sin tratamientos previos registrados
             </p>
           )}
         </CardContent>

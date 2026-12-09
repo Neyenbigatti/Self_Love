@@ -31,6 +31,27 @@ const conditionColors = {
   severe: "bg-red-500/30 border-red-500 hover:bg-red-500/40",
 };
 
+// Stored values stay in English; this map only translates what the user sees.
+const treatmentLabels: Record<string, string> = {
+  "Botox": "Botox",
+  "Dermal Fillers": "Rellenos dérmicos",
+  "Chemical Peel": "Peeling químico",
+  "Microneedling": "Microneedling",
+  "Laser Treatment": "Tratamiento láser",
+  "PRP Therapy": "Terapia PRP",
+  "Mesotherapy": "Mesoterapia",
+  "Radiofrequency": "Radiofrecuencia",
+  "Thread Lift": "Hilos tensores",
+  "Hydrafacial": "Hydrafacial",
+};
+
+const conditionLabels: Record<string, string> = {
+  normal: "Normal",
+  mild: "Leve",
+  moderate: "Moderada",
+  severe: "Severa",
+};
+
 const treatmentOptions = [
   "Botox",
   "Dermal Fillers",
@@ -100,7 +121,7 @@ export function FacialDiagram({ analysis, selectedZone, onSelectZone }: FacialDi
           {(["normal", "mild", "moderate", "severe"] as const).map((condition) => (
             <div key={condition} className="flex items-center gap-2">
               <div className={cn("size-3 rounded border", conditionColors[condition].split(" ").slice(0, 2).join(" "))} />
-              <span className="text-sm capitalize text-muted-foreground">{condition}</span>
+              <span className="text-sm text-muted-foreground">{conditionLabels[condition]}</span>
             </div>
           ))}
         </div>
@@ -156,8 +177,8 @@ export function ZoneDetailForm({ zone, data, onChange }: ZoneDetailFormProps) {
             {(["normal", "mild", "moderate", "severe"] as const).map((condition) => (
               <div key={condition} className="flex items-center gap-2">
                 <RadioGroupItem value={condition} id={`${zone}-${condition}`} />
-                <Label htmlFor={`${zone}-${condition}`} className="capitalize cursor-pointer">
-                  {condition}
+                <Label htmlFor={`${zone}-${condition}`} className="cursor-pointer">
+                  {conditionLabels[condition]}
                 </Label>
               </div>
             ))}
@@ -198,7 +219,7 @@ export function ZoneDetailForm({ zone, data, onChange }: ZoneDetailFormProps) {
                 .filter((t) => !data.recommendedTreatments.includes(t))
                 .map((treatment) => (
                   <SelectItem key={treatment} value={treatment}>
-                    {treatment}
+                    {treatmentLabels[treatment] ?? treatment}
                   </SelectItem>
                 ))}
             </SelectContent>
@@ -211,7 +232,7 @@ export function ZoneDetailForm({ zone, data, onChange }: ZoneDetailFormProps) {
                   key={treatment}
                   className="inline-flex items-center gap-1 px-2 py-1 bg-accent text-accent-foreground rounded-md text-sm"
                 >
-                  {treatment}
+                  {treatmentLabels[treatment] ?? treatment}
                   <button
                     type="button"
                     onClick={() =>
@@ -225,7 +246,7 @@ export function ZoneDetailForm({ zone, data, onChange }: ZoneDetailFormProps) {
                     <svg className="size-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
-                    <span className="sr-only">Eliminar {treatment}</span>
+                    <span className="sr-only">Eliminar {treatmentLabels[treatment] ?? treatment}</span>
                   </button>
                 </span>
               ))}

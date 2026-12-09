@@ -102,7 +102,7 @@ export async function POST(request: Request) {
       .limit(1);
 
     if (existing) {
-      return conflict('A patient with this email already exists');
+      return conflict('Ya existe un paciente con este email');
     }
 
     // ── Create patient (no password_hash — record-only, no login) ───────────

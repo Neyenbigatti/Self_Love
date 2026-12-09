@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/accordion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
+import { es } from "date-fns/locale";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -417,7 +418,8 @@ export function ExplorationsTab({
                     <p className="font-medium">
                       {format(
                         new Date(exp.date + "T00:00:00"),
-                        "MMMM d, yyyy",
+                        "d 'de' MMMM 'de' yyyy",
+ { locale: es },
                       )}
                     </p>
                     {isV2(exp) ? (

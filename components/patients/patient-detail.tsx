@@ -26,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import type { Patient, TreatmentRecord } from "@/lib/types";
 import { format, differenceInYears } from "date-fns";
+import { es } from "date-fns/locale";
 import { MedicalHistoryTab } from "./medical-history-tab";
 import { TreatmentHistoryTab } from "./treatment-history-tab";
 import { ExplorationsTab } from "./explorations-tab";
@@ -161,7 +162,7 @@ export function PatientDetail({
                   <CardContent className="pt-4">
                     <div className="text-2xl font-bold">
                       {patient.lastVisit
-                        ? format(patient.lastVisit, "MMM d")
+                        ? format(patient.lastVisit, "d MMM", { locale: es })
                         : "-"}
                     </div>
                     <p className="text-sm text-muted-foreground">Última Visita</p>
@@ -197,7 +198,7 @@ export function PatientDetail({
                           <div>
                             <p className="font-medium">{treatment.treatment}</p>
                             <p className="text-sm text-muted-foreground">
-                              {format(treatment.date, "MMMM d, yyyy")}
+                              {format(treatment.date, "d 'de' MMMM 'de' yyyy", { locale: es })}
                             </p>
                           </div>
                           <Badge variant="secondary">

@@ -114,7 +114,7 @@ export async function POST(request: Request) {
         return badRequest('patientId must match your session');
       }
       if (typeof rawBody.professionalId !== 'string' || !rawBody.professionalId.trim()) {
-        return badRequest('professionalId is required for patients');
+        return badRequest('professionalId es obligatorio para pacientes');
       }
       patientId = user.id;
       professionalId = rawBody.professionalId.trim();

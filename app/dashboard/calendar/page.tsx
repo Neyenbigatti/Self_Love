@@ -106,15 +106,15 @@ export default function CalendarPage() {
       const res = await fetch(`/api/appointments/${id}`, { method: 'DELETE' });
       if (!res.ok) {
         const err = await res.json();
-        console.error('Failed to delete appointment:', err);
+        console.error('Error al eliminar el turno:', err);
         toast.error(err?.error || 'Error al eliminar el turno');
         return;
       }
       setAppointments((prev) => prev.filter((apt) => apt.id !== id));
       toast.success('Turno eliminado');
     } catch (err) {
-      console.error('Failed to delete appointment:', err);
-      toast.error('Failed to delete appointment');
+      console.error('Error al eliminar el turno:', err);
+      toast.error('Error al eliminar el turno');
     }
   };
 

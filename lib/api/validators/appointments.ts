@@ -6,7 +6,7 @@ import { BOOKING_WINDOW_DAYS } from '@/lib/constants';
 export const createAppointmentSchema = z
   .object({
     patientId: uuidSchema,
-    treatmentType: z.string().min(1, 'Treatment type is required'),
+    treatmentType: z.string().min(1, 'El tipo de tratamiento es obligatorio'),
     treatmentTypeId: z.string().optional(),
     date: dateStringSchema,
     startTime: timeStringSchema,

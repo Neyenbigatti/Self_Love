@@ -79,14 +79,14 @@ export default function ClinicalHistoryPage() {
     const load = async () => {
       try {
         const res = await fetch("/api/patients");
-        if (!res.ok) throw new Error("Failed to load patients");
+        if (!res.ok) throw new Error("Error al cargar pacientes");
         const data = await res.json();
         if (!cancelled) {
           setPatients((data.patients ?? []).map(toPatient));
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load patients");
+          setError(err instanceof Error ? err.message : "Error al cargar pacientes");
         }
       } finally {
         if (!cancelled) setLoadingPatients(false);
@@ -107,7 +107,7 @@ export default function ClinicalHistoryPage() {
         `/api/patients/${encodeURIComponent(patient.id)}/clinical-history`,
       );
 
-      let errorMessage = "Failed to load clinical history";
+      let errorMessage = "Error al cargar el historial clínico";
       if (!res.ok) {
         try {
           const errBody = await res.json();
@@ -122,7 +122,7 @@ export default function ClinicalHistoryPage() {
       setClinicalData(data);
     } catch (err) {
       setHistoryError(
-        err instanceof Error ? err.message : "Failed to load clinical history",
+        err instanceof Error ? err.message : "Error al cargar el historial clínico",
       );
     } finally {
       setLoadingHistory(false);
@@ -338,7 +338,7 @@ export default function ClinicalHistoryPage() {
                         className="flex items-center justify-between p-3 bg-muted/50 rounded-lg text-sm"
                       >
                         <span className="font-medium">
-                          {new Date(exp.date + "T00:00:00").toLocaleDateString("en-US", {
+                          {new Date(exp.date + "T00:00:00").toLocaleDateString("es-AR", {
                             year: "numeric",
                             month: "long",
                             day: "numeric",
@@ -346,7 +346,7 @@ export default function ClinicalHistoryPage() {
                         </span>
                         <span className="text-muted-foreground">
                           {exp.photos.length} photo(s)
-                          {exp.skinEvaluation ? " · Skin eval" : ""}
+                          {exp.skinEvaluation ? " · Eval. de piel" : ""}
                           {exp.facialAnalysis ? " · Facial analysis" : ""}
                         </span>
                       </div>

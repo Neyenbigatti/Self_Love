@@ -12,38 +12,50 @@ import { cn } from "@/lib/utils";
 import type { SkinEvaluationData } from "@/lib/types";
 
 const skinTypes = [
-  { value: "I", label: "Type I - Very Fair", description: "Always burns, never tans" },
-  { value: "II", label: "Type II - Fair", description: "Burns easily, tans minimally" },
-  { value: "III", label: "Type III - Medium", description: "Sometimes burns, tans gradually" },
-  { value: "IV", label: "Type IV - Olive", description: "Rarely burns, tans easily" },
-  { value: "V", label: "Type V - Brown", description: "Very rarely burns, tans very easily" },
-  { value: "VI", label: "Type VI - Dark Brown/Black", description: "Never burns, tans very easily" },
+  { value: "I", label: "Tipo I - Muy clara", description: "Siempre se quema, nunca se broncea" },
+  { value: "II", label: "Tipo II - Clara", description: "Se quema fácilmente, se broncea poco" },
+  { value: "III", label: "Tipo III - Media", description: "A veces se quema, se broncea gradualmente" },
+  { value: "IV", label: "Tipo IV - Oliva", description: "Rara vez se quema, se broncea fácilmente" },
+  { value: "V", label: "Tipo V - Morena", description: "Muy rara vez se quema, se broncea muy fácilmente" },
+  { value: "VI", label: "Tipo VI - Morena oscura/Negra", description: "Nunca se quema, se broncea muy fácilmente" },
 ];
 
+// "value" is what gets stored; "label" is what the user sees.
 const skinConditions = [
-  "Normal",
-  "Dry",
-  "Oily",
-  "Combination",
-  "Sensitive",
-  "Dehydrated",
-  "Mature",
-  "Acne-Prone",
+  { value: "Normal", label: "Normal" },
+  { value: "Dry", label: "Seca" },
+  { value: "Oily", label: "Grasa" },
+  { value: "Combination", label: "Mixta" },
+  { value: "Sensitive", label: "Sensible" },
+  { value: "Dehydrated", label: "Deshidratada" },
+  { value: "Mature", label: "Madura" },
+  { value: "Acne-Prone", label: "Propensa al acné" },
 ];
+
+const levelLabels: Record<string, string> = {
+  excellent: "Excelente",
+  good: "Buena",
+  fair: "Regular",
+  poor: "Mala",
+  none: "Ninguna",
+  mild: "Leve",
+  moderate: "Moderada",
+  severe: "Severa",
+};
 
 const skinConcerns = [
-  { id: "wrinkles", label: "Fine Lines & Wrinkles" },
-  { id: "sagging", label: "Skin Laxity / Sagging" },
-  { id: "pigmentation", label: "Hyperpigmentation" },
-  { id: "redness", label: "Redness / Rosacea" },
-  { id: "acne", label: "Active Acne" },
-  { id: "scarring", label: "Acne Scarring" },
-  { id: "pores", label: "Enlarged Pores" },
-  { id: "texture", label: "Uneven Texture" },
-  { id: "dullness", label: "Dullness / Lack of Radiance" },
-  { id: "dehydration", label: "Dehydration" },
-  { id: "dark-circles", label: "Dark Circles" },
-  { id: "volume-loss", label: "Volume Loss" },
+  { id: "wrinkles", label: "Líneas finas y arrugas" },
+  { id: "sagging", label: "Flacidez" },
+  { id: "pigmentation", label: "Hiperpigmentación" },
+  { id: "redness", label: "Enrojecimiento / Rosácea" },
+  { id: "acne", label: "Acné activo" },
+  { id: "scarring", label: "Cicatrices de acné" },
+  { id: "pores", label: "Poros dilatados" },
+  { id: "texture", label: "Textura irregular" },
+  { id: "dullness", label: "Opacidad / Falta de luminosidad" },
+  { id: "dehydration", label: "Deshidratación" },
+  { id: "dark-circles", label: "Ojeras" },
+  { id: "volume-loss", label: "Pérdida de volumen" },
 ];
 
 const defaultData: SkinEvaluationData = {
@@ -80,15 +92,15 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
 
   return (
     <div className="space-y-6">
-      {/* Fitzpatrick Skin Type */}
+      {/* Fototipo de Fitzpatrick */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Fitzpatrick Skin Type</CardTitle>
+          <CardTitle className="text-lg">Fototipo de Fitzpatrick</CardTitle>
         </CardHeader>
         <CardContent>
           <Select value={data.skinType} onValueChange={(value) => updateData({ skinType: value })}>
             <SelectTrigger>
-              <SelectValue placeholder="Select skin type" />
+              <SelectValue placeholder="Seleccionar fototipo" />
             </SelectTrigger>
             <SelectContent>
               {skinTypes.map((type) => (
@@ -107,18 +119,18 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
       {/* Skin Condition */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Skin Condition</CardTitle>
+          <CardTitle className="text-lg">Condición de la piel</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             {skinConditions.map((condition) => (
               <Button
-                key={condition}
-                variant={data.skinCondition === condition ? "default" : "outline"}
+                key={condition.value}
+                variant={data.skinCondition === condition.value ? "default" : "outline"}
                 size="sm"
-                onClick={() => updateData({ skinCondition: condition })}
+                onClick={() => updateData({ skinCondition: condition.value })}
               >
-                {condition}
+                {condition.label}
               </Button>
             ))}
           </div>
@@ -128,7 +140,7 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
       {/* Skin Concerns */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Skin Concerns</CardTitle>
+          <CardTitle className="text-lg">Motivos de consulta</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -155,12 +167,12 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
       {/* Measurements */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Skin Measurements</CardTitle>
+          <CardTitle className="text-lg">Mediciones de la piel</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Elasticity */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium">Skin Elasticity</Label>
+            <Label className="text-sm font-medium">Elasticidad de la piel</Label>
             <RadioGroup
               value={data.elasticity}
               onValueChange={(value) => updateData({ elasticity: value as SkinEvaluationData["elasticity"] })}
@@ -169,8 +181,8 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
               {(["excellent", "good", "fair", "poor"] as const).map((level) => (
                 <div key={level} className="flex items-center gap-2">
                   <RadioGroupItem value={level} id={`elasticity-${level}`} />
-                  <Label htmlFor={`elasticity-${level}`} className="capitalize cursor-pointer">
-                    {level}
+                  <Label htmlFor={`elasticity-${level}`} className="cursor-pointer">
+                    {levelLabels[level]}
                   </Label>
                 </div>
               ))}
@@ -180,7 +192,7 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
           {/* Hydration Level */}
           <div className="space-y-3">
             <div className="flex justify-between">
-              <Label className="text-sm font-medium">Hydration Level</Label>
+              <Label className="text-sm font-medium">Nivel de hidratación</Label>
               <span className="text-sm text-muted-foreground">{data.hydrationLevel}%</span>
             </div>
             <Input
@@ -192,15 +204,15 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
               className="w-full h-2 cursor-pointer"
             />
             <div className="flex justify-between text-xs text-muted-foreground">
-              <span>Dehydrated</span>
-              <span>Well Hydrated</span>
+              <span>Deshidratada</span>
+              <span>Bien hidratada</span>
             </div>
           </div>
 
           {/* Oil Level */}
           <div className="space-y-3">
             <div className="flex justify-between">
-              <Label className="text-sm font-medium">Oil Production</Label>
+              <Label className="text-sm font-medium">Producción de grasa</Label>
               <span className="text-sm text-muted-foreground">{data.oilLevel}%</span>
             </div>
             <Input
@@ -212,14 +224,14 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
               className="w-full h-2 cursor-pointer"
             />
             <div className="flex justify-between text-xs text-muted-foreground">
-              <span>Very Dry</span>
-              <span>Very Oily</span>
+              <span>Muy seca</span>
+              <span>Muy grasa</span>
             </div>
           </div>
 
           {/* Sensitivity */}
           <div className="space-y-3">
-            <Label className="text-sm font-medium">Sensitivity Level</Label>
+            <Label className="text-sm font-medium">Nivel de sensibilidad</Label>
             <RadioGroup
               value={data.sensitivityLevel}
               onValueChange={(value) => updateData({ sensitivityLevel: value as SkinEvaluationData["sensitivityLevel"] })}
@@ -228,8 +240,8 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
               {(["none", "mild", "moderate", "severe"] as const).map((level) => (
                 <div key={level} className="flex items-center gap-2">
                   <RadioGroupItem value={level} id={`sensitivity-${level}`} />
-                  <Label htmlFor={`sensitivity-${level}`} className="capitalize cursor-pointer">
-                    {level}
+                  <Label htmlFor={`sensitivity-${level}`} className="cursor-pointer">
+                    {levelLabels[level]}
                   </Label>
                 </div>
               ))}
@@ -241,11 +253,11 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
       {/* Additional Notes */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Additional Notes</CardTitle>
+          <CardTitle className="text-lg">Notas adicionales</CardTitle>
         </CardHeader>
         <CardContent>
           <Textarea
-            placeholder="Enter any additional observations about the patient's skin..."
+            placeholder="Ingresá observaciones adicionales sobre la piel de la paciente..."
             value={data.notes}
             onChange={(e) => updateData({ notes: e.target.value })}
             rows={4}

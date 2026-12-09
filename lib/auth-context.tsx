@@ -95,7 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const json = await res.json();
 
       if (!res.ok) {
-        throw new Error(json.error || 'Registration failed');
+        throw new Error(json.error || 'Error al registrarse');
       }
 
       // Registration does NOT return a user or set a session

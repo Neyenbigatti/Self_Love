@@ -37,6 +37,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
+import { es } from "date-fns/locale";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -344,7 +345,8 @@ export function ClinicalNotesTab({ patientId }: ClinicalNotesTabProps) {
                   <CardTitle className="text-sm">
                     {format(
                       new Date(note.date + "T00:00:00"),
-                      "MMMM d, yyyy",
+                      "d 'de' MMMM 'de' yyyy",
+ { locale: es },
                     )}
                   </CardTitle>
                 </div>

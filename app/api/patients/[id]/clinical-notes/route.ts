@@ -32,7 +32,7 @@ export async function GET(
       .limit(1);
 
     if (!patient) {
-      return notFound('Patient not found');
+      return notFound('Paciente no encontrado');
     }
 
     // ── Fetch notes (professional-filtered) ────────────────────────────────
@@ -77,7 +77,7 @@ export async function POST(
       .limit(1);
 
     if (!patient) {
-      return notFound('Patient not found');
+      return notFound('Paciente no encontrado');
     }
 
     const body = await request.json();

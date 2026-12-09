@@ -55,7 +55,7 @@ export async function GET(
       .limit(1);
 
     if (!patient) {
-      return notFound('Patient not found');
+      return notFound('Paciente no encontrado');
     }
 
     // ── 2. Medical history ───────────────────────────────────────────────────

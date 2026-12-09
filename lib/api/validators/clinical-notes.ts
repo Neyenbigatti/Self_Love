@@ -5,7 +5,7 @@ import { dateStringSchema } from './common';
 
 export const createClinicalNoteSchema = z.object({
   date: dateStringSchema,
-  content: z.string().min(1, 'Content is required'),
+  content: z.string().min(1, 'El contenido es obligatorio'),
 });
 
 // ─── Update ─────────────────────────────────────────────────────────────────────
@@ -13,5 +13,5 @@ export const createClinicalNoteSchema = z.object({
 
 export const updateClinicalNoteSchema = z.object({
   date: dateStringSchema.optional(),
-  content: z.string().min(1, 'Content is required').optional(),
+  content: z.string().min(1, 'El contenido es obligatorio').optional(),
 });

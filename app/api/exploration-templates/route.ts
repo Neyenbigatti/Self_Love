@@ -78,7 +78,7 @@ export async function POST(request: Request) {
       .limit(1);
 
     if (existing) {
-      return badRequest('A template with this slug already exists');
+      return badRequest('Ya existe una plantilla con este identificador');
     }
 
     await db.insert(explorationTemplates).values({

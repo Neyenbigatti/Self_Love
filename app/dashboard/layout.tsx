@@ -28,7 +28,7 @@ export default function DashboardLayout({
   if (isLoading || !user || user.role !== 'professional') {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
-        <div className="animate-pulse text-muted-foreground text-sm">Loading...</div>
+        <div className="animate-pulse text-muted-foreground text-sm">Cargando...</div>
       </div>
     )
   }

@@ -35,7 +35,7 @@ export async function GET(
       .limit(1);
 
     if (!row) {
-      return notFound('Exploration not found');
+      return notFound('Exploración no encontrada');
     }
 
     // ── Fetch photos ────────────────────────────────────────────────────────
@@ -87,7 +87,7 @@ export async function PATCH(
       .limit(1);
 
     if (!existing) {
-      return notFound('Exploration not found');
+      return notFound('Exploración no encontrada');
     }
 
     const body = await request.json();

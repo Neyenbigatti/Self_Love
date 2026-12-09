@@ -61,7 +61,7 @@ export async function GET(
       .limit(1);
 
     if (!patient) {
-      return notFound('Patient not found');
+      return notFound('Paciente no encontrado');
     }
 
     // ── Fetch medical history (separate query, 1:1 or null) ─────────────────
@@ -119,7 +119,7 @@ export async function PATCH(
       .limit(1);
 
     if (!existing) {
-      return notFound('Patient not found');
+      return notFound('Paciente no encontrado');
     }
 
     const body = await request.json();

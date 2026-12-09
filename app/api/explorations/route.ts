@@ -25,7 +25,7 @@ export async function GET(request: Request) {
     const patientId = searchParams.get('patientId');
 
     if (!patientId) {
-      return badRequest('patientId query parameter is required');
+      return badRequest('El parámetro patientId es obligatorio');
     }
 
     // ── Fetch explorations ──────────────────────────────────────────────────

@@ -101,7 +101,7 @@ export function TemplateEditor() {
         const data = await res.json();
         // SLUG route wraps in { template }, LIST route returns flat — handle both
         const tpl = data.template ?? data;
-        if (!tpl?.config) throw new Error("Template config not found");
+        if (!tpl?.config) throw new Error("No se encontró la configuración de la plantilla");
 
         const config =
           typeof tpl.config === "string"

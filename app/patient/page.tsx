@@ -48,7 +48,7 @@ export default function PatientDashboardPage() {
       })
       if (!res.ok) {
         const err = await res.json()
-        throw new Error(err.error || 'Failed to cancel appointment')
+        throw new Error(err.error || 'Error al cancelar el turno')
       }
 
       setAppointments((prev) =>
@@ -58,7 +58,7 @@ export default function PatientDashboardPage() {
       )
       toast.success('Turno cancelado')
     } catch (err) {
-      console.error('Failed to cancel appointment:', err)
+      console.error('Error al cancelar el turno:', err)
       toast.error(err instanceof Error ? err.message : 'Error al cancelar turno')
     }
   }

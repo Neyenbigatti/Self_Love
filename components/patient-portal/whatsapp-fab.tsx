@@ -5,7 +5,7 @@ interface WhatsAppFabProps {
   message?: string;
 }
 
-const DEFAULT_PHONE = "+5492473468672"; // Número de contacto SelfLove  
+const DEFAULT_PHONE = "+5492473560625"; // Número de contacto SelfLove  
 const DEFAULT_MESSAGE = "Hola! Me gustaría realizar una consulta fuera de los tratamientos que se muestran en tu aplicación :) ";
 
 export function WhatsAppFab({
@@ -37,12 +37,12 @@ export function WhatsAppFab({
           <path d="M16.04 3C9.39 3 4 8.39 4 15.04c0 2.64.86 5.07 2.31 7.04L5 29l7.11-1.27c1.91 1.04 4.11 1.63 6.42 1.63 6.65 0 12.04-5.39 12.04-12.04S22.69 3 16.04 3zm0 21.86c-2.04 0-3.94-.55-5.57-1.5l-.4-.24-4.22.75.8-4.12-.26-.42a9.82 9.82 0 01-1.5-5.29c0-5.46 4.45-9.91 9.91-9.91s9.91 4.45 9.91 9.91-4.45 9.82-9.91 9.82z"/>
         </svg>
 
-        <span className="sr-only">Contactanos por WhatsApp</span>
+        <span className="sr-only">Contactame por WhatsApp</span>
       </a>
 
       {/* Tooltip — visible on hover */}
       <span className="absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-black/80 px-3 py-1.5 text-sm text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 pointer-events-none">
-        Contactanos por WhatsApp
+        Contactame por WhatsApp
       </span>
     </div>
   );

@@ -220,7 +220,7 @@ async function seed() {
     phone: '+34 612 000 000',
     role: 'professional',
     title: 'Técnica Cosmetóloga',
-    clinicName: 'SelfLove Clinic',
+    clinicName: 'Cosmetica Lu',
   });
   // ── Pre-verify professional email (idempotent) ─────────────────────────
   const [existingToken] = await db

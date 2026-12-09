@@ -112,10 +112,10 @@ export function AppointmentCard({
             </div>
             <div>
               <p className="font-medium text-foreground">
-                SelfLove Clinic
+                Cosmética Lu
               </p>
               <p className="text-xs text-muted-foreground">
-                Calle Serrano 50, Madrid
+                Calle 50 entre 128 y 129 N°: 9999
               </p>
             </div>
           </div>

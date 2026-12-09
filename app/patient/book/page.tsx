@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
+import { es } from 'date-fns/locale'
 import Link from 'next/link'
 import { ArrowLeft, Check, Calendar, Clock, Scissors, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -365,7 +366,7 @@ export default function BookAppointmentPage() {
       <div>
         <h1 className="font-serif text-2xl font-semibold text-foreground lg:text-3xl leading-tight">
           {step === 'treatment' && 'Seleccionar Tratamiento'}
-          {step === 'datetime' && 'Elegir Fecha y Hora'}
+          {step === 'datetime' && 'Elija su fecha y hora más cómoda:'}
           {step === 'confirm' && 'Confirmar Turno'}
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
@@ -501,7 +502,7 @@ export default function BookAppointmentPage() {
                   Fecha
                 </p>
                 <p className="font-semibold text-foreground">
-                  {format(selectedDate, 'EEEE, MMMM d, yyyy')}
+                  {format(selectedDate, "EEEE, d 'de' MMMM 'del' yyyy", { locale: es })}
                 </p>
               </div>
 

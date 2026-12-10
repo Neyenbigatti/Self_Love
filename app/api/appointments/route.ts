@@ -111,7 +111,7 @@ export async function POST(request: Request) {
       // Patient creates appointment for themselves; must specify professionalId
       const rawBody = body as Record<string, unknown>;
       if (typeof rawBody.patientId !== 'string' || rawBody.patientId !== user.id) {
-        return badRequest('patientId must match your session');
+        return badRequest('No pudimos validar tu sesión. Volvé a iniciar sesión e intentá de nuevo.');
       }
       if (typeof rawBody.professionalId !== 'string' || !rawBody.professionalId.trim()) {
         return badRequest('professionalId es obligatorio para pacientes');

@@ -35,12 +35,19 @@ export function TreatmentDeleteDialog({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleConfirm = async () => {
+  const handleOpenChange = (next: boolean) => {
+    if (!next) setError(null); // avoid showing a stale error on reopen
+    onOpenChange(next);
+  };
+
+  const handleConfirm = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    // Radix closes the dialog on click; keep it open until the delete succeeds
+    event.preventDefault();
     setLoading(true);
     setError(null);
     try {
       await onConfirm();
-      onOpenChange(false);
+      handleOpenChange(false);
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Algo salió mal";
@@ -56,7 +63,7 @@ export function TreatmentDeleteDialog({
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>

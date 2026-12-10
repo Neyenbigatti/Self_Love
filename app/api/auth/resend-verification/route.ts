@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { db } from '@/lib/db';
 import { users, verificationTokens } from '@/lib/db/schema';
 import { eq, and, sql } from 'drizzle-orm';
-import { generateToken, isEmailVerified } from '@/lib/auth/tokens';
+import { generateToken, isEmailVerified, parseDbTimestamp } from '@/lib/auth/tokens';
 import { sendVerificationEmail } from '@/lib/email/verification';
 import { env } from '@/lib/env';
 
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
       .limit(1);
 
     if (lastToken) {
-      const lastTime = new Date(lastToken.createdAt).getTime();
+      const lastTime = parseDbTimestamp(lastToken.createdAt);
       const now = Date.now();
       if (now - lastTime < env.RESEND_COOLDOWN_SECONDS * 1000) {
         const remaining = Math.ceil(

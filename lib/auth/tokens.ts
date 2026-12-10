@@ -15,6 +15,19 @@ export function generateToken(): { raw: string; hash: string } {
 }
 
 /**
+ * Parse a DB timestamp into epoch milliseconds.
+ * SQLite `datetime('now')` yields UTC as `YYYY-MM-DD HH:MM:SS` with no timezone
+ * marker, which JS would otherwise interpret as local time. Strings that already
+ * carry a Z or offset are parsed as-is.
+ */
+export function parseDbTimestamp(value: string): number {
+  const trimmed = value.trim();
+  const hasTimezone = /(Z|[+-]\d{2}(:?\d{2})?)$/i.test(trimmed.replace(/^\d{4}-\d{2}-\d{2}/, ''));
+  const normalized = hasTimezone ? trimmed : `${trimmed.replace(' ', 'T')}Z`;
+  return new Date(normalized).getTime();
+}
+
+/**
  * Hash a raw token for comparison with stored hash.
  */
 export function hashToken(raw: string): string {

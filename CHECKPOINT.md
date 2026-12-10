@@ -1,7 +1,7 @@
 # SelfLove — Checkpoint Final
 
 **Fecha**: 2026-12-10
-**Último commit de código**: `a469068` — fix(auth): store email verification state in users.email_verified (PR #7)
+**Último commit de código**: `24d8831` — fix(ux): friendly appointment session error and keep delete dialog open on 409
 **Working tree**: limpio salvo el commit de documentación de este cierre
 **tsc**: OK ✅
 **Build**: OK ✅
@@ -57,6 +57,7 @@
 | Fix timezone del cooldown de resend-verification (timestamps UTC de SQLite) | Core | — | ✅ |
 | Módulo Pacientes (API list/create/get/patch + página real) | Dashboard | `patients-module-migration` | ✅ ARCHIVED |
 | API de turnos (appointments, availability, slots, treatment-types) | Core | `fase-2-api-turnos` | ✅ ARCHIVED |
+| Mensaje amigable de sesión inválida en POST /api/appointments (UX-07) y diálogo de borrado de tratamiento abierto en 409 (UX-05) — commit `24d8831` | Core / P2 — Treatments | — | ✅ |
 
 ---
 
@@ -82,9 +83,9 @@
 | ~~UX-02~~ | #1 | ~~Precio del tratamiento durante booking~~ | Cerrado — ya implementado en `app/patient/book/page.tsx` |
 | ~~UX-03~~ | #8 | ~~Unicidad de nombre case-sensitive~~ | Cerrado — Opción A (`ab42f6f`): único ignorando mayúsculas/espacios extra; POST y PATCH lo aplican |
 | ~~UX-04~~ | ~~#5b~~ | ~~Botón de confirmación delete dialog usa estilo incorrecto~~ | ~~Baja~~ |
-| UX-05 | #5b | Error 409 cierra el diálogo de borrado antes de mostrar mensaje | Baja |
+| ~~UX-05~~ | ~~#5b~~ | ~~Error 409 cierra el diálogo de borrado antes de mostrar mensaje~~ | Cerrado — `24d8831`: el diálogo queda abierto en 409 y muestra "No se puede eliminar: tiene turnos activos" (verificado con tsc/build; pendiente prueba manual en navegador) |
 | UX-06 | #6 | Drag & Drop como mejora futura sobre ChevronUp/Down | Baja |
-| UX-07 | #10 | Mensaje de error técnico "patientId must match your session" poco amigable | Media |
+| ~~UX-07~~ | ~~#10~~ | ~~Mensaje de error técnico "patientId must match your session" poco amigable~~ | Cerrado — `24d8831`: ahora "No pudimos validar tu sesión. Volvé a iniciar sesión e intentá de nuevo." (400; verificado contra el endpoint en DB temporal) |
 | UX-08 | — | Dashboard Profesional Modular — altura fija por widget, scroll interno, ocultar/reordenar módulos | Media-Alta |
 
 ---
@@ -95,7 +96,8 @@
 |----|------------|------|--------|
 | P3.1A | **Exploration Templates & Patient Clinical Hub** — sistema de plantillas, DynamicForm, Template Editor, y consolidación de datos clínicos en Pacientes | Feature | ✅ **COMPLETO** |
 | M-01A | **Mobile Compatibility Foundation (Lite)** — z-index layers, responsive dates, CTAs full-width, FAB clearance | Mejora | ✅ **COMPLETO** |
-| UX-05..08 | Mejoras UX abiertas (detalle en sección 3); UX-01/02/03/04 cerrados | UX | Backlog |
+| UX-06, UX-08 | Mejoras UX abiertas (detalle en sección 3); UX-01/02/03/04/05/07 cerrados | UX | Backlog |
+| FIX-01 | Fechas de creación en `app/dashboard/clinical-history/page.tsx` y `app/dashboard/patients/page.tsx` usan `new Date(row.createdAt)` sobre strings UTC de SQLite (sin zona): puede mostrarse desfasado 3 h en UTC-3. Reutilizar `parseDbTimestamp` de `lib/auth/tokens.ts` o una util compartida | Bug menor | Pendiente (baja prioridad) |
 | HC-F2/F3 | **Historial Clínico** Fase 2 (redirect) y Fase 3 (cleanup) | Mejora | Pendiente |
 | FUT-01 | **Multi-selección de tratamientos por paciente** — elegir 2-3 tratamientos consecutivos en un mismo turno | Feature | Idea |
 | FUT-02 | **Dashboard modular** — paneles movibles/ocultables a gusto del profesional | UX | Idea |
@@ -216,7 +218,7 @@ selflove/
 
 | Indicador | Valor |
 |-----------|-------|
-| Último commit de código | `a469068` — fix(auth): store email verification state in users.email_verified |
+| Último commit de código | `24d8831` — fix(ux): friendly appointment session error and keep delete dialog open on 409 |
 | Working tree | Limpio (el commit de docs de este cierre se suma encima) |
 | Origin | `origin/main` en sincronía tras el push |
 | tsc | ✅ Sin errores |
@@ -228,7 +230,7 @@ selflove/
 - El archivo de entorno local apunta a Turso de producción: para pruebas, correr scripts con `TURSO_DB_URL` sobreescrito (DB temporal).
 - Backfill: `npx tsx scripts/backfill-email-verified.ts` (dry run por defecto), `--apply` para escribir. Marca profesionales y usuarios con token de verificación usado y sin tokens sin usar.
 - **Limitación conocida**: sin dominio/DNS para Resend, los mails de verificación a destinatarios arbitrarios pueden no entregarse; PR #7 se probó sin enviar mails (token inyectado en DB temporal).
-- **Decisión pendiente**: 2 pacientes que pidieron reenvío y nunca usaron el nuevo link (token invalidado) quedan bloqueados en login hasta verificar; el usuario puede decidir marcarlos manualmente.
+- **Resuelto — 2 pacientes bloqueados en login**: eran cuentas de prueba; no se marcan manualmente. Se reutilizarán cuando Resend funcione: pedirán de nuevo el link de verificación y verificarán normalmente.
 
 ---
 
@@ -238,19 +240,19 @@ P3.1A — **COMPLETO** ✅
 PR #5 — Auth Hardening **COMPLETO** ✅
 PR #6 — Password Recovery **COMPLETO** ✅
 
-PR #7 — Email Verified Flag **COMPLETO** ✅ (UX-01/02/03/04 cerrados)
+PR #7 — Email Verified Flag **COMPLETO** ✅ (UX-01/02/03/04/05/07 cerrados)
 
 Próximos pasos sugeridos:
-1. UX-07: Mensaje de error "patientId must match your session" poco amigable
+1. Prueba manual de UX-05 en navegador: borrar un tratamiento con turnos y confirmar que el diálogo queda abierto con el mensaje
 2. UX-08 / FUT-02: Dashboard profesional modular (altura fija, scroll interno, ocultar/reordenar módulos)
-3. UX-05: Error 409 cierra diálogo de borrado antes de mostrar mensaje
-4. FUT-05: Restringir registro a pacientes (seguridad)
-5. Historial Clínico Fase 2 (redirect) y Fase 3 (cleanup)
-6. UX-06: Drag & Drop de tratamientos
-7. FUT-01: Multi-selección de tratamientos por paciente
-8. FUT-03: Dark Mode
-9. FUT-04: Notificaciones
-10. Decidir sobre los 2 pacientes bloqueados por token invalidado
+3. FUT-05: Restringir registro a pacientes (seguridad)
+4. Historial Clínico Fase 2 (redirect) y Fase 3 (cleanup)
+5. UX-06: Drag & Drop de tratamientos
+6. FUT-01: Multi-selección de tratamientos por paciente
+7. FUT-03: Dark Mode
+8. FUT-04: Notificaciones
+9. FIX-01 (baja prioridad): desfase de 3 h en fechas de creación (`new Date` sobre timestamps UTC de SQLite)
+10. Resend con dominio propio (los 2 pacientes de prueba verificarán entonces normalmente)
 
 ---
 

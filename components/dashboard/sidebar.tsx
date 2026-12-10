@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
-  ClipboardList,
   Stethoscope,
   Calendar,
   Clock,
@@ -22,7 +21,6 @@ const primaryNav = [
   { label: 'Disponibilidad',        href: '/dashboard/availability',          icon: Clock        },
   { label: 'Pacientes',             href: '/dashboard/patients',              icon: Users        },
   { label: 'Tratamientos',          href: '/dashboard/treatments',            icon: Syringe      },
-  { label: 'Historial Clínico',    href: '/dashboard/clinical-history',      icon: ClipboardList },
   { label: 'Exploración Física',    href: '/dashboard/exploration',           icon: Stethoscope  },
 ]
 

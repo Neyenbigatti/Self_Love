@@ -310,7 +310,7 @@ export default function DashboardPage() {
       const availData: AvailabilityResponse = await availRes.json()
       const weekApptsData: AppointmentsResponse = await weekApptsRes.json()
 
-      setProfessionalName(meData.user?.name?.split(' ')[0] ?? '')
+      setProfessionalName((meData.user?.name?.split(' ')[0] ?? '').replace(/\.+$/, ''))
       setStats(statsData.stats)
       setUpcoming(upcomingData.appointments)
       setPending(pendingData.appointments)
@@ -503,7 +503,7 @@ export default function DashboardPage() {
               Personalizar
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-72">
+          <PopoverContent align="end" className="z-30 w-72">
             <p className="text-sm font-semibold text-foreground">Módulos visibles</p>
             <p className="mt-0.5 mb-3 text-xs text-muted-foreground">
               Elegí qué mostrar en tu inicio. Se guarda en este navegador.

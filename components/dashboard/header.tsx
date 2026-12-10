@@ -29,7 +29,7 @@ export function Header({ onMenuClick, onLogout, professional }: HeaderProps) {
   const [hasNotifications] = useState(true)
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-border bg-card px-4 lg:px-6">
+    <header className="relative z-40 flex h-16 items-center justify-between border-b border-border bg-card px-4 lg:px-6">
       {/* Mobile Menu Button */}
       <Button
         variant="ghost"

@@ -6,6 +6,7 @@ import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { serverError } from '@/lib/api/errors';
 import { format } from 'date-fns';
+import { parseLocalDate } from '@/lib/date-utils';
 
 // ─── GET /api/patients/recent ────────────────────────────────────────────────
 // Professional only: return the 5 most recent patients ordered by last visit.
@@ -88,10 +89,10 @@ export async function GET() {
           name: row.patientName,
           avatar: row.patientAvatar,
           lastVisit: row.lastVisit
-            ? format(new Date(row.lastVisit), 'MMM d, yyyy')
+            ? format(parseLocalDate(row.lastVisit), 'MMM d, yyyy')
             : 'First visit',
           nextAppointment: nextApt
-            ? format(new Date(nextApt.date), 'MMM d, yyyy')
+            ? format(parseLocalDate(nextApt.date), 'MMM d, yyyy')
             : undefined,
         };
       }),

@@ -16,6 +16,7 @@ import { DynamicForm } from "@/components/exploration/dynamic-form";
 import { toast } from "sonner";
 import type { FacialAnalysis, ExplorationPhoto, SkinEvaluationData, TemplateConfig } from "@/lib/types";
 import { format } from "date-fns";
+import { parseLocalDate } from "@/lib/date-utils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -471,7 +472,7 @@ export default function PhysicalExplorationPage() {
                   <p className="font-medium truncate">{selectedPatient.name}</p>
                   <p className="text-sm text-muted-foreground">
                     {selectedPatient.dateOfBirth && (
-                      <>FN: {format(selectedPatient.dateOfBirth, "d MMM yyyy")} &bull; </>
+                      <>FN: {format(parseLocalDate(selectedPatient.dateOfBirth), "d MMM yyyy")} &bull; </>
                     )}
                     {selectedPatient.totalVisits} visitas
                   </p>

@@ -1,7 +1,7 @@
 # SelfLove — Checkpoint Final
 
 **Fecha**: 2026-12-10
-**Último commit de código**: `52f0d89` — refactor(nav): remove legacy Historial Clinico page, redirect to Pacientes
+**Último commit de código**: `26d1a2d` — feat(ui): add dark mode with Claro/Oscuro/Sistema theme toggle
 **Working tree**: limpio salvo el commit de documentación de este cierre
 **tsc**: OK ✅
 **Build**: OK ✅
@@ -62,6 +62,7 @@
 | Fechas sin desfase (FIX-02): `app/dashboard/exploration/page.tsx` (FN) y `app/api/patients/recent/route.ts` (lastVisit/nextAppointment) usan `parseLocalDate` de `lib/date-utils.ts` — commit `1d2f38d` | Core | — | ✅ |
 | "Hoy" con fecha de calendario local: `todayStr()` (exploración) y `todayISO()` (`components/patients/clinical-notes-tab.tsx`) usaban `toISOString()` (UTC) y pasadas las 21:00 en UTC-3 devolvían mañana; ahora `format(new Date(), "yyyy-MM-dd")` — commit `4ab62fb` | Core | — | ✅ |
 | Registro solo para pacientes (FUT-05): `app/api/auth/register/route.ts` fuerza `role: 'patient'` (PR5) | Core | `pr5-auth-hardening` | ✅ |
+| Dark Mode (FUT-03): `next-themes` (estrategia `class`, `defaultTheme="system"`); `components/theme-toggle.tsx` (Claro/Oscuro/Sistema) en el header del dashboard, el topbar del portal paciente y la card de auth (login/registro/reset); tokens `.dark` en `app/globals.css` ajustados por contraste (destructive 5.66:1, accent 4.69:1) y variantes dark de los tokens de marca; colores claros hardcodeados (`bg-white`, chips de estado) hechos theme-aware. Verificado con tsc, build, tabla de contraste y capturas headless; el usuario revisó toda la app en modo oscuro y confirmó que se ve bien — commit `26d1a2d` | UX | — | ✅ |
 
 ---
 
@@ -106,7 +107,8 @@
 | ~~HC-F2/F3~~ | — | ~~Historial Clínico Fase 2 y 3~~ | Cerrado — `52f0d89`: se eliminó `app/dashboard/clinical-history/page.tsx`, se quitó "Historial Clínico" del sidebar y `next.config.mjs` redirige (permanente, 308) `/dashboard/clinical-history` → `/dashboard/patients`. La API `/api/patients/[id]/clinical-history` se mantiene (la usa el hub) y el tipo `ClinicalHistoryResponse` en `lib/types.ts` también (documenta la respuesta) |
 | FUT-01 | **Multi-selección de tratamientos por paciente** — elegir 2-3 tratamientos consecutivos en un mismo turno | Feature | Idea |
 | FUT-02 | **Dashboard modular** — paneles movibles/ocultables a gusto del profesional | UX | Idea |
-| FUT-03 | **Dark Mode** — tema oscuro completo | UX | Idea |
+| ~~FUT-03~~ | ~~**Dark Mode** — tema oscuro completo~~ | ~~UX~~ | Cerrado — `26d1a2d`: toggle Claro/Oscuro/Sistema con next-themes; revisado por el usuario en toda la app |
+| DM-01 | Pulido menor de Dark Mode: `text-accent` sobre fondo oscuro da 4.0–4.2:1 (<4.5) y el hover del botón destructive (`components/ui/button.tsx`, `bg-destructive/90`) da 4.26:1 con texto blanco | UX | Baja (no bloquea) |
 | FUT-04 | **Notificaciones** — sistema de notificaciones para profesionales y pacientes | Feature | Idea |
 | ~~FUT-05~~ | ~~Restricción de registro — solo pacientes pueden registrarse~~ | ~~Seguridad~~ | Cumplido — `app/api/auth/register/route.ts` solo lee name/email/password/phone y fuerza `role: 'patient'` (title/clinicName/role se ignoran; PR5); el form no tiene selector de rol; la cuenta profesional solo existe vía seed |
 | SEC-01 | **Rate limiting / protección anti-abuso** en `register`, `forgot-password`, `resend-verification` y `login` (hoy sin límite de intentos ni captcha; cada registro dispara un mail por Resend, así que bots podrían crear cuentas o agotar la cuota de mails). Hacerlo junto con habilitar Resend | Seguridad | Pendiente (prioridad baja-media) |
@@ -223,7 +225,7 @@ selflove/
 
 | Indicador | Valor |
 |-----------|-------|
-| Último commit de código | `52f0d89` — refactor(nav): remove legacy Historial Clinico page, redirect to Pacientes |
+| Último commit de código | `26d1a2d` — feat(ui): add dark mode with Claro/Oscuro/Sistema theme toggle |
 | Working tree | Limpio (el commit de docs de este cierre se suma encima) |
 | Origin | `origin/main` en sincronía tras el push |
 | tsc | ✅ Sin errores |
@@ -254,8 +256,8 @@ Próximos pasos sugeridos:
    - UX-06: Drag & Drop de tratamientos
    - UX-08 / FUT-02: Dashboard profesional modular (altura fija, scroll interno, ocultar/reordenar módulos)
    - FUT-01: Multi-selección de tratamientos por paciente
-   - FUT-03: Dark Mode
    - FUT-04: Notificaciones
+   - DM-01: pulido de contraste en Dark Mode (`text-accent`, hover destructive)
 
 ---
 

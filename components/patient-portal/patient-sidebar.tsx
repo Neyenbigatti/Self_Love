@@ -56,7 +56,7 @@ export function PatientSidebar({ isOpen = false, onClose }: PatientSidebarProps)
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-brand-warm-border bg-white transition-transform duration-200",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-brand-warm-border bg-card transition-transform duration-200",
           "md:translate-x-0",
           isOpen ? "translate-x-0" : "-translate-x-full",
         )}

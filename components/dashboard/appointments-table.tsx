@@ -20,19 +20,19 @@ interface AppointmentsTableProps {
 
 const statusConfig = {
   confirmed: {
-    classes: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    classes: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60',
     dot: 'bg-emerald-500',
   },
   pending: {
-    classes: 'bg-amber-50 text-amber-700 border-amber-200',
+    classes: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60',
     dot: 'bg-amber-500',
   },
   completed: {
-    classes: 'bg-sky-50 text-sky-700 border-sky-200',
+    classes: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800/60',
     dot: 'bg-sky-500',
   },
   cancelled: {
-    classes: 'bg-red-50 text-red-600 border-red-200',
+    classes: 'bg-red-50 text-red-600 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800/60',
     dot: 'bg-red-400',
   },
 }

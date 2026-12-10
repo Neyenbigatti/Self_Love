@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Bell, Menu, X, LogOut, User, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/lib/auth-context";
 import {
   DropdownMenu,
@@ -50,7 +51,7 @@ export function PatientTopbar({ onMenuToggle, isMenuOpen }: PatientTopbarProps) 
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-brand-warm-border bg-white/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-white/80 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-brand-warm-border bg-card/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/80 sm:px-6">
       {/* Hamburger — mobile only */}
       <Button
         variant="ghost"
@@ -80,6 +81,8 @@ export function PatientTopbar({ onMenuToggle, isMenuOpen }: PatientTopbarProps) 
       </h1>
 
       <div className="flex-1" />
+
+      <ThemeToggle className="shrink-0" />
 
       {/* Notifications */}
       <Button variant="ghost" size="icon" className="relative shrink-0">

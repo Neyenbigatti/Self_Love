@@ -71,10 +71,11 @@
   --secondary-foreground: oklch(0.97 0 0);
   --muted: oklch(0.24 0.008 240);
   --muted-foreground: oklch(0.65 0.01 240);
-  --accent: oklch(0.58 0.13 185);
+  --accent: oklch(0.52 0.12 185);
   --accent-foreground: oklch(0.98 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
+  /* Lighter red so both text-destructive and bg-destructive read on dark surfaces */
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.13 0.008 240);
   --border: oklch(0.26 0.008 240);
   --input: oklch(0.26 0.008 240);
   --ring: oklch(0.58 0.13 185);
@@ -91,6 +92,12 @@
   --sidebar-accent-foreground: oklch(0.97 0 0);
   --sidebar-border: oklch(0.26 0.008 240);
   --sidebar-ring: oklch(0.58 0.13 185);
+  /* Brand tokens: pastel surfaces become dark tints, text variants get lighter */
+  --brand-rose-dark: #E8A5A5;
+  --brand-rose-light: #3A2626;
+  --brand-sage-light: #22332A;
+  --brand-warm-bg: #151413;
+  --brand-warm-border: #2E2B28;
 }
 
 @theme inline {

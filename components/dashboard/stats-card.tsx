@@ -60,8 +60,8 @@ export function StatsCard({
               'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5',
               'text-[0.6875rem] font-semibold leading-none tabular-nums',
               trend.isPositive
-                ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-red-50 text-red-600',
+                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                : 'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-300',
             )}
           >
             {trend.isPositive ? '↑' : '↓'}&thinsp;{Math.abs(trend.value)}%

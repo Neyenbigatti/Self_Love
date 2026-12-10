@@ -518,9 +518,9 @@ export default function BookAppointmentPage() {
             </div>
 
             {/* Status note */}
-            <div className="rounded-lg bg-amber-50 border border-amber-200 p-4 text-sm text-amber-800">
+            <div className="rounded-lg bg-amber-50 border border-amber-200 p-4 text-sm text-amber-800 dark:bg-amber-950/30 dark:border-amber-800/50 dark:text-amber-300">
               <p className="font-medium">Pendiente de Confirmación</p>
-              <p className="mt-1 text-amber-700">
+              <p className="mt-1 text-amber-700 dark:text-amber-400">
                 El turno se creará como pendiente. La clínica lo confirmará a la brevedad.
               </p>
             </div>

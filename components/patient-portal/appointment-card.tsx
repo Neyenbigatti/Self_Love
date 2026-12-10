@@ -31,7 +31,7 @@ const statusConfig = {
   confirmed: {
     label: "Confirmado",
     variant: "default" as const,
-    className: "bg-brand-sage-light text-green-800 hover:bg-brand-sage-light",
+    className: "bg-brand-sage-light text-green-800 hover:bg-brand-sage-light dark:text-green-300",
   },
   pending: {
     label: "Pendiente de Pago",
@@ -41,12 +41,12 @@ const statusConfig = {
   cancelled: {
     label: "Cancelado",
     variant: "secondary" as const,
-    className: "bg-brand-warm-gray/20 text-gray-600 hover:bg-brand-warm-gray/30",
+    className: "bg-brand-warm-gray/20 text-gray-600 hover:bg-brand-warm-gray/30 dark:text-gray-300",
   },
   completed: {
     label: "Completado",
     variant: "secondary" as const,
-    className: "bg-sky-50 text-sky-700 hover:bg-sky-100",
+    className: "bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/40 dark:text-sky-300",
   },
 };
 

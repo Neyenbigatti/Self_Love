@@ -54,11 +54,11 @@ export function WeekView({
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'confirmed':
-        return 'bg-accent/15 border-accent text-accent';
+        return 'bg-accent/15 border-accent text-accent dark:text-teal-300';
       case 'pending':
-        return 'bg-amber-50 border-amber-400 text-amber-700';
+        return 'bg-amber-50 border-amber-400 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300';
       case 'cancelled':
-        return 'bg-red-50 border-red-300 text-red-600 line-through opacity-60';
+        return 'bg-red-50 border-red-300 text-red-600 line-through opacity-60 dark:bg-red-950/40 dark:border-red-800 dark:text-red-300';
       case 'completed':
         return 'bg-muted border-muted-foreground/30 text-muted-foreground';
       default:

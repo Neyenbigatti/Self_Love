@@ -14,11 +14,11 @@ interface AppointmentHistoryCardProps {
 const statusStyles: Record<string, { label: string; className: string }> = {
   completed: {
     label: "Completado",
-    className: "bg-sky-50 text-sky-700",
+    className: "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300",
   },
   cancelled: {
     label: "Cancelado",
-    className: "bg-brand-warm-gray/20 text-gray-600",
+    className: "bg-brand-warm-gray/20 text-gray-600 dark:text-gray-300",
   },
   pending: {
     label: "Pendiente",
@@ -26,7 +26,7 @@ const statusStyles: Record<string, { label: string; className: string }> = {
   },
   confirmed: {
     label: "Confirmado",
-    className: "bg-brand-sage-light text-green-800",
+    className: "bg-brand-sage-light text-green-800 dark:text-green-300",
   },
 };
 

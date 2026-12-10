@@ -6,6 +6,7 @@ import { RegisterForm } from "./register-form"
 import { ForgotPasswordForm } from "./forgot-password-form"
 import { ResetPasswordForm } from "./reset-password-form"
 import { cn } from "@/lib/utils"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 interface AuthCardProps {
   /** Optional raw token from URL — activates reset mode on mount */
@@ -27,7 +28,8 @@ export function AuthCard({ initialToken }: AuthCardProps) {
   const showTabs = mode === "login" || mode === "register"
 
   return (
-    <div className="w-full max-w-md mx-auto">
+    <div className="relative w-full max-w-md mx-auto">
+      <ThemeToggle className="absolute right-0 top-0" />
       {/* Logo & Branding */}
       <div className="text-center mb-8">
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4">

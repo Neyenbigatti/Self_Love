@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Bell, Search, Menu, LogOut, User, Settings } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -62,6 +63,7 @@ export function Header({ onMenuClick, onLogout, professional }: HeaderProps) {
 
       {/* Right Section */}
       <div className="flex items-center gap-2">
+        <ThemeToggle />
         {/* Notifications */}
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />

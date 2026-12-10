@@ -7,6 +7,7 @@ import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
 import { createTreatmentSchema } from '@/lib/api/validators/treatments';
 import { badRequest, conflict, serverError } from '@/lib/api/errors';
+import { treatmentNameExists } from '@/lib/api/treatment-names';
 import { randomUUID } from 'crypto';
 
 // ─── GET /api/treatment-types ─────────────────────────────────────────────────
@@ -77,16 +78,7 @@ export async function POST(request: Request) {
     }
 
     // ── Enforce unique (professionalId, name) ────────────────────────────────
-    const [existing] = await db
-      .select({ id: treatmentTypes.id })
-      .from(treatmentTypes)
-      .where(
-        and(
-          eq(treatmentTypes.professionalId, user.id),
-          eq(treatmentTypes.name, data.name),
-        ),
-      )
-      .limit(1);
+    const existing = await treatmentNameExists(user.id, data.name);
 
     if (existing) {
       return conflict('Ya existe un tratamiento con este nombre');

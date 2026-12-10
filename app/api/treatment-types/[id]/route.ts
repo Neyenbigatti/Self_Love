@@ -6,6 +6,7 @@ import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
 import { updateTreatmentSchema } from '@/lib/api/validators/treatments';
+import { treatmentNameExists } from '@/lib/api/treatment-names';
 import { serverError, notFound, forbidden, conflict } from '@/lib/api/errors';
 
 // ─── PATCH /api/treatment-types/[id] ──────────────────────────────────────────
@@ -40,6 +41,11 @@ export async function PATCH(
     if ('response' in parsed) return parsed.response;
 
     const data = parsed.data;
+
+    // ── Unique name per professional (case-insensitive) ──────────────────────
+    if (data.name !== undefined && (await treatmentNameExists(user.id, data.name, id))) {
+      return conflict('Ya existe un tratamiento con este nombre');
+    }
 
     // ── Rename guard: block if name changes and active appointments exist ────
     if (data.name !== undefined && data.name !== existing.name) {

@@ -68,3 +68,7 @@ Chain strategy: pending
 - [ ] 8.8 Manual smoke: resend cooldown → 429
 - [ ] 8.9 Manual smoke: register with professional fields → created as patient
 - [ ] 8.10 Manual smoke: seed professional login → no verification required
+
+## Closure note
+
+Según CHECKPOINT, PR #5 está completo y mergeado. Las tareas 8.3–8.10 (smokes manuales) quedan sin marcar: no se pueden evidenciar desde el código. Se re-ejercitaron en la verificación de PR #7 (DB temporal): registro sin JWT, login antes de verificar → 403, verify → 200, login después → 200, resend invalida el token anterior, login del profesional del seed OK. El resto se verificó manualmente en uso productivo según CHECKPOINT. El código de register fuerza `role: 'patient'` e ignora campos profesionales (`app/api/auth/register/route.ts`), pero no se ejecutó como smoke.

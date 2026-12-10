@@ -1,14 +1,15 @@
 # SelfLove — Checkpoint Final
 
-**Fecha**: 2026-06-20
-**Último commit**: `8aa905c` — Users - Password Recovery implement
-**Working tree**: ✅ CON CAMBIOS (archive-report, verify-report, tasks marcados)
+**Fecha**: 2026-12-10
+**Último commit de código**: `a469068` — fix(auth): store email verification state in users.email_verified (PR #7)
+**Working tree**: limpio salvo el commit de documentación de este cierre
 **tsc**: OK ✅
 **Build**: OK ✅
-**Migrations**: 2 (0000 + 0001_add_verification_tokens) ✅
+**Migrations**: 3 (0000 + 0001_add_verification_tokens + 0002_add_email_verified) ✅ — aplicadas en producción
 **P3.1A — Patient Clinical Hub**: ✅ COMPLETO — mergeado a main
 **PR #5 — Auth Hardening**: ✅ COMPLETO — mergeado a main
 **PR #6 — Password Recovery**: ✅ COMPLETO — mergeado a main
+**PR #7 — Email Verified Flag**: ✅ COMPLETO — desplegado en Vercel y aplicado en Turso
 
 ---
 
@@ -34,11 +35,11 @@
 | treatmentTypeId migration (P2A) | P2 — Treatments | `p2-treatment-management` | ✅ ARCHIVED |
 | Backward compatibility (treatmentType string) | P2 — Treatments | `p2-treatment-management` | ✅ ARCHIVED |
 | Auto-refetch on focus/visibility (QA #3 fix) | Portal Paciente | `p2-treatment-management` | ✅ ARCHIVED |
-| Z-index layers (backdrop 45, fab 46, sidebar 50, dialog 60) | Portal Paciente | `m-01a-mobile-foundation` | ✅ READY FOR ARCHIVE |
-| FAB positioning (bottom-6 right-6, sin inline styles) | Portal Paciente | `m-01a-mobile-foundation` | ✅ READY FOR ARCHIVE |
-| Bottom padding pb-20 para clearance del FAB | Portal Paciente | `m-01a-mobile-foundation` | ✅ READY FOR ARCHIVE |
-| Fechas responsive en appointment cards | Portal Paciente | `m-01a-mobile-foundation` | ✅ READY FOR ARCHIVE |
-| CTAs full-width en mobile (Step 2 + Step 3 booking) | Portal Paciente | `m-01a-mobile-foundation` | ✅ READY FOR ARCHIVE |
+| Z-index layers (backdrop 45, fab 46, sidebar 50, dialog 60) | Portal Paciente | `m-01a-mobile-compat` | ✅ ARCHIVED |
+| FAB positioning (bottom-6 right-6, sin inline styles) | Portal Paciente | `m-01a-mobile-compat` | ✅ ARCHIVED |
+| Bottom padding pb-20 para clearance del FAB | Portal Paciente | `m-01a-mobile-compat` | ✅ ARCHIVED |
+| Fechas responsive en appointment cards | Portal Paciente | `m-01a-mobile-compat` | ✅ ARCHIVED |
+| CTAs full-width en mobile (Step 2 + Step 3 booking) | Portal Paciente | `m-01a-mobile-compat` | ✅ ARCHIVED |
 | Exploration Templates system (table + config JSON) | P3.1A — Templates | `p3-1-exploration-templates` | ✅ COMPLETE |
 | Clinical Notes (schema + CRUD API) | P3.1A — Templates | `p3-1-exploration-templates` | ✅ COMPLETE |
 | Explorations schema v2 + DynamicForm + FieldRenderer | P3.1A — Templates | `p3-1-exploration-templates` | ✅ COMPLETE |
@@ -50,6 +51,12 @@
 | templateConfig en clinical-history API (batch lookup) | P3.1A — Hub | `p3-1-exploration-templates` | ✅ COMPLETE |
 | Auth Hardening (email verification bloqueante, verification_tokens) | Core | `pr5-auth-hardening` | ✅ ARCHIVED |
 | Password Recovery (forgot + reset, email, UI) | Core | `pr6-password-recovery` | ✅ ARCHIVED |
+| Estado de verificación en `users.email_verified` + `email_verified_at` (login, /me, verify-email, resend); backfill | Core | `pr7-email-verified-flag` | ✅ ARCHIVED |
+| Unicidad de nombre de tratamiento sin distinguir mayúsculas/espacios (POST y PATCH) — commit `ab42f6f` | P2 — Treatments | — | ✅ |
+| i18n: textos de UI y mensajes de API al español — commit `4f050ae` | Core | — | ✅ |
+| Fix timezone del cooldown de resend-verification (timestamps UTC de SQLite) | Core | — | ✅ |
+| Módulo Pacientes (API list/create/get/patch + página real) | Dashboard | `patients-module-migration` | ✅ ARCHIVED |
+| API de turnos (appointments, availability, slots, treatment-types) | Core | `fase-2-api-turnos` | ✅ ARCHIVED |
 
 ---
 
@@ -71,9 +78,9 @@
 
 | ID | QA | Hallazgo | Prioridad |
 |----|----|----------|-----------|
-| UX-01 | #1 | Nombre del tratamiento no aparece en cards de Inicio del Portal Paciente | Baja |
-| UX-02 | #1 | Precio del tratamiento no visible durante booking (card de selección) | Baja |
-| UX-03 | #8 | Unicidad de nombre case-sensitive (Botox ≠ botox) — definir regla pre-producción | Media |
+| ~~UX-01~~ | #1 | ~~Nombre del tratamiento en cards de Inicio~~ | Descartado (bajo valor, decisión del usuario) |
+| ~~UX-02~~ | #1 | ~~Precio del tratamiento durante booking~~ | Cerrado — ya implementado en `app/patient/book/page.tsx` |
+| ~~UX-03~~ | #8 | ~~Unicidad de nombre case-sensitive~~ | Cerrado — Opción A (`ab42f6f`): único ignorando mayúsculas/espacios extra; POST y PATCH lo aplican |
 | ~~UX-04~~ | ~~#5b~~ | ~~Botón de confirmación delete dialog usa estilo incorrecto~~ | ~~Baja~~ |
 | UX-05 | #5b | Error 409 cierra el diálogo de borrado antes de mostrar mensaje | Baja |
 | UX-06 | #6 | Drag & Drop como mejora futura sobre ChevronUp/Down | Baja |
@@ -88,12 +95,13 @@
 |----|------------|------|--------|
 | P3.1A | **Exploration Templates & Patient Clinical Hub** — sistema de plantillas, DynamicForm, Template Editor, y consolidación de datos clínicos en Pacientes | Feature | ✅ **COMPLETO** |
 | M-01A | **Mobile Compatibility Foundation (Lite)** — z-index layers, responsive dates, CTAs full-width, FAB clearance | Mejora | ✅ **COMPLETO** |
-| UX-01..08 | Mejoras UX (detalle en sección 3) | UX | Backlog |
+| UX-05..08 | Mejoras UX abiertas (detalle en sección 3); UX-01/02/03/04 cerrados | UX | Backlog |
+| HC-F2/F3 | **Historial Clínico** Fase 2 (redirect) y Fase 3 (cleanup) | Mejora | Pendiente |
 | FUT-01 | **Multi-selección de tratamientos por paciente** — elegir 2-3 tratamientos consecutivos en un mismo turno | Feature | Idea |
 | FUT-02 | **Dashboard modular** — paneles movibles/ocultables a gusto del profesional | UX | Idea |
 | FUT-03 | **Dark Mode** — tema oscuro completo | UX | Idea |
 | FUT-04 | **Notificaciones** — sistema de notificaciones para profesionales y pacientes | Feature | Idea |
-| FUT-05 | **Restricción de registro** — solo pacientes pueden registrarse (única cosmetóloga) | Seguridad | Idea |
+| FUT-05 | **Restricción de registro** — solo pacientes pueden registrarse (única cosmetóloga) | Seguridad | Pendiente (relevante para seguridad) |
 
 ---
 
@@ -127,6 +135,7 @@ Paciente (Hub Clínico principal)
 | **PR #4** | Patient Clinical Hub — consolidación en Pacientes | ✅ **COMPLETE** — mergeado a main |
 | **PR #5** | Auth Hardening — email verification bloqueante, verification_tokens, resend | ✅ **COMPLETE** — mergeado a main |
 | **PR #6** | Password Recovery — forgot/reset endpoints, email, UI, auth-card modos | ✅ **COMPLETE** — mergeado a main |
+| **PR #7** | Email Verified Flag — `users.email_verified`, migración 0002, backfill | ✅ **COMPLETE** — a469068, en producción |
 
    **→ UX-04 FIXED ✅** — `--destructive-foreground` corregido (era idéntico a `--destructive`)
 
@@ -189,17 +198,16 @@ selflove/
 │   └── ui/              -> shadcn/ui primitives
 │
 ├── lib/
-│   ├── db/              -> Drizzle schema + migrations (2)
+│   ├── db/              -> Drizzle schema + migrations (3)
 │   ├── auth/            -> JWT auth
 │   ├── api/             -> Validators, errors, auth-guard, helpers (incl. template lookup)
 │   └── availability/    -> Overlap detection logic
 │
 └── openspec/
     ├── config.yaml       -> SDD project config
-    ├── specs/            -> Source of truth (6 main specs)
+    ├── specs/            -> Source of truth (12 specs)
     └── changes/
-        ├── p3-1-exploration-templates/ -> COMPLETO (proposal, discovery, design, tasks)
-        └── archive/      -> P1, P2 archived
+        └── archive/      -> todos los changes archivados (P1, P2, P3.1A, fase-2, M-01A, patients, PR #5/#6/#7); sin changes activos
 ```
 
 ---
@@ -208,13 +216,19 @@ selflove/
 
 | Indicador | Valor |
 |-----------|-------|
-| Último commit | `8aa905c` — Users - Password Recovery implement |
-| Working tree | ✅ CON CAMBIOS (archive-report, verify-report, tasks finalizados) |
-| Ahead of origin | `origin/main` en sincronía |
+| Último commit de código | `a469068` — fix(auth): store email verification state in users.email_verified |
+| Working tree | Limpio (el commit de docs de este cierre se suma encima) |
+| Origin | `origin/main` en sincronía tras el push |
 | tsc | ✅ Sin errores |
 | Build | ✅ Pass (Next.js 16.2.6, Turbopack) |
-| Migraciones | 2 aplicadas (0000 + 0001_add_verification_tokens) |
-| Openspec | config.yaml + spec + changes: `pr5-auth-hardening` ✅ ARCHIVED, `pr6-password-recovery` ✅ ARCHIVED |
+| Migraciones | 3 aplicadas en producción (0000, 0001_add_verification_tokens, 0002_add_email_verified) |
+| Openspec | `changes/` sin activos; archivados (2026-12-10): fase-2-api-turnos, m-01a-mobile-compat, patients-module-migration, pr5-auth-hardening, pr6-password-recovery, pr7-email-verified-flag |
+
+**Notas operativas**:
+- El archivo de entorno local apunta a Turso de producción: para pruebas, correr scripts con `TURSO_DB_URL` sobreescrito (DB temporal).
+- Backfill: `npx tsx scripts/backfill-email-verified.ts` (dry run por defecto), `--apply` para escribir. Marca profesionales y usuarios con token de verificación usado y sin tokens sin usar.
+- **Limitación conocida**: sin dominio/DNS para Resend, los mails de verificación a destinatarios arbitrarios pueden no entregarse; PR #7 se probó sin enviar mails (token inyectado en DB temporal).
+- **Decisión pendiente**: 2 pacientes que pidieron reenvío y nunca usaron el nuevo link (token invalidado) quedan bloqueados en login hasta verificar; el usuario puede decidir marcarlos manualmente.
 
 ---
 
@@ -224,14 +238,19 @@ P3.1A — **COMPLETO** ✅
 PR #5 — Auth Hardening **COMPLETO** ✅
 PR #6 — Password Recovery **COMPLETO** ✅
 
+PR #7 — Email Verified Flag **COMPLETO** ✅ (UX-01/02/03/04 cerrados)
+
 Próximos pasos sugeridos:
 1. UX-07: Mensaje de error "patientId must match your session" poco amigable
-2. UX-08: Dashboard Profesional Modular (altura fija, scroll interno, ocultar módulos)
+2. UX-08 / FUT-02: Dashboard profesional modular (altura fija, scroll interno, ocultar/reordenar módulos)
 3. UX-05: Error 409 cierra diálogo de borrado antes de mostrar mensaje
-4. UX-01/02: Nombre/precio del tratamiento en booking
-5. FUT-01: Multi-selección de tratamientos por paciente
-6. FUT-02: Dashboard profesional modular
-7. FUT-03: Dark Mode
+4. FUT-05: Restringir registro a pacientes (seguridad)
+5. Historial Clínico Fase 2 (redirect) y Fase 3 (cleanup)
+6. UX-06: Drag & Drop de tratamientos
+7. FUT-01: Multi-selección de tratamientos por paciente
+8. FUT-03: Dark Mode
+9. FUT-04: Notificaciones
+10. Decidir sobre los 2 pacientes bloqueados por token invalidado
 
 ---
 
@@ -256,5 +275,9 @@ Próximos pasos sugeridos:
 - Email template + sender via Resend
 - UI: forgot/reset forms + auth-card modos + login-form wiring
 - UX polish: success screen con email, spam hint, "Enviar otro enlace"
+
+**PR #7 — Email Verified Flag**:
+- Bug: resend invalidaba tokens (used_at) y el login lo tomaba como verificado → estado ahora en `users.email_verified`
+- Migración 0002 + backfill aplicados en producción (2 usuarios marcados: profesional y 1 paciente); login confirmado
 
 **Guardado en engram**: ARCH-01 discovery, PR #4/5/6 design+tasks, implementación completa.

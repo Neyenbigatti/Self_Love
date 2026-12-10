@@ -12,7 +12,7 @@ The system MUST search patients by name, email, or phone using partial matching.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| search | string | Yes | Search term (LIKE %term% on name, email, phone) |
+| search | string | No (default empty) | Search term (LIKE %term% on name, email, phone). Empty returns all patients |
 
 #### Scenario: Search by name returns matches
 
@@ -55,8 +55,42 @@ The system MUST restrict patient search to professionals only.
 - WHEN they call `GET /api/patients?search=maría`
 - THEN the response MUST be 403 Forbidden
 
-#### Scenario: Missing search parameter
+#### Scenario: Empty or missing search returns all patients
 
 - GIVEN a professional is authenticated
 - WHEN they call `GET /api/patients` without a search query
-- THEN the response MUST be 400 Bad Request
+- THEN the response MUST be 200 with all patients
+- AND each patient MUST include `totalVisits` and `lastVisit`
+
+### Requirement: Create Patient
+
+The system MUST allow a professional to create a patient record (no password; the record cannot log in).
+
+#### Scenario: Create patient
+
+- GIVEN a professional is authenticated
+- WHEN they call `POST /api/patients` with `name`, `email`, `phone` (and optional `dateOfBirth`, `gender`, `address`, `notes`)
+- THEN the response MUST be 201 with `{ patient }`
+
+#### Scenario: Duplicate email
+
+- WHEN the email already exists
+- THEN the response MUST be 409 Conflict
+
+### Requirement: Get Patient by ID
+
+#### Scenario: Get patient
+
+- GIVEN a professional is authenticated
+- WHEN they call `GET /api/patients/:id`
+- THEN the response MUST be 200 with `{ patient, medicalHistory }`
+- AND 404 if the id is not a patient
+
+### Requirement: Update Patient
+
+#### Scenario: Update subset of fields
+
+- GIVEN a professional is authenticated
+- WHEN they call `PATCH /api/patients/:id` with any subset of the create fields
+- THEN the response MUST be 200 with the updated `{ patient }`
+- AND 404 if the id is not a patient

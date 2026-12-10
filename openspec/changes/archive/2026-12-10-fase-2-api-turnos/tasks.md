@@ -66,3 +66,7 @@ Chain strategy: pending
 |---|----------|----------|-----|--------|----------|
 | 5.1 | Reemplazar mockAppointments con fetch + parseISO/format transform + try/catch con fallback | `app/dashboard/calendar/page.tsx` | 2.1 | Alto | Calendar carga turnos reales; fallback a [] si error | ✅ |
 | 5.2 | Reemplazar mockPatients/treatmentTypes en AppointmentDialog con fetch API | `components/calendar/appointment-dialog.tsx` | 4.1, 4.3 | Medio | Dialog obtiene datos reales; sin hardcode professionalId | ✅ |
+
+## Closure note
+
+0 tareas pendientes. Los endpoints de appointments, availability, slots, treatment-types y patients existen hoy y cuentan con specs en `openspec/specs/`. Se archiva como trabajo finalizado (no abandonado).

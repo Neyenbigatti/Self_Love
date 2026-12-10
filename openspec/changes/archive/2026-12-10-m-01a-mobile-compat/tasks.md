@@ -30,3 +30,7 @@
 - [ ] **3.4** Verify CTA buttons in booking flow are full-width on mobile, auto-width on desktop
 - [ ] **3.5** Verify date format is short (`EEE d MMM`) on mobile, full on desktop
 - [ ] **3.6** Verify FAB does not overlap scrollable content at bottom of page
+
+## Closure note
+
+Fases 1–2 completadas. La Fase 3 (3.1–3.6, verificación manual en modo dispositivo) quedó sin marcar: no se re-ejecutó en esta sesión. CHECKPOINT declara el cambio COMPLETO; se archiva por cierre administrativo.

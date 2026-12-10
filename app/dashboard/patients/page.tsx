@@ -7,6 +7,7 @@ import { PatientList } from "@/components/patients/patient-list";
 import { PatientDetail } from "@/components/patients/patient-detail";
 import { PatientDialog } from "@/components/patients/patient-dialog";
 import type { Patient } from "@/lib/types";
+import { parseDbTimestamp, parseLocalDate } from "@/lib/date-utils";
 
 // ─── API response type ───────────────────────────────────────────────────────
 
@@ -34,13 +35,13 @@ function toPatient(row: PatientRow): Patient {
     email: row.email,
     phone: row.phone,
     avatar: row.avatar ?? undefined,
-    dateOfBirth: row.dateOfBirth ? new Date(row.dateOfBirth) : undefined,
+    dateOfBirth: row.dateOfBirth ? parseLocalDate(row.dateOfBirth) : undefined,
     gender: row.gender as Patient["gender"],
     address: row.address ?? undefined,
     notes: row.notes ?? undefined,
     totalVisits: row.totalVisits,
-    lastVisit: row.lastVisit ? new Date(row.lastVisit) : undefined,
-    createdAt: new Date(row.createdAt),
+    lastVisit: row.lastVisit ? parseLocalDate(row.lastVisit) : undefined,
+    createdAt: new Date(parseDbTimestamp(row.createdAt)),
   };
 }
 

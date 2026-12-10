@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import type { Patient } from "@/lib/types";
+import { parseDbTimestamp, parseLocalDate } from "@/lib/date-utils";
 
 interface PatientDialogProps {
   open: boolean;
@@ -100,17 +101,17 @@ export function PatientDialog({
         email: saved.email,
         phone: saved.phone,
         avatar: saved.avatar ?? undefined,
-        dateOfBirth: saved.dateOfBirth ? new Date(saved.dateOfBirth) : undefined,
+        dateOfBirth: saved.dateOfBirth ? parseLocalDate(saved.dateOfBirth) : undefined,
         gender: saved.gender as Patient["gender"],
         address: saved.address ?? undefined,
         notes: saved.notes ?? undefined,
         totalVisits: saved.totalVisits ?? (isEditing ? patient!.totalVisits : 0),
         lastVisit: saved.lastVisit
-          ? new Date(saved.lastVisit)
+          ? parseLocalDate(saved.lastVisit)
           : isEditing
           ? patient!.lastVisit
           : undefined,
-        createdAt: saved.createdAt ? new Date(saved.createdAt) : new Date(),
+        createdAt: saved.createdAt ? new Date(parseDbTimestamp(saved.createdAt)) : new Date(),
       };
 
       onSave(savedPatient);

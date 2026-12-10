@@ -57,7 +57,7 @@ function getInitials(name: string) {
 }
 
 function todayStr() {
-  return new Date().toISOString().split("T")[0];
+  return format(new Date(), "yyyy-MM-dd");
 }
 
 // ─── Notes Card (shared between v2 and legacy) ──────────────────────────────────

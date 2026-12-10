@@ -58,7 +58,7 @@ interface ClinicalNotesTabProps {
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
 function todayISO() {
-  return new Date().toISOString().split("T")[0];
+  return format(new Date(), "yyyy-MM-dd");
 }
 
 // ─── Component ─────────────────────────────────────────────────────────────────

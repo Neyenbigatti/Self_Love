@@ -1,7 +1,7 @@
 # SelfLove — Checkpoint Final
 
 **Fecha**: 2026-12-10
-**Último commit de código**: `9744a3b` — fix(dates): parse DB timestamps and date-only strings without timezone shift
+**Último commit de código**: `4ab62fb` — fix(dates): use local calendar date for 'today' defaults
 **Working tree**: limpio salvo el commit de documentación de este cierre
 **tsc**: OK ✅
 **Build**: OK ✅
@@ -59,6 +59,9 @@
 | API de turnos (appointments, availability, slots, treatment-types) | Core | `fase-2-api-turnos` | ✅ ARCHIVED |
 | Mensaje amigable de sesión inválida en POST /api/appointments (UX-07) y diálogo de borrado de tratamiento abierto en 409 (UX-05) — commit `24d8831` | Core / P2 — Treatments | — | ✅ |
 | Fechas sin desfase de zona horaria (FIX-01): `lib/date-utils.ts` con `parseDbTimestamp` (UTC de SQLite) y `parseLocalDate` (`YYYY-MM-DD` como fecha local); aplicado en pacientes, historial clínico y diálogo de paciente — commit `9744a3b` | Core | — | ✅ |
+| Fechas sin desfase (FIX-02): `app/dashboard/exploration/page.tsx` (FN) y `app/api/patients/recent/route.ts` (lastVisit/nextAppointment) usan `parseLocalDate` de `lib/date-utils.ts` — commit `1d2f38d` | Core | — | ✅ |
+| "Hoy" con fecha de calendario local: `todayStr()` (exploración) y `todayISO()` (`components/patients/clinical-notes-tab.tsx`) usaban `toISOString()` (UTC) y pasadas las 21:00 en UTC-3 devolvían mañana; ahora `format(new Date(), "yyyy-MM-dd")` — commit `4ab62fb` | Core | — | ✅ |
+| Registro solo para pacientes (FUT-05): `app/api/auth/register/route.ts` fuerza `role: 'patient'` (PR5) | Core | `pr5-auth-hardening` | ✅ |
 
 ---
 
@@ -99,13 +102,14 @@
 | M-01A | **Mobile Compatibility Foundation (Lite)** — z-index layers, responsive dates, CTAs full-width, FAB clearance | Mejora | ✅ **COMPLETO** |
 | UX-06, UX-08 | Mejoras UX abiertas (detalle en sección 3); UX-01/02/03/04/05/07 cerrados | UX | Backlog |
 | ~~FIX-01~~ | — | ~~Fechas desfasadas por zona horaria~~ | Cerrado — `9744a3b`: nueva `lib/date-utils.ts` (`parseDbTimestamp`, reexportada desde `lib/auth/tokens.ts`; `parseLocalDate`) aplicada en `app/dashboard/patients/page.tsx`, `app/dashboard/clinical-history/page.tsx` y `components/patients/patient-dialog.tsx`. `createdAt` no se renderiza, pero "Última visita" y `dateOfBirth` (edad, calendario de edición) mostraban el día anterior en UTC-3 |
-| FIX-02 | Restos de fechas sin corregir: `app/dashboard/exploration/page.tsx:474` (`format(selectedPatient.dateOfBirth, ...)` sobre string) y `app/api/patients/recent/route.ts:91` (`format(new Date(row.lastVisit), ...)` en servidor; solo desfasa si la TZ del servidor está detrás de UTC) | Bug menor | Pendiente (baja prioridad) |
+| ~~FIX-02~~ | — | ~~Restos de fechas sin corregir~~ | Cerrado — `1d2f38d`: `app/dashboard/exploration/page.tsx` (FN) y `app/api/patients/recent/route.ts` (lastVisit/nextAppointment) usan `parseLocalDate` de `lib/date-utils.ts`. Además `4ab62fb` corrigió `todayStr()` y `todayISO()` (UTC → fecha local; tras las 21:00 en UTC-3 daban el día siguiente). Verificado con reloj simulado (antes 2026-12-11, ahora 2026-12-10) más tsc y build; no probado en navegador (revisar pasadas las 21:00 locales) |
 | HC-F2/F3 | **Historial Clínico** Fase 2 (redirect) y Fase 3 (cleanup) | Mejora | Pendiente |
 | FUT-01 | **Multi-selección de tratamientos por paciente** — elegir 2-3 tratamientos consecutivos en un mismo turno | Feature | Idea |
 | FUT-02 | **Dashboard modular** — paneles movibles/ocultables a gusto del profesional | UX | Idea |
 | FUT-03 | **Dark Mode** — tema oscuro completo | UX | Idea |
 | FUT-04 | **Notificaciones** — sistema de notificaciones para profesionales y pacientes | Feature | Idea |
-| FUT-05 | **Restricción de registro** — solo pacientes pueden registrarse (única cosmetóloga) | Seguridad | Pendiente (relevante para seguridad) |
+| ~~FUT-05~~ | ~~Restricción de registro — solo pacientes pueden registrarse~~ | ~~Seguridad~~ | Cumplido — `app/api/auth/register/route.ts` solo lee name/email/password/phone y fuerza `role: 'patient'` (title/clinicName/role se ignoran; PR5); el form no tiene selector de rol; la cuenta profesional solo existe vía seed |
+| SEC-01 | **Rate limiting / protección anti-abuso** en `register`, `forgot-password`, `resend-verification` y `login` (hoy sin límite de intentos ni captcha; cada registro dispara un mail por Resend, así que bots podrían crear cuentas o agotar la cuota de mails). Hacerlo junto con habilitar Resend | Seguridad | Pendiente (prioridad baja-media) |
 
 ---
 
@@ -220,7 +224,7 @@ selflove/
 
 | Indicador | Valor |
 |-----------|-------|
-| Último commit de código | `9744a3b` — fix(dates): parse DB timestamps and date-only strings without timezone shift |
+| Último commit de código | `4ab62fb` — fix(dates): use local calendar date for 'today' defaults |
 | Working tree | Limpio (el commit de docs de este cierre se suma encima) |
 | Origin | `origin/main` en sincronía tras el push |
 | tsc | ✅ Sin errores |
@@ -246,14 +250,14 @@ PR #7 — Email Verified Flag **COMPLETO** ✅ (UX-01/02/03/04/05/07 cerrados)
 
 Próximos pasos sugeridos:
 1. Resend con dominio propio (los 2 pacientes de prueba verificarán entonces normalmente)
-2. FUT-05: Restringir registro a pacientes (seguridad)
-3. FIX-02 (baja prioridad): fechas restantes en `exploration/page.tsx:474` y `api/patients/recent/route.ts:91`
-4. UX-08 / FUT-02: Dashboard profesional modular (altura fija, scroll interno, ocultar/reordenar módulos)
-5. Historial Clínico Fase 2 (redirect) y Fase 3 (cleanup)
-6. UX-06: Drag & Drop de tratamientos
-7. FUT-01: Multi-selección de tratamientos por paciente
-8. FUT-03: Dark Mode
-9. FUT-04: Notificaciones
+2. SEC-01: rate limiting en register/forgot-password/resend-verification/login (junto con Resend)
+3. Baja prioridad:
+   - UX-06: Drag & Drop de tratamientos
+   - UX-08 / FUT-02: Dashboard profesional modular (altura fija, scroll interno, ocultar/reordenar módulos)
+   - Historial Clínico Fase 2 (redirect) y Fase 3 (cleanup)
+   - FUT-01: Multi-selección de tratamientos por paciente
+   - FUT-03: Dark Mode
+   - FUT-04: Notificaciones
 
 ---
 

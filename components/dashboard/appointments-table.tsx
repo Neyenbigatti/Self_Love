@@ -39,13 +39,13 @@ const statusConfig = {
 
 export function AppointmentsTable({ appointments, title }: AppointmentsTableProps) {
   return (
-    <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-      <div className="border-b border-border px-5 py-4">
+    <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden flex flex-col max-h-[26rem]">
+      <div className="shrink-0 border-b border-border px-5 py-4">
         <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">
           {title}
         </h3>
       </div>
-      <div className="divide-y divide-border/60">
+      <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-border/60">
         {appointments.length === 0 ? (
           <div className="px-5 py-10 text-center text-sm text-muted-foreground">
             No hay turnos programados

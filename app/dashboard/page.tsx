@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { CalendarDays, Users, CheckCircle, Clock, Loader2 } from 'lucide-react'
+import { CalendarDays, Users, CheckCircle, Clock, Loader2, SlidersHorizontal, LayoutGrid } from 'lucide-react'
 import {
   startOfWeek, endOfWeek, addDays, format, isSameDay,
   parseISO,
@@ -11,6 +11,13 @@ import { StatsCard } from '@/components/dashboard/stats-card'
 import { AppointmentsTable } from '@/components/dashboard/appointments-table'
 import { WeeklySchedule } from '@/components/dashboard/weekly-schedule'
 import { RecentPatients } from '@/components/dashboard/recent-patients'
+import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Switch } from '@/components/ui/switch'
+import {
+  useDashboardModules,
+  type DashboardModuleId,
+} from '@/hooks/use-dashboard-modules'
 import type {
   AppointmentTableItem,
   DaySchedule,
@@ -171,6 +178,14 @@ function buildWeeklySchedule(
   return days
 }
 
+const MODULE_LABELS: Record<DashboardModuleId, string> = {
+  stats: 'Indicadores',
+  upcoming: 'Próximos Turnos',
+  pending: 'Pendientes de Confirmación',
+  weekly: 'Agenda Semanal',
+  recent: 'Pacientes Recientes',
+}
+
 // ─── Types for the API responses ─────────────────────────────────────────────
 
 interface StatsResponse {
@@ -235,6 +250,7 @@ interface AvailabilityResponse {
 // ─── Page Component ──────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
+  const modules = useDashboardModules()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -459,10 +475,15 @@ export default function DashboardPage() {
       ]
     : []
 
+  const { isVisible } = modules
+  const showLeft = isVisible('upcoming') || isVisible('weekly')
+  const showRight = isVisible('pending') || isVisible('recent')
+  const allHidden = modules.hidden.length === Object.keys(MODULE_LABELS).length
+
   return (
     <div className="space-y-8">
       {/* Page Header */}
-      <div className="flex items-end justify-between">
+      <div className="flex items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-accent mb-1">
             Resumen
@@ -475,40 +496,108 @@ export default function DashboardPage() {
             tu resumen del día.
           </p>
         </div>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="shrink-0">
+              <SlidersHorizontal className="size-4" />
+              Personalizar
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-72">
+            <p className="text-sm font-semibold text-foreground">Módulos visibles</p>
+            <p className="mt-0.5 mb-3 text-xs text-muted-foreground">
+              Elegí qué mostrar en tu inicio. Se guarda en este navegador.
+            </p>
+            <ul className="space-y-1">
+              {(Object.keys(MODULE_LABELS) as DashboardModuleId[]).map((id) => (
+                <li key={id} className="flex items-center justify-between gap-3 py-1.5">
+                  <label
+                    htmlFor={`module-${id}`}
+                    className="text-sm text-foreground cursor-pointer"
+                  >
+                    {MODULE_LABELS[id]}
+                  </label>
+                  <Switch
+                    id={`module-${id}`}
+                    checked={isVisible(id)}
+                    onCheckedChange={() => modules.toggle(id)}
+                  />
+                </li>
+              ))}
+            </ul>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-3 w-full"
+              onClick={modules.reset}
+              disabled={modules.hidden.length === 0}
+            >
+              Restablecer
+            </Button>
+          </PopoverContent>
+        </Popover>
       </div>
+
+      {allHidden && (
+        <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-14 text-center">
+          <LayoutGrid className="mb-3 size-8 text-muted-foreground" />
+          <h2 className="text-base font-semibold text-foreground">
+            No hay módulos visibles
+          </h2>
+          <p className="mt-1 mb-4 text-sm text-muted-foreground">
+            Ocultaste todos los módulos del inicio. Podés volver a mostrarlos cuando quieras.
+          </p>
+          <Button onClick={modules.reset}>Mostrar todo</Button>
+        </div>
+      )}
 
       {/* Stats Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {statsCards.map((stat) => (
-          <StatsCard key={stat.title} {...stat} />
-        ))}
-      </div>
+      {isVisible('stats') && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {statsCards.map((stat) => (
+            <StatsCard key={stat.title} {...stat} />
+          ))}
+        </div>
+      )}
 
       {/* Main Content Grid */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Appointments — 2 columns */}
-        <div className="space-y-6 lg:col-span-2">
-          <AppointmentsTable
-            title="Próximos Turnos"
-            appointments={upcomingRows}
-          />
-          <WeeklySchedule schedule={weeklyScheduleData} />
-        </div>
+      {(showLeft || showRight) && (
+        <div className={showLeft && showRight ? 'grid grid-cols-1 gap-6 lg:grid-cols-3' : 'grid grid-cols-1 gap-6'}>
+          {/* Left column: 2/3 width, or full width when the right column is empty */}
+          {showLeft && (
+            <div className={showRight ? 'space-y-6 lg:col-span-2' : 'space-y-6'}>
+              {isVisible('upcoming') && (
+                <AppointmentsTable title="Próximos Turnos" appointments={upcomingRows} />
+              )}
+              {isVisible('weekly') && <WeeklySchedule schedule={weeklyScheduleData} />}
+            </div>
+          )}
 
-        {/* Right Sidebar */}
-        <div className="space-y-6">
-          <AppointmentsTable
-            title="Pendientes de Confirmación"
-            appointments={pendingRows}
-          />
-          <RecentPatients
-            patients={recentPatientsData.map((p) => ({
-              ...p,
-              avatar: p.avatar ?? undefined,
-            }))}
-          />
+          {/* Right column: 1/3 width, or full width (two side by side) when alone */}
+          {showRight && (
+            <div
+              className={
+                showLeft ? 'space-y-6' : 'grid grid-cols-1 items-start gap-6 lg:grid-cols-2'
+              }
+            >
+              {isVisible('pending') && (
+                <AppointmentsTable
+                  title="Pendientes de Confirmación"
+                  appointments={pendingRows}
+                />
+              )}
+              {isVisible('recent') && (
+                <RecentPatients
+                  patients={recentPatientsData.map((p) => ({
+                    ...p,
+                    avatar: p.avatar ?? undefined,
+                  }))}
+                />
+              )}
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </div>
   )
 }

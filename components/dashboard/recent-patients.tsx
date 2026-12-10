@@ -18,15 +18,15 @@ interface RecentPatientsProps {
 
 export function RecentPatients({ patients }: RecentPatientsProps) {
   return (
-    <div className="rounded-xl border border-border bg-card shadow-sm">
-      <div className="flex items-center justify-between border-b border-border px-6 py-4">
+    <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden flex flex-col max-h-[26rem]">
+      <div className="shrink-0 flex items-center justify-between border-b border-border px-6 py-4">
         <h3 className="text-lg font-semibold text-foreground">Pacientes Recientes</h3>
         <Button variant="ghost" size="sm" className="text-accent">
           Ver Todos
           <ChevronRight className="ml-1 h-4 w-4" />
         </Button>
       </div>
-      <div className="divide-y divide-border">
+      <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-border">
         {patients.map((patient) => (
           <div
             key={patient.id}

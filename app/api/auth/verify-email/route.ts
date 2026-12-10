@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { verificationTokens } from '@/lib/db/schema';
-import { eq, and } from 'drizzle-orm';
-import { hashToken, verifyTokenInDb } from '@/lib/auth/tokens';
+import { users, verificationTokens } from '@/lib/db/schema';
+import { eq } from 'drizzle-orm';
+import { verifyTokenInDb } from '@/lib/auth/tokens';
 
 export async function GET(request: Request) {
   try {
@@ -31,10 +31,16 @@ export async function GET(request: Request) {
       );
     }
 
-    // ── Mark as used ─────────────────────────────────────────────────────
+    // ── Mark user as verified (source of truth), then consume token ──────
+    const now = new Date().toISOString();
+    await db
+      .update(users)
+      .set({ emailVerified: true, emailVerifiedAt: now })
+      .where(eq(users.id, found.userId));
+
     await db
       .update(verificationTokens)
-      .set({ usedAt: new Date().toISOString() })
+      .set({ usedAt: now })
       .where(eq(verificationTokens.id, found.id));
 
     // Redirect to login page with success flag

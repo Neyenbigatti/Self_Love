@@ -221,6 +221,8 @@ async function seed() {
     role: 'professional',
     title: 'Técnica Cosmetóloga',
     clinicName: 'Cosmetica Lu',
+    emailVerified: true,
+    emailVerifiedAt: new Date().toISOString(),
   });
   // ── Pre-verify professional email (idempotent) ─────────────────────────
   const [existingToken] = await db

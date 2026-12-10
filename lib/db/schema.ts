@@ -72,6 +72,10 @@ export const users = sqliteTable('users', {
   title: text('title'),
   clinicName: text('clinic_name'),
 
+  // Email verification (source of truth for login gating)
+  emailVerified: integer('email_verified', { mode: 'boolean' }).notNull().default(false),
+  emailVerifiedAt: text('email_verified_at'),
+
   createdAt: text('created_at')
     .notNull()
     .default(sql`(datetime('now'))`),

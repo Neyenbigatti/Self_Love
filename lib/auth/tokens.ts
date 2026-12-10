@@ -1,7 +1,7 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { db } from '@/lib/db';
-import { verificationTokens } from '@/lib/db/schema';
-import { eq, and, sql } from 'drizzle-orm';
+import { users, verificationTokens } from '@/lib/db/schema';
+import { eq, and } from 'drizzle-orm';
 import { env } from '@/lib/env';
 
 /**
@@ -78,20 +78,15 @@ export async function getLatestToken(
 }
 
 /**
- * Check if a user has a verified email by looking for a used email_verification token.
+ * Check if a user's email is verified. Source of truth is users.emailVerified;
+ * verification_tokens.usedAt is NOT used (it also marks invalidated tokens).
  */
 export async function isEmailVerified(userId: string): Promise<boolean> {
   const [row] = await db
-    .select({ id: verificationTokens.id })
-    .from(verificationTokens)
-    .where(
-      and(
-        eq(verificationTokens.userId, userId),
-        eq(verificationTokens.type, 'email_verification'),
-        sql`${verificationTokens.usedAt} IS NOT NULL`,
-      ),
-    )
+    .select({ emailVerified: users.emailVerified })
+    .from(users)
+    .where(eq(users.id, userId))
     .limit(1);
 
-  return !!row;
+  return row?.emailVerified === true;
 }

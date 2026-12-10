@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { users, verificationTokens } from '@/lib/db/schema';
-import { eq, and, sql } from 'drizzle-orm';
+import { users } from '@/lib/db/schema';
+import { eq } from 'drizzle-orm';
 import { verifyPassword, createToken, sessionCookieOptions } from '@/lib/auth';
 
 export async function POST(request: Request) {
@@ -36,19 +36,7 @@ export async function POST(request: Request) {
     }
 
     // ── Check email verified ────────────────────────────────────────────
-    const [verified] = await db
-      .select({ id: verificationTokens.id })
-      .from(verificationTokens)
-      .where(
-        and(
-          eq(verificationTokens.userId, user.id),
-          eq(verificationTokens.type, 'email_verification'),
-          sql`${verificationTokens.usedAt} IS NOT NULL`,
-        ),
-      )
-      .limit(1);
-
-    if (!verified) {
+    if (!user.emailVerified) {
       return NextResponse.json(
         {
           error: 'Verificá tu email antes de iniciar sesión',

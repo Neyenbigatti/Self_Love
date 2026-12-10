@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { users, verificationTokens } from '@/lib/db/schema';
-import { eq, and, sql } from 'drizzle-orm';
-import { getSession } from '@/lib/auth';
+import { users } from '@/lib/db/schema';
+import { eq } from 'drizzle-orm';
+import { getSession, isEmailVerified } from '@/lib/auth';
 
 export async function GET() {
   try {
@@ -12,20 +12,8 @@ export async function GET() {
     let professionals = null;
 
     if (user) {
-      // Check email verification status
-      const [verified] = await db
-        .select({ id: verificationTokens.id })
-        .from(verificationTokens)
-        .where(
-          and(
-            eq(verificationTokens.userId, user.id),
-            eq(verificationTokens.type, 'email_verification'),
-            sql`${verificationTokens.usedAt} IS NOT NULL`,
-          ),
-        )
-        .limit(1);
-
-      emailVerified = !!verified;
+      // Check email verification status (source of truth: users.emailVerified)
+      emailVerified = await isEmailVerified(user.id);
 
       // For patients, include a list of professionals they can book with
       if (user.role === 'patient') {

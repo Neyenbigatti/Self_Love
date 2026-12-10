@@ -1,7 +1,7 @@
 # SelfLove — Checkpoint Final
 
 **Fecha**: 2026-12-10
-**Último commit de código**: `26d1a2d` — feat(ui): add dark mode with Claro/Oscuro/Sistema theme toggle
+**Último commit de código**: `b1e0d5e` — feat(dashboard): bounded widgets with internal scroll and show/hide modules
 **Working tree**: limpio salvo el commit de documentación de este cierre
 **tsc**: OK ✅
 **Build**: OK ✅
@@ -63,6 +63,7 @@
 | "Hoy" con fecha de calendario local: `todayStr()` (exploración) y `todayISO()` (`components/patients/clinical-notes-tab.tsx`) usaban `toISOString()` (UTC) y pasadas las 21:00 en UTC-3 devolvían mañana; ahora `format(new Date(), "yyyy-MM-dd")` — commit `4ab62fb` | Core | — | ✅ |
 | Registro solo para pacientes (FUT-05): `app/api/auth/register/route.ts` fuerza `role: 'patient'` (PR5) | Core | `pr5-auth-hardening` | ✅ |
 | Dark Mode (FUT-03): `next-themes` (estrategia `class`, `defaultTheme="system"`); `components/theme-toggle.tsx` (Claro/Oscuro/Sistema) en el header del dashboard, el topbar del portal paciente y la card de auth (login/registro/reset); tokens `.dark` en `app/globals.css` ajustados por contraste (destructive 5.66:1, accent 4.69:1) y variantes dark de los tokens de marca; colores claros hardcodeados (`bg-white`, chips de estado) hechos theme-aware. Verificado con tsc, build, tabla de contraste y capturas headless; el usuario revisó toda la app en modo oscuro y confirmó que se ve bien — commit `26d1a2d` | UX | — | ✅ |
+| Dashboard modular, capas 1 y 2 (UX-08 / FUT-02): widgets de lista (Próximos Turnos, Pendientes de Confirmación, Pacientes Recientes) con `max-h-[26rem]`, scroll interno y encabezado fijo; popover "Personalizar" con switches para 5 módulos (`stats`, `upcoming`, `pending`, `weekly`, `recent`) + "Restablecer"; elección persistida en `localStorage` (`selflove:dashboard-modules:v1`) vía `hooks/use-dashboard-modules.ts`; el layout se adapta al ocultar una columna o las stats; estado vacío con "Mostrar todo"; overflow móvil del horario semanal corregido (`grid-cols-1`). Sin dependencias nuevas ni cambios de DB. Verificado con tsc, build, script de lógica pura del hook y capturas headless (claro/oscuro/móvil) en DB temporal; el usuario lo probó y aprobó — commit `b1e0d5e` | UX | — | ✅ |
 
 ---
 
@@ -91,7 +92,7 @@
 | ~~UX-05~~ | ~~#5b~~ | ~~Error 409 cierra el diálogo de borrado antes de mostrar mensaje~~ | Cerrado — `24d8831`: el diálogo queda abierto en 409 y muestra "No se puede eliminar: tiene turnos activos" (verificado con tsc/build y probado manualmente en la app: muestra el mensaje y no cierra ni borra el tratamiento con turnos pendientes) |
 | UX-06 | #6 | Drag & Drop como mejora futura sobre ChevronUp/Down | Baja |
 | ~~UX-07~~ | ~~#10~~ | ~~Mensaje de error técnico "patientId must match your session" poco amigable~~ | Cerrado — `24d8831`: ahora "No pudimos validar tu sesión. Volvé a iniciar sesión e intentá de nuevo." (400; verificado contra el endpoint en DB temporal) |
-| UX-08 | — | Dashboard Profesional Modular — altura fija por widget, scroll interno, ocultar/reordenar módulos | Media-Alta |
+| UX-08 | — | Dashboard Profesional Modular — altura fija por widget, scroll interno, ocultar/reordenar módulos | Capas 1-2 hechas (`b1e0d5e`: altura fija + scroll interno + ocultar módulos); pendiente capa 3 (reordenar con drag & drop, requeriría `@dnd-kit`; prioridad baja) |
 
 ---
 
@@ -101,14 +102,16 @@
 |----|------------|------|--------|
 | P3.1A | **Exploration Templates & Patient Clinical Hub** — sistema de plantillas, DynamicForm, Template Editor, y consolidación de datos clínicos en Pacientes | Feature | ✅ **COMPLETO** |
 | M-01A | **Mobile Compatibility Foundation (Lite)** — z-index layers, responsive dates, CTAs full-width, FAB clearance | Mejora | ✅ **COMPLETO** |
-| UX-06, UX-08 | Mejoras UX abiertas (detalle en sección 3); UX-01/02/03/04/05/07 cerrados | UX | Backlog |
+| UX-06, UX-08 | Mejoras UX abiertas (detalle en sección 3); UX-01/02/03/04/05/07 cerrados; UX-08 solo con la capa 3 pendiente | UX | Backlog |
 | ~~FIX-01~~ | — | ~~Fechas desfasadas por zona horaria~~ | Cerrado — `9744a3b`: nueva `lib/date-utils.ts` (`parseDbTimestamp`, reexportada desde `lib/auth/tokens.ts`; `parseLocalDate`) aplicada en `app/dashboard/patients/page.tsx`, `app/dashboard/clinical-history/page.tsx` y `components/patients/patient-dialog.tsx`. `createdAt` no se renderiza, pero "Última visita" y `dateOfBirth` (edad, calendario de edición) mostraban el día anterior en UTC-3 |
 | ~~FIX-02~~ | — | ~~Restos de fechas sin corregir~~ | Cerrado — `1d2f38d`: `app/dashboard/exploration/page.tsx` (FN) y `app/api/patients/recent/route.ts` (lastVisit/nextAppointment) usan `parseLocalDate` de `lib/date-utils.ts`. Además `4ab62fb` corrigió `todayStr()` y `todayISO()` (UTC → fecha local; tras las 21:00 en UTC-3 daban el día siguiente). Verificado con reloj simulado (antes 2026-12-11, ahora 2026-12-10) más tsc y build; no probado en navegador (revisar pasadas las 21:00 locales) |
 | ~~HC-F2/F3~~ | — | ~~Historial Clínico Fase 2 y 3~~ | Cerrado — `52f0d89`: se eliminó `app/dashboard/clinical-history/page.tsx`, se quitó "Historial Clínico" del sidebar y `next.config.mjs` redirige (permanente, 308) `/dashboard/clinical-history` → `/dashboard/patients`. La API `/api/patients/[id]/clinical-history` se mantiene (la usa el hub) y el tipo `ClinicalHistoryResponse` en `lib/types.ts` también (documenta la respuesta) |
 | FUT-01 | **Multi-selección de tratamientos por paciente** — elegir 2-3 tratamientos consecutivos en un mismo turno | Feature | Idea |
-| FUT-02 | **Dashboard modular** — paneles movibles/ocultables a gusto del profesional | UX | Idea |
+| FUT-02 | **Dashboard modular** — paneles movibles/ocultables a gusto del profesional | UX | Capas 1-2 hechas (`b1e0d5e`: ocultar/mostrar módulos, config por navegador en `localStorage`, no por usuario en DB); pendiente capa 3: reordenar con drag & drop (`@dnd-kit`), prioridad baja |
 | ~~FUT-03~~ | ~~**Dark Mode** — tema oscuro completo~~ | ~~UX~~ | Cerrado — `26d1a2d`: toggle Claro/Oscuro/Sistema con next-themes; revisado por el usuario en toda la app |
 | DM-01 | Pulido menor de Dark Mode: `text-accent` sobre fondo oscuro da 4.0–4.2:1 (<4.5) y el hover del botón destructive (`components/ui/button.tsx`, `bg-destructive/90`) da 4.26:1 con texto blanco | UX | Baja (no bloquea) |
+| DM-02 | Pulido menor del dashboard: el popover "Personalizar" queda por encima del header superior fijo al hacer scroll con el popover abierto (z-index) | UX | Baja (no bloquea) |
+| DM-03 | Saludo del dashboard muestra "Bienvenido, Dra.. Este es tu resumen del día" con doble punto (probablemente el título "Dra." seguido de un punto), en `app/dashboard/page.tsx` | UX | Baja (typo) |
 | FUT-04 | **Notificaciones** — sistema de notificaciones para profesionales y pacientes | Feature | Idea |
 | ~~FUT-05~~ | ~~Restricción de registro — solo pacientes pueden registrarse~~ | ~~Seguridad~~ | Cumplido — `app/api/auth/register/route.ts` solo lee name/email/password/phone y fuerza `role: 'patient'` (title/clinicName/role se ignoran; PR5); el form no tiene selector de rol; la cuenta profesional solo existe vía seed |
 | SEC-01 | **Rate limiting / protección anti-abuso** en `register`, `forgot-password`, `resend-verification` y `login` (hoy sin límite de intentos ni captcha; cada registro dispara un mail por Resend, así que bots podrían crear cuentas o agotar la cuota de mails). Hacerlo junto con habilitar Resend | Seguridad | Pendiente (prioridad baja-media) |
@@ -225,7 +228,7 @@ selflove/
 
 | Indicador | Valor |
 |-----------|-------|
-| Último commit de código | `26d1a2d` — feat(ui): add dark mode with Claro/Oscuro/Sistema theme toggle |
+| Último commit de código | `b1e0d5e` — feat(dashboard): bounded widgets with internal scroll and show/hide modules |
 | Working tree | Limpio (el commit de docs de este cierre se suma encima) |
 | Origin | `origin/main` en sincronía tras el push |
 | tsc | ✅ Sin errores |
@@ -254,10 +257,12 @@ Próximos pasos sugeridos:
 2. SEC-01: rate limiting en register/forgot-password/resend-verification/login (junto con Resend)
 3. Baja prioridad:
    - UX-06: Drag & Drop de tratamientos
-   - UX-08 / FUT-02: Dashboard profesional modular (altura fija, scroll interno, ocultar/reordenar módulos)
+   - UX-08 / FUT-02 capa 3: reordenar módulos del dashboard con drag & drop (`@dnd-kit`); las capas 1-2 ya están hechas
    - FUT-01: Multi-selección de tratamientos por paciente
    - FUT-04: Notificaciones
    - DM-01: pulido de contraste en Dark Mode (`text-accent`, hover destructive)
+   - DM-02: popover "Personalizar" por encima del header fijo al hacer scroll (z-index; el usuario lo considera poco importante)
+   - Typo del saludo del dashboard ("Dra..", DM-03)
 
 ---
 

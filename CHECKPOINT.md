@@ -115,6 +115,7 @@
 | FUT-04 | **Notificaciones** — sistema de notificaciones para profesionales y pacientes | Feature | Idea |
 | ~~FUT-05~~ | ~~Restricción de registro — solo pacientes pueden registrarse~~ | ~~Seguridad~~ | Cumplido — `app/api/auth/register/route.ts` solo lee name/email/password/phone y fuerza `role: 'patient'` (title/clinicName/role se ignoran; PR5); el form no tiene selector de rol; la cuenta profesional solo existe vía seed |
 | SEC-01 | **Rate limiting / protección anti-abuso** en `register`, `forgot-password`, `resend-verification` y `login` (hoy sin límite de intentos ni captcha; cada registro dispara un mail por Resend, así que bots podrían crear cuentas o agotar la cuota de mails). Hacerlo junto con habilitar Resend | Seguridad | Pendiente (prioridad baja-media) |
+| AV-01 | **Mejorar el sistema de Disponibilidad de la profesional** — pedido por el usuario; hoy es por reglas (`availability`: `regular`, `break`, `blocked`) en `app/dashboard/availability/page.tsx` + `components/availability/` (lista, card de regla, diálogo de formulario, configurar horarios con presets rápidos, diálogo de conflicto al borrar una regla con turnos), generación de slots en `app/api/availability/**` y detección de solapes en `lib/availability/`. Los puntos a mejorar **aún no están definidos**: el primer paso es relevar con la profesional qué le incomoda o le falta, sin asumir requisitos. Ideas candidatas (no compromisos): vista semanal visual de las reglas, vacaciones/bloqueos por rango de fechas, excepciones de un solo día, copiar horarios entre días, previsualizar los slots generados | Mejora UX / Feature | Pendiente (prioridad media; alcance por definir) |
 
 ---
 
@@ -261,6 +262,7 @@ Próximos pasos sugeridos:
    - FUT-01: Multi-selección de tratamientos por paciente
    - FUT-04: Notificaciones
    - DM-01: pulido de contraste en Dark Mode (`text-accent`, hover destructive)
+   - AV-01: mejorar el sistema de Disponibilidad de la profesional (prioridad media; primero relevar qué mejorar con la profesional, alcance por definir)
 
 ---
 

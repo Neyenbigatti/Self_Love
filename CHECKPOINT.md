@@ -1,7 +1,7 @@
 # SelfLove — Checkpoint Final
 
 **Fecha**: 2026-12-10
-**Último commit de código**: `4ab62fb` — fix(dates): use local calendar date for 'today' defaults
+**Último commit de código**: `52f0d89` — refactor(nav): remove legacy Historial Clinico page, redirect to Pacientes
 **Working tree**: limpio salvo el commit de documentación de este cierre
 **tsc**: OK ✅
 **Build**: OK ✅
@@ -47,7 +47,7 @@
 | **Patient Clinical Hub** — consolidación en Pacientes | P3.1A — Hub | `p3-1-exploration-templates` | ✅ COMPLETE |
 | ExplorationsTab (read-only, dual format v2/legacy, fotos) | P3.1A — Hub | `p3-1-exploration-templates` | ✅ COMPLETE |
 | ClinicalNotesTab (CRUD: crear, editar, eliminar) | P3.1A — Hub | `p3-1-exploration-templates` | ✅ COMPLETE |
-| Transición de Historial Clínico (banner informativo) | P3.1A — Hub | `p3-1-exploration-templates` | ✅ COMPLETE |
+| Transición de Historial Clínico (banner → redirect 308 a Pacientes → página eliminada; ARCH-01 completo) | P3.1A — Hub | `p3-1-exploration-templates` | ✅ COMPLETE |
 | templateConfig en clinical-history API (batch lookup) | P3.1A — Hub | `p3-1-exploration-templates` | ✅ COMPLETE |
 | Auth Hardening (email verification bloqueante, verification_tokens) | Core | `pr5-auth-hardening` | ✅ ARCHIVED |
 | Password Recovery (forgot + reset, email, UI) | Core | `pr6-password-recovery` | ✅ ARCHIVED |
@@ -103,7 +103,7 @@
 | UX-06, UX-08 | Mejoras UX abiertas (detalle en sección 3); UX-01/02/03/04/05/07 cerrados | UX | Backlog |
 | ~~FIX-01~~ | — | ~~Fechas desfasadas por zona horaria~~ | Cerrado — `9744a3b`: nueva `lib/date-utils.ts` (`parseDbTimestamp`, reexportada desde `lib/auth/tokens.ts`; `parseLocalDate`) aplicada en `app/dashboard/patients/page.tsx`, `app/dashboard/clinical-history/page.tsx` y `components/patients/patient-dialog.tsx`. `createdAt` no se renderiza, pero "Última visita" y `dateOfBirth` (edad, calendario de edición) mostraban el día anterior en UTC-3 |
 | ~~FIX-02~~ | — | ~~Restos de fechas sin corregir~~ | Cerrado — `1d2f38d`: `app/dashboard/exploration/page.tsx` (FN) y `app/api/patients/recent/route.ts` (lastVisit/nextAppointment) usan `parseLocalDate` de `lib/date-utils.ts`. Además `4ab62fb` corrigió `todayStr()` y `todayISO()` (UTC → fecha local; tras las 21:00 en UTC-3 daban el día siguiente). Verificado con reloj simulado (antes 2026-12-11, ahora 2026-12-10) más tsc y build; no probado en navegador (revisar pasadas las 21:00 locales) |
-| HC-F2/F3 | **Historial Clínico** Fase 2 (redirect) y Fase 3 (cleanup) | Mejora | Pendiente |
+| ~~HC-F2/F3~~ | — | ~~Historial Clínico Fase 2 y 3~~ | Cerrado — `52f0d89`: se eliminó `app/dashboard/clinical-history/page.tsx`, se quitó "Historial Clínico" del sidebar y `next.config.mjs` redirige (permanente, 308) `/dashboard/clinical-history` → `/dashboard/patients`. La API `/api/patients/[id]/clinical-history` se mantiene (la usa el hub) y el tipo `ClinicalHistoryResponse` en `lib/types.ts` también (documenta la respuesta) |
 | FUT-01 | **Multi-selección de tratamientos por paciente** — elegir 2-3 tratamientos consecutivos en un mismo turno | Feature | Idea |
 | FUT-02 | **Dashboard modular** — paneles movibles/ocultables a gusto del profesional | UX | Idea |
 | FUT-03 | **Dark Mode** — tema oscuro completo | UX | Idea |
@@ -129,7 +129,7 @@ Paciente (Hub Clínico principal)
 **Reglas firmes**:
 - Fotografías pertenecen a exploraciones — NO existe tab independiente
 - ExploracionesTab es SOLO CONSULTA — edición/creación en `/dashboard/exploration`
-- Historial Clínico en transición: Fase 1 (banner) ✅ → Fase 2 (redirect) → Fase 3 (cleanup)
+- Historial Clínico en transición: Fase 1 (banner) ✅ → Fase 2 (redirect) ✅ → Fase 3 (cleanup) ✅ — ARCH-01 completo
 
 ---
 
@@ -164,7 +164,7 @@ Paciente (Hub Clínico principal)
 | `components/patients/explorations-tab.tsx` | Creado |
 | `components/patients/clinical-notes-tab.tsx` | Creado |
 | `components/patients/patient-detail.tsx` | Modificado (+2 tabs) |
-| `app/dashboard/clinical-history/page.tsx` | Modificado (+banner) |
+| `app/dashboard/clinical-history/page.tsx` | Modificado (+banner); luego eliminado (ARCH-01 Fase 2/3) |
 | `app/api/patients/[id]/clinical-history/route.ts` | Modificado (+templateConfig) |
 | `lib/api/helpers.ts` | Modificado (+getTemplateConfigById, getTemplateConfigMap) |
 | `lib/types.ts` | Modificado (+TemplateConfig types exportados) |
@@ -189,7 +189,6 @@ selflove/
 │   ├── dashboard/        -> Professional dashboard
 │   │   ├── availability/ -> Availability management (P1)
 │   │   ├── calendar/     -> Appointment calendar
-│   │   ├── clinical-history/ -> Historial Clínico (Fase 1: banner)
 │   │   ├── exploration/  -> Exploración Física
 │   │   ├── patients/     -> HUB CLÍNICO PRINCIPAL ⭐
 │   │   ├── settings/     -> Template Editor (P3)
@@ -224,7 +223,7 @@ selflove/
 
 | Indicador | Valor |
 |-----------|-------|
-| Último commit de código | `4ab62fb` — fix(dates): use local calendar date for 'today' defaults |
+| Último commit de código | `52f0d89` — refactor(nav): remove legacy Historial Clinico page, redirect to Pacientes |
 | Working tree | Limpio (el commit de docs de este cierre se suma encima) |
 | Origin | `origin/main` en sincronía tras el push |
 | tsc | ✅ Sin errores |
@@ -254,7 +253,6 @@ Próximos pasos sugeridos:
 3. Baja prioridad:
    - UX-06: Drag & Drop de tratamientos
    - UX-08 / FUT-02: Dashboard profesional modular (altura fija, scroll interno, ocultar/reordenar módulos)
-   - Historial Clínico Fase 2 (redirect) y Fase 3 (cleanup)
    - FUT-01: Multi-selección de tratamientos por paciente
    - FUT-03: Dark Mode
    - FUT-04: Notificaciones

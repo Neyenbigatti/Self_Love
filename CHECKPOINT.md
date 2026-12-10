@@ -115,7 +115,7 @@
 | FUT-04 | **Notificaciones** — sistema de notificaciones para profesionales y pacientes | Feature | Idea |
 | ~~FUT-05~~ | ~~Restricción de registro — solo pacientes pueden registrarse~~ | ~~Seguridad~~ | Cumplido — `app/api/auth/register/route.ts` solo lee name/email/password/phone y fuerza `role: 'patient'` (title/clinicName/role se ignoran; PR5); el form no tiene selector de rol; la cuenta profesional solo existe vía seed |
 | SEC-01 | **Rate limiting / protección anti-abuso** en `register`, `forgot-password`, `resend-verification` y `login` (hoy sin límite de intentos ni captcha; cada registro dispara un mail por Resend, así que bots podrían crear cuentas o agotar la cuota de mails). Hacerlo junto con habilitar Resend | Seguridad | Pendiente (prioridad baja-media) |
-| AV-01 | **Mejorar el sistema de Disponibilidad de la profesional** — pedido por el usuario; hoy es por reglas (`availability`: `regular`, `break`, `blocked`) en `app/dashboard/availability/page.tsx` + `components/availability/` (lista, card de regla, diálogo de formulario, configurar horarios con presets rápidos, diálogo de conflicto al borrar una regla con turnos), generación de slots en `app/api/availability/**` y detección de solapes en `lib/availability/`. Los puntos a mejorar **aún no están definidos**: el primer paso es relevar con la profesional qué le incomoda o le falta, sin asumir requisitos. Ideas candidatas (no compromisos): vista semanal visual de las reglas, vacaciones/bloqueos por rango de fechas, excepciones de un solo día, copiar horarios entre días, previsualizar los slots generados | Mejora UX / Feature | Pendiente (prioridad media; alcance por definir) |
+| AV-01 | **Mejorar el sistema de Disponibilidad de la profesional** — pedido por el usuario; hoy es por reglas (`availability`: `regular`, `break`, `blocked`) en `app/dashboard/availability/page.tsx` + `components/availability/` (lista, card de regla, diálogo de formulario, configurar horarios con presets rápidos, diálogo de conflicto al borrar una regla con turnos), generación de slots en `app/api/availability/**` y detección de solapes en `lib/availability/`. Dolor definido por el usuario: hoy cada intervalo es una tarjeta independiente (varias tarjetas "Lunes"); se pide **una única tarjeta por día de la semana** con todos sus intervalos ordenados cronológicamente y edición del día completo en un modal/panel. Especificación completa en la sección 10. La profesional deja el desarrollo total al usuario | Mejora UX / Feature | Pendiente (prioridad media; alcance definido, spec capturada en sección 10; no iniciado) |
 
 ---
 
@@ -262,7 +262,43 @@ Próximos pasos sugeridos:
    - FUT-01: Multi-selección de tratamientos por paciente
    - FUT-04: Notificaciones
    - DM-01: pulido de contraste en Dark Mode (`text-accent`, hover destructive)
-   - AV-01: mejorar el sistema de Disponibilidad de la profesional (prioridad media; primero relevar qué mejorar con la profesional, alcance por definir)
+   - AV-01: mejorar el sistema de Disponibilidad de la profesional (prioridad media; spec capturada en sección 10, no iniciado)
+
+---
+
+## 10. AV-01 — Especificación pendiente
+
+**Estado**: especificación capturada; el usuario indicó "No quiero implementar nada ahora" → es para una sesión futura, nada implementado. "La profesional me deja el desarrollo total a mí".
+
+### Pedido (resumen estructurado)
+Hoy cada intervalo horario es una tarjeta independiente. Ejemplo del usuario: el lunes tiene *Disponible 08:00–12:00*, *Descanso 12:00–13:00 (Almuerzo)* y *Disponible 13:00–17:00* → la UI muestra tres tarjetas, todas rotuladas "Lunes". Se quiere un sistema organizado por días de la semana:
+- **Una única tarjeta por día**, sin importar cuántos intervalos tenga, con todos los intervalos ordenados cronológicamente.
+- Visual **compacta, clara y moderna**, manteniendo la identidad visual actual; jerarquía clara disponibilidad vs. descanso, con indicadores visuales diferenciados por tipo.
+- Acciones de editar y eliminar a nivel del día.
+- **Editar desde la tarjeta del día**: el botón editar abre un modal/panel que administra todos los intervalos del día. Dentro del editor:
+  - agregar intervalo de disponibilidad y agregar intervalo de descanso (acción para sumar intervalos adicionales en el mismo día);
+  - modificar hora de inicio y fin de cada intervalo;
+  - modificar etiquetas opcionales (Almuerzo, Capacitación, etc.);
+  - eliminar intervalos individuales; ver todos los existentes;
+  - cada intervalo se modifica/elimina individualmente sin tocar el resto;
+  - **Guardar todos los cambios del día**.
+
+### Estado actual (hechos del código)
+- Cada intervalo ya es una fila independiente en la tabla `availability` (`dayOfWeek` 0-6 o `specificDate`, `startTime`/`endTime` HH:mm, `isAvailable`, `type` ∈ `regular|break|blocked`, `label`) → agrupar por día **no requiere cambio de esquema ni migración**.
+- `components/availability/availability-list.tsx` ya separa reglas semanales (`dayOfWeek`) de excepciones (`specificDate`) y ordena por día y hora de inicio.
+- `availability-form.tsx` ya valida solapes vía `lib/availability/` (`findOverlaps`/`hasOverlap`); la página ya tiene un diálogo de conflicto al borrar una regla con turnos.
+- API: `app/api/availability/route.ts`, `app/api/availability/[id]/route.ts`; generación de slots en `app/api/availability/slots/route.ts`.
+- Alcance probable: **solo UI** (sin cambios de DB ni de generación de slots).
+
+### Decisiones abiertas (resolver al implementar)
+1. **Excepciones por fecha** (feriados/días extra) no encajan en "una tarjeta por día de la semana" → propuesta: sección separada debajo de las 7 tarjetas.
+2. **Tipo `blocked`**: solo en excepciones, o también como tercer indicador en el editor del día.
+3. **"Guardar todos los cambios del día" vs. persistencia por fila**: crear/actualizar/borrar las filas del día en conjunto, todo-o-nada; puede requerir un endpoint batch o llamadas ordenadas con rollback. **Es la parte más delicada.**
+4. **Días sin intervalos**: mostrar tarjeta vacía con "Agregar horario" para que los 7 días estén siempre visibles.
+5. **Mantener la advertencia existente** al acortar/borrar un intervalo que tiene turnos.
+
+### Evaluación
+Tamaño medio, mayormente UI, riesgo bajo-medio; lo delicado es la decisión 3. Prioridad media, alcance definido, estado pendiente (no iniciado).
 
 ---
 

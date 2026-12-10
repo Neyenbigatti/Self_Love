@@ -1,7 +1,7 @@
 # SelfLove — Checkpoint Final
 
 **Fecha**: 2026-12-10
-**Último commit de código**: `b1e0d5e` — feat(dashboard): bounded widgets with internal scroll and show/hide modules
+**Último commit de código**: `b1e57ea` — fix(dashboard): keep header above customize popover and fix greeting double period
 **Working tree**: limpio salvo el commit de documentación de este cierre
 **tsc**: OK ✅
 **Build**: OK ✅
@@ -110,8 +110,8 @@
 | FUT-02 | **Dashboard modular** — paneles movibles/ocultables a gusto del profesional | UX | Capas 1-2 hechas (`b1e0d5e`: ocultar/mostrar módulos, config por navegador en `localStorage`, no por usuario en DB); pendiente capa 3: reordenar con drag & drop (`@dnd-kit`), prioridad baja |
 | ~~FUT-03~~ | ~~**Dark Mode** — tema oscuro completo~~ | ~~UX~~ | Cerrado — `26d1a2d`: toggle Claro/Oscuro/Sistema con next-themes; revisado por el usuario en toda la app |
 | DM-01 | Pulido menor de Dark Mode: `text-accent` sobre fondo oscuro da 4.0–4.2:1 (<4.5) y el hover del botón destructive (`components/ui/button.tsx`, `bg-destructive/90`) da 4.26:1 con texto blanco | UX | Baja (no bloquea) |
-| DM-02 | Pulido menor del dashboard: el popover "Personalizar" queda por encima del header superior fijo al hacer scroll con el popover abierto (z-index) | UX | Baja (no bloquea) |
-| DM-03 | Saludo del dashboard muestra "Bienvenido, Dra.. Este es tu resumen del día" con doble punto (probablemente el título "Dra." seguido de un punto), en `app/dashboard/page.tsx` | UX | Baja (typo) |
+| ~~DM-02~~ | ~~Pulido menor del dashboard: el popover "Personalizar" quedaba por encima del header fijo al hacer scroll~~ | UX | Cerrado — `b1e57ea`: header `relative z-40`, `PopoverContent` `z-30` (razonado desde el código, no probado en navegador) |
+| ~~DM-03~~ | ~~Saludo del dashboard con doble punto ("Dra..")~~ | UX | Cerrado — `b1e57ea`: se quita el punto final del token del nombre ("Dra." → "Dra") |
 | FUT-04 | **Notificaciones** — sistema de notificaciones para profesionales y pacientes | Feature | Idea |
 | ~~FUT-05~~ | ~~Restricción de registro — solo pacientes pueden registrarse~~ | ~~Seguridad~~ | Cumplido — `app/api/auth/register/route.ts` solo lee name/email/password/phone y fuerza `role: 'patient'` (title/clinicName/role se ignoran; PR5); el form no tiene selector de rol; la cuenta profesional solo existe vía seed |
 | SEC-01 | **Rate limiting / protección anti-abuso** en `register`, `forgot-password`, `resend-verification` y `login` (hoy sin límite de intentos ni captcha; cada registro dispara un mail por Resend, así que bots podrían crear cuentas o agotar la cuota de mails). Hacerlo junto con habilitar Resend | Seguridad | Pendiente (prioridad baja-media) |
@@ -228,7 +228,7 @@ selflove/
 
 | Indicador | Valor |
 |-----------|-------|
-| Último commit de código | `b1e0d5e` — feat(dashboard): bounded widgets with internal scroll and show/hide modules |
+| Último commit de código | `b1e57ea` — fix(dashboard): keep header above customize popover and fix greeting double period |
 | Working tree | Limpio (el commit de docs de este cierre se suma encima) |
 | Origin | `origin/main` en sincronía tras el push |
 | tsc | ✅ Sin errores |
@@ -261,8 +261,6 @@ Próximos pasos sugeridos:
    - FUT-01: Multi-selección de tratamientos por paciente
    - FUT-04: Notificaciones
    - DM-01: pulido de contraste en Dark Mode (`text-accent`, hover destructive)
-   - DM-02: popover "Personalizar" por encima del header fijo al hacer scroll (z-index; el usuario lo considera poco importante)
-   - Typo del saludo del dashboard ("Dra..", DM-03)
 
 ---
 

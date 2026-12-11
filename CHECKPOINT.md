@@ -118,7 +118,13 @@
 | ~~FUT-05~~ | ~~Restricción de registro — solo pacientes pueden registrarse~~ | ~~Seguridad~~ | Cumplido — `app/api/auth/register/route.ts` solo lee name/email/password/phone y fuerza `role: 'patient'` (title/clinicName/role se ignoran; PR5); el form no tiene selector de rol; la cuenta profesional solo existe vía seed |
 | SEC-01 | **Rate limiting / protección anti-abuso** en `register`, `forgot-password`, `resend-verification` y `login` (hoy sin límite de intentos ni captcha; cada registro dispara un mail por Resend, así que bots podrían crear cuentas o agotar la cuota de mails). Hacerlo junto con habilitar Resend | Seguridad | Pendiente (prioridad baja-media) |
 | AV-01 | **Mejorar el sistema de Disponibilidad de la profesional** — pedido por el usuario; hoy es por reglas (`availability`: `regular`, `break`, `blocked`) en `app/dashboard/availability/page.tsx` + `components/availability/` (lista, card de regla, diálogo de formulario, configurar horarios con presets rápidos, diálogo de conflicto al borrar una regla con turnos), generación de slots en `app/api/availability/**` y detección de solapes en `lib/availability/`. Dolor definido por el usuario: hoy cada intervalo es una tarjeta independiente (varias tarjetas "Lunes"); se pide **una única tarjeta por día de la semana** con todos sus intervalos ordenados cronológicamente y edición del día completo en un modal/panel. Especificación completa en la sección 10. La profesional deja el desarrollo total al usuario | Mejora UX / Feature | Implementado, pendiente de merge (rama `feat/av-01-availability-day-cards`; sin mergear, sin pushear, sin probar en navegador; ver sección 10) |
-| AV-02 | **Bloqueo de fechas futuras con calendario** — calendario + panel, día completo u horarios puntuales, rangos como una fila por fecha en una transacción (`PUT /api/availability/dates`); incluye corrección del endpoint de slots. Horizonte de reserva: 60 días (`BOOKING_WINDOW_DAYS`) | Mejora UX / Feature | Implementado, pendiente de merge (rama `feat/av-02-date-blocking`, apilada sobre `feat/av-01-availability-day-cards`; sin mergear, sin pushear, sin probar en navegador) |
+| AV-02 | **Bloqueo de fechas futuras con calendario** — calendario + panel, día completo u horarios puntuales, rangos como una fila por fecha en una transacción (`PUT /api/availability/dates`); incluye corrección del endpoint de slots. Horizonte de reserva: 60 días (`BOOKING_WINDOW_DAYS`) | Mejora UX / Feature | Implementado; **bloqueado para deploy por D1** (rama `feat/av-02-date-blocking`, apilada sobre `feat/av-01-availability-day-cards`; sin mergear, sin pushear). QA headless + API: UI OK; pendiente prueba manual en navegador |
+| D1 | `POST /api/appointments` (`app/api/appointments/route.ts` ~L89-135) no consulta los bloqueos de disponibilidad: un paciente logueado creó turnos (201) en una fecha bloqueada de día completo y dentro de un bloqueo parcial. Ya existía en main. Fix: validar en el servidor con `computeSlots` (`lib/availability/slots.ts`), con tests | Bug (alto) | **REQUISITO PREVIO al merge/deploy de AV-02** |
+| D2 | `timeStringSchema` (`lib/api/validators/common.ts` ~L12-15) solo valida formato; acepta `25:00` vía API (la UI no lo genera) | Bug (medio) | Pendiente — arreglar junto con D1 |
+| D3 | Un bloqueo `00:00-23:58` no cuenta como día completo (`lib/availability/slots.ts` ~L30): muestra slots no disponibles en vez de lista vacía. La UI no lo genera | Bug (bajo) | Pendiente |
+| D4 | El endpoint de slots acepta fechas inválidas como `2026-13-01` (`app/api/availability/slots/route.ts` ~L26, solo regex). Ya existía | Bug (bajo) | Pendiente |
+| D5 | `capitalize` rinde "Martes, 22 De Diciembre De 2026" (`components/availability/availability-dates-section.tsx` ~L242 y `availability-date-editor.tsx` ~L251) | Cosmético | Pendiente — arreglar junto con D1 |
+| AV-NOTA | Nota de diseño: se aceptan solapes entre intervalos `blocked`/`break` (`findOverlaps` solo compara `regular`) | Diseño | Sin acción |
 
 ---
 
@@ -266,7 +272,12 @@ Próximos pasos sugeridos:
    - FUT-04: Notificaciones
    - DM-01: pulido de contraste en Dark Mode (`text-accent`, hover destructive)
    - AV-01: Disponibilidad por día — implementado en la rama `feat/av-01-availability-day-cards` (commits `2a56d15`, `b953508`, `a026c9e`; sin mergear, sin pushear, sin probar en navegador); falta probar en navegador y mergear (sección 10)
-   - AV-02: Bloqueo de fechas futuras — implementado en la rama `feat/av-02-date-blocking` (apilada sobre `feat/av-01-availability-day-cards`; sin mergear, sin pushear, sin probar en navegador); mergear después de AV-01
+   - AV-02: Bloqueo de fechas futuras — implementado en la rama `feat/av-02-date-blocking` (apilada sobre `feat/av-01-availability-day-cards`; sin mergear, sin pushear); mergear después de AV-01 y solo tras arreglar D1
+
+Nota QA AV-01/AV-02 (headless + API, DB temporal; UI OK, cero errores de consola/red; defectos D1-D5 en sección 4; detalle en `odd/tasks/av-02-date-blocking.md`, L4):
+- Próxima sesión: arreglar D1+D2+D5 en `feat/av-02-date-blocking`; luego publicar PRs encadenados (AV-01 contra main, AV-02 contra la rama de AV-01). AV-01 puede publicarse solo, no depende de D1.
+- Pendiente manual del usuario: probar en navegador (claro/oscuro/móvil), borrar `components/availability/availability-rule-card.tsx` (sin referencias; verificado por grep) y correr `npx tsc --noEmit`.
+- No probado: confirmación de "Eliminar de todas formas" y `confirm()` nativo de días sin turnos; interacción móvil del calendario; build de producción.
 
 ---
 

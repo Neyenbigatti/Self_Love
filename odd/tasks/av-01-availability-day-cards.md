@@ -15,11 +15,12 @@ Especificación completa en CHECKPOINT.md sección 10.
 
 ## Tasks
 
-- [ ] T1 | S5,S8 | gentle-ai-worker | commit: pending — batch endpoint + validator in lib/api/validators/availability.ts + tests
-- [ ] T2 | S1-S4,S6 | gentle-ai-worker | commit: pending — day cards UI, day editor dialog, exceptions section (depends on T1)
-- [ ] T3 | S7 | gentle-ai-worker | commit: pending — conflict warning at day/interval level, update CHECKPOINT.md AV-01 status
+- [x] T1 | S5,S8 | gentle-ai-worker | commit: 2a56d15 — batch endpoint + validator in lib/api/validators/availability.ts + tests
+- [x] T2 | S1-S4,S6 | gentle-ai-worker | commit: b953508 — day cards UI, day editor dialog, exceptions section (depends on T1)
+- [x] T3 | S7 | gentle-ai-worker | commit: a026c9e — conflict warning at day/interval level, update CHECKPOINT.md AV-01 status
 
 ## Log
 
 - L1 (verbatim user request): "Mejorar el sistema de Disponibilidad de la profesional — hoy cada intervalo es una tarjeta independiente (varias tarjetas "Lunes"); se pide una única tarjeta por día de la semana con todos sus intervalos ordenados cronológicamente y edición del día completo en un modal/panel." (full spec in CHECKPOINT.md section 10)
 - L2 (decisions, user answers): "Endpoint batch atómico (recomendado)"; "Sección aparte debajo de los 7 días (recomendado)"; "Sí, con "Agregar horario" (recomendado)".
+- L3 (cierre de implementación): los slices son 3 commits (~1400 líneas escritas en total, por encima de la guía de ~400 por slice; los límites son los tres commits `2a56d15`, `b953508`, `a026c9e`). T2 y T3 no se ejercitaron en un navegador (solo tsc, build, tests de lógica pura y tests de API con DB temporal). Los tests de T1 se escribieron después de la implementación (RED no observado).

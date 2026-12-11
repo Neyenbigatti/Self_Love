@@ -34,7 +34,7 @@ export const dayIntervalSchema = z
   .object({
     startTime: timeStringSchema,
     endTime: timeStringSchema,
-    type: z.enum(['regular', 'break']),
+    type: z.enum(['regular', 'break', 'blocked']),
     label: z.string().optional(),
   })
   .refine((i) => i.startTime < i.endTime, {

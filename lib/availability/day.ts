@@ -67,7 +67,7 @@ export async function replaceDay(
 
       if (intervals.length === 0) return [];
 
-      // break is stored with isAvailable=true, same as POST /api/availability
+      // break stays isAvailable=true, blocked is false: same inference as POST /api/availability
       return tx
         .insert(availability)
         .values(
@@ -79,7 +79,7 @@ export async function replaceDay(
             startTime: i.startTime,
             endTime: i.endTime,
             type: i.type,
-            isAvailable: true,
+            isAvailable: i.type !== 'blocked',
             label: i.label ?? null,
           })),
         )

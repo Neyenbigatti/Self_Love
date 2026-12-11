@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Coffee, Loader2, Plus, Trash2 } from "lucide-react";
+import { Ban, Coffee, Loader2, Plus, Trash2 } from "lucide-react";
 import type { AvailabilityRule } from "@/app/dashboard/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ import {
   validateDayIntervals,
   type DayIntervalDraft,
 } from "@/lib/availability/group";
+import { AppointmentConflictDialog } from "@/components/availability/appointment-conflict-dialog";
 import { DAY_NAMES } from "@/components/availability/availability-day-card";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -25,7 +26,7 @@ interface Draft {
   uid: number;
   startTime: string;
   endTime: string;
-  type: "regular" | "break";
+  type: "regular" | "break" | "blocked";
   label: string;
 }
 
@@ -36,6 +37,14 @@ interface AvailabilityDayEditorProps {
   intervals: AvailabilityRule[];
   onOpenChange: (open: boolean) => void;
   onSaved: () => void;
+  /**
+   * Returns how many upcoming appointments would fall outside the day's
+   * availability after saving these intervals. > 0 asks for confirmation.
+   */
+  countConflicts?: (
+    dayOfWeek: number,
+    intervals: DayIntervalDraft[],
+  ) => Promise<number>;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -45,12 +54,17 @@ export function AvailabilityDayEditor({
   intervals,
   onOpenChange,
   onSaved,
+  countConflicts,
 }: AvailabilityDayEditorProps) {
   const open = dayOfWeek !== null;
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [nextUid, setNextUid] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [conflict, setConflict] = useState<{
+    count: number;
+    payload: DayIntervalDraft[];
+  } | null>(null);
 
   // Re-seed drafts whenever the editor opens for a day
   useEffect(() => {
@@ -60,7 +74,7 @@ export function AvailabilityDayEditor({
         uid: index,
         startTime: i.startTime,
         endTime: i.endTime,
-        type: i.type === "regular" ? "regular" : "break",
+        type: i.type,
         label: i.label ?? "",
       })),
     );
@@ -113,13 +127,31 @@ export function AvailabilityDayEditor({
       return;
     }
 
+    if (countConflicts) {
+      setSaving(true);
+      let count = 0;
+      try {
+        count = await countConflicts(dayOfWeek, payload);
+      } finally {
+        setSaving(false);
+      }
+      if (count > 0) {
+        setConflict({ count, payload });
+        return;
+      }
+    }
+
+    await persist(dayOfWeek, payload);
+  };
+
+  const persist = async (day: number, payload: DayIntervalDraft[]) => {
     setSaving(true);
     setError(null);
     try {
       const res = await fetch("/api/availability/day", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dayOfWeek, intervals: payload }),
+        body: JSON.stringify({ dayOfWeek: day, intervals: payload }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -168,23 +200,35 @@ export function AvailabilityDayEditor({
 
           {drafts.map((d) => {
             const isBreak = d.type === "break";
+            const isBlocked = d.type === "blocked";
             return (
               <div
                 key={d.uid}
                 className={`rounded-lg border border-l-4 bg-card p-3 ${
-                  isBreak ? "border-l-amber-500" : "border-l-accent"
+                  isBlocked
+                    ? "border-l-rose-500"
+                    : isBreak
+                      ? "border-l-amber-500"
+                      : "border-l-accent"
                 }`}
               >
                 <div className="mb-2 flex items-center justify-between">
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
-                      isBreak
-                        ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                        : "bg-accent/10 text-accent-foreground"
+                      isBlocked
+                        ? "bg-rose-500/10 text-rose-700 dark:text-rose-400"
+                        : isBreak
+                          ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                          : "bg-accent/10 text-accent-foreground"
                     }`}
                   >
                     {isBreak && <Coffee className="size-3" />}
-                    {isBreak ? "Descanso" : "Disponible"}
+                    {isBlocked && <Ban className="size-3" />}
+                    {isBlocked
+                      ? "Bloqueado"
+                      : isBreak
+                        ? "Descanso"
+                        : "Disponible"}
                   </span>
                   <Button
                     type="button"
@@ -267,6 +311,24 @@ export function AvailabilityDayEditor({
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      <AppointmentConflictDialog
+        open={conflict !== null}
+        onOpenChange={(o) => {
+          if (!o) setConflict(null);
+        }}
+        appointmentCount={conflict?.count ?? 0}
+        title="Guardar cambios del día"
+        description={`Estos cambios dejan ${conflict?.count ?? 0} turno${conflict?.count === 1 ? "" : "s"} próximo${conflict?.count === 1 ? "" : "s"} fuera de tu horario. Los turnos existentes no se modificarán, pero no se generarán nuevos turnos en esos horarios.`}
+        confirmLabel="Guardar de todas formas"
+        onConfirm={async () => {
+          if (conflict && dayOfWeek !== null) {
+            const payload = conflict.payload;
+            setConflict(null);
+            await persist(dayOfWeek, payload);
+          }
+        }}
+      />
     </Dialog>
   );
 }

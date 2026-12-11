@@ -25,7 +25,7 @@ export interface ExceptionGroup<T extends GroupableRule = GroupableRule> {
 export interface DayIntervalDraft {
   startTime: string;
   endTime: string;
-  type: "regular" | "break";
+  type: "regular" | "break" | "blocked";
   label?: string;
 }
 

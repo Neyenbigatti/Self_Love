@@ -10,6 +10,11 @@ import { AvailabilityForm } from "@/components/availability/availability-form";
 import { ConfigureHours } from "@/components/availability/availability-configure-hours";
 import { AppointmentConflictDialog } from "@/components/availability/appointment-conflict-dialog";
 import type { AvailabilityRule } from "@/app/dashboard/types";
+import {
+  countNewlyUncovered,
+  type ConflictAppointment,
+} from "@/lib/availability/conflicts";
+import type { DayIntervalDraft } from "@/lib/availability/group";
 
 // ─── Page ────────────────────────────────────────────────────────────────────
 
@@ -30,6 +35,12 @@ export default function AvailabilityPage() {
   // ── Delete conflict dialog state ─────────────────────────────────────────
   const [deleteState, setDeleteState] = useState<{
     rule: AvailabilityRule;
+    appointmentCount: number;
+  } | null>(null);
+
+  // ── Clear-day conflict dialog state ──────────────────────────────────────
+  const [clearState, setClearState] = useState<{
+    dayOfWeek: number;
     appointmentCount: number;
   } | null>(null);
 
@@ -97,6 +108,42 @@ export default function AvailabilityPage() {
     [],
   );
 
+  // ── Count upcoming appointments left outside a day's availability ────────
+  // Uses date/startTime/endTime/status from /api/appointments: past and
+  // cancelled/completed appointments are ignored.
+  const countDayConflicts = useCallback(
+    async (
+      dayOfWeek: number,
+      newIntervals: DayIntervalDraft[],
+    ): Promise<number> => {
+      try {
+        const res = await fetch("/api/appointments");
+        if (!res.ok) return 0;
+        const data = await res.json();
+        const appointments: ConflictAppointment[] = data.appointments ?? [];
+        const pad = (n: number) => String(n).padStart(2, "0");
+        const n = new Date();
+        const now = {
+          today: `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`,
+          time: `${pad(n.getHours())}:${pad(n.getMinutes())}`,
+        };
+        const oldIntervals = rules.filter(
+          (r) => r.specificDate === null && r.dayOfWeek === dayOfWeek,
+        );
+        return countNewlyUncovered(
+          appointments,
+          dayOfWeek,
+          oldIntervals,
+          newIntervals,
+          now,
+        );
+      } catch {
+        return 0;
+      }
+    },
+    [rules],
+  );
+
   // ── Perform the actual DELETE fetch ──────────────────────────────────────
   const performDelete = useCallback(
     async (rule: AvailabilityRule) => {
@@ -140,10 +187,8 @@ export default function AvailabilityPage() {
   );
 
   // ── Clear a whole day (PUT with no intervals) ───────────────────────────
-  const handleClearDay = useCallback(
+  const performClearDay = useCallback(
     async (dayOfWeek: number) => {
-      if (!confirm(`¿Eliminar todos los horarios del ${DAY_NAMES[dayOfWeek]}?`))
-        return;
       try {
         const res = await fetch("/api/availability/day", {
           method: "PUT",
@@ -165,6 +210,21 @@ export default function AvailabilityPage() {
       }
     },
     [fetchRules],
+  );
+
+  // Count first: with conflicts show the dialog, otherwise a plain confirm
+  const handleClearDay = useCallback(
+    async (dayOfWeek: number) => {
+      const count = await countDayConflicts(dayOfWeek, []);
+      if (count > 0) {
+        setClearState({ dayOfWeek, appointmentCount: count });
+        return;
+      }
+      if (!confirm(`¿Eliminar todos los horarios del ${DAY_NAMES[dayOfWeek]}?`))
+        return;
+      await performClearDay(dayOfWeek);
+    },
+    [countDayConflicts, performClearDay],
   );
 
   const handleSaved = useCallback(() => {
@@ -262,6 +322,7 @@ export default function AvailabilityPage() {
           if (!open) setEditingDay(null);
         }}
         onSaved={fetchRules}
+        countConflicts={countDayConflicts}
       />
 
       {/* Create/Edit form dialog */}
@@ -284,6 +345,24 @@ export default function AvailabilityPage() {
           if (deleteState) {
             await performDelete(deleteState.rule);
             setDeleteState(null);
+          }
+        }}
+      />
+
+      {/* Appointment conflict dialog on clearing a day */}
+      <AppointmentConflictDialog
+        open={clearState !== null}
+        onOpenChange={(open) => {
+          if (!open) setClearState(null);
+        }}
+        appointmentCount={clearState?.appointmentCount ?? 0}
+        title={`Eliminar horarios del ${clearState ? DAY_NAMES[clearState.dayOfWeek] : ""}`}
+        description={`Al eliminar todos los horarios, ${clearState?.appointmentCount ?? 0} turno${clearState?.appointmentCount === 1 ? "" : "s"} próximo${clearState?.appointmentCount === 1 ? "" : "s"} quedará${clearState?.appointmentCount === 1 ? "" : "n"} fuera de tu horario. Los turnos existentes no se modificarán, pero no se generarán nuevos turnos ese día.`}
+        onConfirm={async () => {
+          if (clearState) {
+            const day = clearState.dayOfWeek;
+            setClearState(null);
+            await performClearDay(day);
           }
         }}
       />

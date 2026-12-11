@@ -1,6 +1,6 @@
 "use client";
 
-import { Coffee, Pencil, Plus, Trash2 } from "lucide-react";
+import { Ban, Coffee, Pencil, Plus, Trash2 } from "lucide-react";
 import type { AvailabilityRule } from "@/app/dashboard/types";
 import { Button } from "@/components/ui/button";
 
@@ -88,22 +88,26 @@ export function AvailabilityDayCard({
       ) : (
         <ul className="mt-3 space-y-1.5">
           {intervals.map((i) => {
-            const isBreak = i.type !== "regular";
+            const isBreak = i.type === "break";
+            const isBlocked = i.type === "blocked";
             return (
               <li
                 key={i.id}
                 className={`flex items-center gap-2 rounded-md border-l-4 px-2.5 py-1.5 text-sm ${
-                  isBreak
-                    ? "border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                    : "border-accent bg-accent/10 text-foreground"
+                  isBlocked
+                    ? "border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-400"
+                    : isBreak
+                      ? "border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                      : "border-accent bg-accent/10 text-foreground"
                 }`}
               >
                 {isBreak && <Coffee className="size-3.5 shrink-0" />}
+                {isBlocked && <Ban className="size-3.5 shrink-0" />}
                 <span className="font-medium tabular-nums">
                   {i.startTime} – {i.endTime}
                 </span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {isBreak ? "Descanso" : "Disponible"}
+                  {isBlocked ? "Bloqueado" : isBreak ? "Descanso" : "Disponible"}
                   {i.label ? ` · ${i.label}` : ""}
                 </span>
               </li>

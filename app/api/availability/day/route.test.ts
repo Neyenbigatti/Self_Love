@@ -53,7 +53,8 @@ async function main() {
   assert(replaceDaySchema.safeParse({ dayOfWeek: 1, intervals: [] }).success, 'empty intervals valid');
   assert(!replaceDaySchema.safeParse({ dayOfWeek: 7, intervals: [] }).success, 'dayOfWeek 7 invalid');
   assert(!replaceDaySchema.safeParse({ dayOfWeek: 1, intervals: [R('9:00', '10:00')] }).success, 'bad HH:mm invalid');
-  assert(!replaceDaySchema.safeParse({ dayOfWeek: 1, intervals: [{ ...R('09:00', '10:00'), type: 'blocked' }] }).success, 'type blocked invalid');
+  assert(replaceDaySchema.safeParse({ dayOfWeek: 1, intervals: [{ ...R('09:00', '10:00'), type: 'blocked' }] }).success, 'type blocked valid');
+  assert(!replaceDaySchema.safeParse({ dayOfWeek: 1, intervals: [{ ...R('09:00', '10:00'), type: 'other' }] }).success, 'unknown type invalid');
   assert(!replaceDaySchema.safeParse({ dayOfWeek: 1, intervals: [R('10:00', '10:00')] }).success, 'start == end invalid');
   assert(hasDayOverlaps(1, [R('09:00', '12:00'), R('11:00', '13:00')] as never), 'overlap detected');
   assert(!hasDayOverlaps(1, [R('09:00', '12:00'), R('12:00', '13:00')] as never), 'adjacent ok');
@@ -95,6 +96,20 @@ async function main() {
   const rows = await all();
   assert(rows.filter((r) => r.professionalId === 'pro1' && r.dayOfWeek === 1).length === 3, 'Monday has 3 rows');
   assert(rows.some((r) => r.id === 't1') && rows.some((r) => r.id === 'd1') && rows.some((r) => r.id === 'o1'), 'other days, specific date and other professional untouched');
+
+  console.log('\nblocked rows preserved');
+  res = await replaceDay(pro, { dayOfWeek: 1, intervals: [
+    R('09:00', '12:00'),
+    { startTime: '12:00', endTime: '13:00', type: 'blocked', label: 'Bloqueo' },
+  ] }, db);
+  const bb = await res.json();
+  const blk = bb.availability[1];
+  assert(res.status === 200 && blk.type === 'blocked' && blk.isAvailable === false && blk.label === 'Bloqueo', 'blocked stored with isAvailable=false like POST');
+  assert(bb.availability[0].type === 'regular' && bb.availability[0].isAvailable === true, 'regular still isAvailable=true');
+  res = await replaceDay(pro, { dayOfWeek: 1, intervals: [
+    R('09:00', '12:00'), R('14:00', '18:00'), { startTime: '12:00', endTime: '13:00', type: 'break', label: 'Almuerzo' },
+  ] }, db);
+  assert(res.status === 200, 'break still isAvailable=true after blocked replaced');
 
   console.log('\nclear day');
   res = await replaceDay(pro, { dayOfWeek: 1, intervals: [] }, db);

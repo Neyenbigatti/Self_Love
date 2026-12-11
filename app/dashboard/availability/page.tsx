@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AvailabilityList } from "@/components/availability/availability-list";
+import { AvailabilityDatesSection } from "@/components/availability/availability-dates-section";
 import { AvailabilityDayEditor } from "@/components/availability/availability-day-editor";
 import { DAY_NAMES } from "@/components/availability/availability-day-card";
 import { AvailabilityForm } from "@/components/availability/availability-form";
@@ -25,18 +26,9 @@ export default function AvailabilityPage() {
 
   // ── Form dialog state ────────────────────────────────────────────────────
   const [formOpen, setFormOpen] = useState(false);
-  const [editingRule, setEditingRule] = useState<AvailabilityRule | undefined>(
-    undefined,
-  );
 
   // ── Day editor state (0=Sunday … 6=Saturday, null = closed) ──────────────
   const [editingDay, setEditingDay] = useState<number | null>(null);
-
-  // ── Delete conflict dialog state ─────────────────────────────────────────
-  const [deleteState, setDeleteState] = useState<{
-    rule: AvailabilityRule;
-    appointmentCount: number;
-  } | null>(null);
 
   // ── Clear-day conflict dialog state ──────────────────────────────────────
   const [clearState, setClearState] = useState<{
@@ -72,41 +64,8 @@ export default function AvailabilityPage() {
   // ── CRUD Handlers ─────────────────────────────────────────────────────────
 
   const handleCreate = () => {
-    setEditingRule(undefined);
     setFormOpen(true);
   };
-
-  const handleEdit = (rule: AvailabilityRule) => {
-    setEditingRule(rule);
-    setFormOpen(true);
-  };
-
-  // ── Count appointments affected by this rule ────────────────────────────
-  const countAffectedAppointments = useCallback(
-    async (rule: AvailabilityRule): Promise<number> => {
-      try {
-        const res = await fetch("/api/appointments");
-        if (!res.ok) return 0;
-        const data = await res.json();
-        const appointments: { date: string }[] = data.appointments ?? [];
-
-        return appointments.filter((a) => {
-          if (rule.dayOfWeek !== null) {
-            const [y, m, d] = a.date.split("-").map(Number);
-            const date = new Date(y, m - 1, d);
-            return date.getDay() === rule.dayOfWeek;
-          }
-          if (rule.specificDate) {
-            return a.date === rule.specificDate;
-          }
-          return false;
-        }).length;
-      } catch {
-        return 0;
-      }
-    },
-    [],
-  );
 
   // ── Count upcoming appointments left outside a day's availability ────────
   // Uses date/startTime/endTime/status from /api/appointments: past and
@@ -142,48 +101,6 @@ export default function AvailabilityPage() {
       }
     },
     [rules],
-  );
-
-  // ── Perform the actual DELETE fetch ──────────────────────────────────────
-  const performDelete = useCallback(
-    async (rule: AvailabilityRule) => {
-      try {
-        const res = await fetch(`/api/availability/${rule.id}`, {
-          method: "DELETE",
-        });
-
-        if (!res.ok) throw new Error("Error al eliminar el horario");
-
-        await fetchRules();
-      } catch (err) {
-        console.error("[availability] Failed to delete:", err);
-        alert(
-          err instanceof Error
-            ? err.message
-            : "Error al eliminar el horario",
-        );
-      }
-    },
-    [fetchRules],
-  );
-
-  // ── Delete handler: check appointments, show dialog or confirm ──────────
-  const handleDelete = useCallback(
-    async (rule: AvailabilityRule) => {
-      const count = await countAffectedAppointments(rule);
-
-      if (count > 0) {
-        setDeleteState({ rule, appointmentCount: count });
-      } else {
-        const label =
-          rule.dayOfWeek !== null
-            ? DAY_NAMES[rule.dayOfWeek]
-            : rule.specificDate ?? "";
-        if (!confirm(`¿Eliminar este horario de ${label}?`)) return;
-        await performDelete(rule);
-      }
-    },
-    [countAffectedAppointments, performDelete],
   );
 
   // ── Clear a whole day (PUT with no intervals) ───────────────────────────
@@ -302,9 +219,10 @@ export default function AvailabilityPage() {
         rules={rules}
         onEditDay={setEditingDay}
         onClearDay={handleClearDay}
-        onEditException={handleEdit}
-        onDeleteException={handleDelete}
       />
+
+      {/* Calendar: block specific dates */}
+      <AvailabilityDatesSection rules={rules} onChanged={fetchRules} />
 
       {/* Day editor dialog */}
       <AvailabilityDayEditor
@@ -329,24 +247,8 @@ export default function AvailabilityPage() {
       <AvailabilityForm
         open={formOpen}
         onOpenChange={setFormOpen}
-        rule={editingRule}
         existingRules={rules}
         onSaved={handleSaved}
-      />
-
-      {/* Appointment conflict dialog on delete */}
-      <AppointmentConflictDialog
-        open={deleteState !== null}
-        onOpenChange={(open) => {
-          if (!open) setDeleteState(null);
-        }}
-        appointmentCount={deleteState?.appointmentCount ?? 0}
-        onConfirm={async () => {
-          if (deleteState) {
-            await performDelete(deleteState.rule);
-            setDeleteState(null);
-          }
-        }}
       />
 
       {/* Appointment conflict dialog on clearing a day */}

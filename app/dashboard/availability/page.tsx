@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from "react";
 import { Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AvailabilityList } from "@/components/availability/availability-list";
+import { AvailabilityDayEditor } from "@/components/availability/availability-day-editor";
+import { DAY_NAMES } from "@/components/availability/availability-day-card";
 import { AvailabilityForm } from "@/components/availability/availability-form";
 import { ConfigureHours } from "@/components/availability/availability-configure-hours";
 import { AppointmentConflictDialog } from "@/components/availability/appointment-conflict-dialog";
@@ -21,6 +23,9 @@ export default function AvailabilityPage() {
   const [editingRule, setEditingRule] = useState<AvailabilityRule | undefined>(
     undefined,
   );
+
+  // ── Day editor state (0=Sunday … 6=Saturday, null = closed) ──────────────
+  const [editingDay, setEditingDay] = useState<number | null>(null);
 
   // ── Delete conflict dialog state ─────────────────────────────────────────
   const [deleteState, setDeleteState] = useState<{
@@ -134,6 +139,34 @@ export default function AvailabilityPage() {
     [countAffectedAppointments, performDelete],
   );
 
+  // ── Clear a whole day (PUT with no intervals) ───────────────────────────
+  const handleClearDay = useCallback(
+    async (dayOfWeek: number) => {
+      if (!confirm(`¿Eliminar todos los horarios del ${DAY_NAMES[dayOfWeek]}?`))
+        return;
+      try {
+        const res = await fetch("/api/availability/day", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dayOfWeek, intervals: [] }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error ?? "Error al eliminar los horarios del día");
+        }
+        await fetchRules();
+      } catch (err) {
+        console.error("[availability] Failed to clear day:", err);
+        alert(
+          err instanceof Error
+            ? err.message
+            : "Error al eliminar los horarios del día",
+        );
+      }
+    },
+    [fetchRules],
+  );
+
   const handleSaved = useCallback(() => {
     fetchRules();
   }, [fetchRules]);
@@ -207,8 +240,28 @@ export default function AvailabilityPage() {
       {/* Rule list */}
       <AvailabilityList
         rules={rules}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
+        onEditDay={setEditingDay}
+        onClearDay={handleClearDay}
+        onEditException={handleEdit}
+        onDeleteException={handleDelete}
+      />
+
+      {/* Day editor dialog */}
+      <AvailabilityDayEditor
+        dayOfWeek={editingDay}
+        intervals={
+          editingDay === null
+            ? []
+            : rules
+                .filter(
+                  (r) => r.specificDate === null && r.dayOfWeek === editingDay,
+                )
+                .sort((a, b) => a.startTime.localeCompare(b.startTime))
+        }
+        onOpenChange={(open) => {
+          if (!open) setEditingDay(null);
+        }}
+        onSaved={fetchRules}
       />
 
       {/* Create/Edit form dialog */}
@@ -237,15 +290,3 @@ export default function AvailabilityPage() {
     </div>
   );
 }
-
-// ─── Day names (shared with delete confirm) ──────────────────────────────────
-
-const DAY_NAMES = [
-  "Domingo",
-  "Lunes",
-  "Martes",
-  "Miércoles",
-  "Jueves",
-  "Viernes",
-  "Sábado",
-];

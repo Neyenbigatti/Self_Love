@@ -67,6 +67,8 @@ interface AvailabilityRuleCardProps {
   rule: AvailabilityRule;
   onEdit: () => void;
   onDelete: () => void;
+  /** Hide the date title (when the card is nested under a date header) */
+  hideTitle?: boolean;
 }
 
 // ─── Component ─────────────────────────────────────────────────────────────────
@@ -75,6 +77,7 @@ export function AvailabilityRuleCard({
   rule,
   onEdit,
   onDelete,
+  hideTitle = false,
 }: AvailabilityRuleCardProps) {
   const styles = TYPE_STYLES[rule.type];
 
@@ -91,13 +94,15 @@ export function AvailabilityRuleCard({
         {/* Info */}
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-foreground truncate">
-              {rule.dayOfWeek !== null
-                ? DAY_NAMES[rule.dayOfWeek]
-                : rule.specificDate
-                  ? formatDisplayDate(rule.specificDate)
-                  : "—"}
-            </span>
+            {!hideTitle && (
+              <span className="font-medium text-foreground truncate">
+                {rule.dayOfWeek !== null
+                  ? DAY_NAMES[rule.dayOfWeek]
+                  : rule.specificDate
+                    ? formatDisplayDate(rule.specificDate)
+                    : "—"}
+              </span>
+            )}
             <span
               className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${styles.badge}`}
             >

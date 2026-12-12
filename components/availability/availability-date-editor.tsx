@@ -28,6 +28,7 @@ import {
   type DayIntervalDraft,
 } from "@/lib/availability/group";
 import { fullDayInterval, isFullDayRows, parseDateString } from "@/lib/availability/calendar";
+import { capitalizeFirst } from "@/components/availability/format-date-label";
 import { AppointmentConflictDialog } from "@/components/availability/appointment-conflict-dialog";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -64,7 +65,7 @@ export function formatDatesTitle(dates: string[]): string {
     day: "numeric",
     month: "long",
   };
-  if (dates.length === 1) return fmt(dates[0], long);
+  if (dates.length === 1) return capitalizeFirst(fmt(dates[0], long));
   const short: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
   return `${fmt(dates[0], short)} al ${fmt(dates[dates.length - 1], short)} (${dates.length} días)`;
 }
@@ -248,7 +249,7 @@ export function AvailabilityDateEditor({
     <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
       <DialogContent className="sm:max-w-[520px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-serif capitalize">
+          <DialogTitle className="font-serif">
             {dates ? formatDatesTitle(dates) : ""}
           </DialogTitle>
           <DialogDescription>

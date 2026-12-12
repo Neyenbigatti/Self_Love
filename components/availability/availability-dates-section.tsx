@@ -35,6 +35,7 @@ import {
   type DayIntervalDraft,
 } from "@/lib/availability/group";
 import { AvailabilityDateEditor } from "@/components/availability/availability-date-editor";
+import { capitalizeFirst } from "@/components/availability/format-date-label";
 import { AppointmentConflictDialog } from "@/components/availability/appointment-conflict-dialog";
 
 // ─── Types / helpers ──────────────────────────────────────────────────────────
@@ -53,12 +54,14 @@ const DOT =
   "after:absolute after:bottom-1 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-full";
 
 const fmtLong = (date: string) =>
-  parseDateString(date).toLocaleDateString("es-AR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  capitalizeFirst(
+    parseDateString(date).toLocaleDateString("es-AR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }),
+  );
 
 // ─── Section ──────────────────────────────────────────────────────────────────
 
@@ -239,7 +242,7 @@ export function AvailabilityDatesSection({
                       className="rounded-lg border border-border bg-card p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className="font-serif text-sm font-semibold capitalize text-foreground">
+                        <h4 className="font-serif text-sm font-semibold text-foreground">
                           {fmtLong(g.date)}
                         </h4>
                         <div className="flex shrink-0 items-center gap-1">

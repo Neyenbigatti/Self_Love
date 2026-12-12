@@ -7,6 +7,7 @@ import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
 import { updateAppointmentSchema } from '@/lib/api/validators/appointments';
+import { checkBookable } from '@/lib/availability/booking';
 import { badRequest, serverError, conflict, notFound, forbidden } from '@/lib/api/errors';
 
 // ─── Valid status transitions ────────────────────────────────────────────────
@@ -164,6 +165,22 @@ export async function PATCH(
       if (overlap) {
         return conflict('Updated time slot overlaps with an existing appointment');
       }
+    }
+
+    // ── Availability check when a patient reschedules ───────────────────────
+    if (
+      user.role === 'patient' &&
+      (data.date || data.startTime || data.endTime) &&
+      data.status !== 'cancelled'
+    ) {
+      const unavailable = await checkBookable(db, {
+        professionalId: existing.professionalId,
+        date: newDate,
+        startTime: newStartTime,
+        endTime: newEndTime,
+        excludeAppointmentId: id,
+      });
+      if (unavailable) return conflict(unavailable);
     }
 
     // ── Update ──────────────────────────────────────────────────────────────

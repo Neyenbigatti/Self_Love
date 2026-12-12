@@ -1,17 +1,14 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { appointments, users } from '@/lib/db/schema';
-import { eq, and, or, lte, gte, lt, gt, ne } from 'drizzle-orm';
+import { eq, and, lte, gte } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
-import {
-  createAppointmentSchema,
-  queryAppointmentsSchema,
-} from '@/lib/api/validators/appointments';
-import { badRequest, serverError, conflict } from '@/lib/api/errors';
-import { randomUUID } from 'crypto';
+import { queryAppointmentsSchema } from '@/lib/api/validators/appointments';
+import { serverError } from '@/lib/api/errors';
+import { createAppointment } from './core';
 
 // ─── GET /api/appointments ───────────────────────────────────────────────────
 // Role-scoped list with optional filters: startDate, endDate, professionalId, status
@@ -89,87 +86,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = await getSession();
-    const auth = requireRole(session, 'professional', 'patient');
-    if (!('user' in auth)) return auth;
-    const { user } = auth;
-
     const body = await request.json();
-    const parsed = validate(createAppointmentSchema, body);
-    if ('response' in parsed) return parsed.response;
-
-    const data = parsed.data;
-
-    // ── Resolve professional/patient IDs and status ─────────────────────────
-    let professionalId: string;
-    let patientId: string;
-    const status = user.role === 'professional' ? 'confirmed' : 'pending';
-
-    if (user.role === 'professional') {
-      professionalId = user.id;
-      patientId = data.patientId;
-    } else {
-      // Patient creates appointment for themselves; must specify professionalId
-      const rawBody = body as Record<string, unknown>;
-      if (typeof rawBody.patientId !== 'string' || rawBody.patientId !== user.id) {
-        return badRequest('No pudimos validar tu sesión. Volvé a iniciar sesión e intentá de nuevo.');
-      }
-      if (typeof rawBody.professionalId !== 'string' || !rawBody.professionalId.trim()) {
-        return badRequest('professionalId es obligatorio para pacientes');
-      }
-      patientId = user.id;
-      professionalId = rawBody.professionalId.trim();
-    }
-
-    // ── Overlap check ───────────────────────────────────────────────────────
-    const [overlap] = await db
-      .select({ id: appointments.id })
-      .from(appointments)
-      .where(
-        and(
-          eq(appointments.professionalId, professionalId),
-          eq(appointments.date, data.date),
-          ne(appointments.status, 'cancelled'),
-          or(
-            and(
-              lte(appointments.startTime, data.startTime),
-              gt(appointments.endTime, data.startTime),
-            ),
-            and(
-              lt(appointments.startTime, data.endTime),
-              gte(appointments.endTime, data.endTime),
-            ),
-            and(
-              gte(appointments.startTime, data.startTime),
-              lte(appointments.endTime, data.endTime),
-            ),
-          ),
-        ),
-      )
-      .limit(1);
-
-    if (overlap) {
-      return conflict('El horario seleccionado coincide con una reserva existente.');
-    }
-
-    // ── Insert ──────────────────────────────────────────────────────────────
-    const id = randomUUID();
-    const [appointment] = await db
-      .insert(appointments)
-      .values({
-        id,
-        professionalId,
-        patientId,
-        treatmentType: data.treatmentType,
-        treatmentTypeId: data.treatmentTypeId ?? null,
-        date: data.date,
-        startTime: data.startTime,
-        endTime: data.endTime,
-        status,
-        notes: data.notes ?? null,
-      })
-      .returning();
-
-    return NextResponse.json({ appointment }, { status: 201 });
+    return await createAppointment(session, body, db);
   } catch (error) {
     console.error('[appointments] POST error:', error);
     return serverError(error);

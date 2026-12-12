@@ -61,3 +61,34 @@ export function countNewlyUncovered(
     return isCovered(a, oldIntervals) && !isCovered(a, newIntervals);
   }).length;
 }
+
+// ─── countNewlyUncoveredOnDates ─────────────────────────────────────────────────
+
+/**
+ * Upcoming active appointments on any of `dates` that were covered by the
+ * weekly regular intervals plus the date's existing exception rows, but are
+ * no longer covered once the date's exception rows are replaced by `newIntervals`.
+ */
+export function countNewlyUncoveredOnDates(
+  appointments: ConflictAppointment[],
+  dates: string[],
+  weeklyRules: (ConflictInterval & { dayOfWeek: number | null })[],
+  existingDateRules: (ConflictInterval & { specificDate: string | null })[],
+  newIntervals: ConflictInterval[],
+  now: ConflictNow,
+): number {
+  return dates.reduce((total, date) => {
+    const weekly = weeklyRules.filter((r) => r.dayOfWeek === weekdayOf(date));
+    const existing = existingDateRules.filter((r) => r.specificDate === date);
+    return (
+      total +
+      countNewlyUncovered(
+        appointments.filter((a) => a.date === date),
+        weekdayOf(date),
+        [...weekly, ...existing],
+        [...weekly, ...newIntervals],
+        now,
+      )
+    );
+  }, 0);
+}

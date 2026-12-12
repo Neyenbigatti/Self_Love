@@ -64,6 +64,7 @@
 | Registro solo para pacientes (FUT-05): `app/api/auth/register/route.ts` fuerza `role: 'patient'` (PR5) | Core | `pr5-auth-hardening` | ✅ |
 | Dark Mode (FUT-03): `next-themes` (estrategia `class`, `defaultTheme="system"`); `components/theme-toggle.tsx` (Claro/Oscuro/Sistema) en el header del dashboard, el topbar del portal paciente y la card de auth (login/registro/reset); tokens `.dark` en `app/globals.css` ajustados por contraste (destructive 5.66:1, accent 4.69:1) y variantes dark de los tokens de marca; colores claros hardcodeados (`bg-white`, chips de estado) hechos theme-aware. Verificado con tsc, build, tabla de contraste y capturas headless; el usuario revisó toda la app en modo oscuro y confirmó que se ve bien — commit `26d1a2d` | UX | — | ✅ |
 | Dashboard modular, capas 1 y 2 (UX-08 / FUT-02): widgets de lista (Próximos Turnos, Pendientes de Confirmación, Pacientes Recientes) con `max-h-[26rem]`, scroll interno y encabezado fijo; popover "Personalizar" con switches para 5 módulos (`stats`, `upcoming`, `pending`, `weekly`, `recent`) + "Restablecer"; elección persistida en `localStorage` (`selflove:dashboard-modules:v1`) vía `hooks/use-dashboard-modules.ts`; el layout se adapta al ocultar una columna o las stats; estado vacío con "Mostrar todo"; overflow móvil del horario semanal corregido (`grid-cols-1`). Sin dependencias nuevas ni cambios de DB. Verificado con tsc, build, script de lógica pura del hook y capturas headless (claro/oscuro/móvil) en DB temporal; el usuario lo probó y aprobó — commit `b1e0d5e` | UX | — | ✅ |
+| Disponibilidad por día (AV-01): una tarjeta por día de la semana con editor del día, `PUT /api/availability/day` atómico (todo o nada), excepciones por fecha en sección aparte, advertencia de conflicto con turnos y filas `blocked` semanales preservadas; 7 días siempre visibles. En rama `feat/av-01-availability-day-cards` (commits `2a56d15`, `b953508`, `a026c9e`), sin mergear, sin pushear, sin probar en navegador | UX / Disponibilidad | — | ✅ (pendiente de merge) |
 
 ---
 
@@ -115,7 +116,7 @@
 | FUT-04 | **Notificaciones** — sistema de notificaciones para profesionales y pacientes | Feature | Idea |
 | ~~FUT-05~~ | ~~Restricción de registro — solo pacientes pueden registrarse~~ | ~~Seguridad~~ | Cumplido — `app/api/auth/register/route.ts` solo lee name/email/password/phone y fuerza `role: 'patient'` (title/clinicName/role se ignoran; PR5); el form no tiene selector de rol; la cuenta profesional solo existe vía seed |
 | SEC-01 | **Rate limiting / protección anti-abuso** en `register`, `forgot-password`, `resend-verification` y `login` (hoy sin límite de intentos ni captcha; cada registro dispara un mail por Resend, así que bots podrían crear cuentas o agotar la cuota de mails). Hacerlo junto con habilitar Resend | Seguridad | Pendiente (prioridad baja-media) |
-| AV-01 | **Mejorar el sistema de Disponibilidad de la profesional** — pedido por el usuario; hoy es por reglas (`availability`: `regular`, `break`, `blocked`) en `app/dashboard/availability/page.tsx` + `components/availability/` (lista, card de regla, diálogo de formulario, configurar horarios con presets rápidos, diálogo de conflicto al borrar una regla con turnos), generación de slots en `app/api/availability/**` y detección de solapes en `lib/availability/`. Dolor definido por el usuario: hoy cada intervalo es una tarjeta independiente (varias tarjetas "Lunes"); se pide **una única tarjeta por día de la semana** con todos sus intervalos ordenados cronológicamente y edición del día completo en un modal/panel. Especificación completa en la sección 10. La profesional deja el desarrollo total al usuario | Mejora UX / Feature | Pendiente (prioridad media; alcance definido, spec capturada en sección 10; no iniciado) |
+| AV-01 | **Mejorar el sistema de Disponibilidad de la profesional** — pedido por el usuario; hoy es por reglas (`availability`: `regular`, `break`, `blocked`) en `app/dashboard/availability/page.tsx` + `components/availability/` (lista, card de regla, diálogo de formulario, configurar horarios con presets rápidos, diálogo de conflicto al borrar una regla con turnos), generación de slots en `app/api/availability/**` y detección de solapes en `lib/availability/`. Dolor definido por el usuario: hoy cada intervalo es una tarjeta independiente (varias tarjetas "Lunes"); se pide **una única tarjeta por día de la semana** con todos sus intervalos ordenados cronológicamente y edición del día completo en un modal/panel. Especificación completa en la sección 10. La profesional deja el desarrollo total al usuario | Mejora UX / Feature | Implementado, pendiente de merge (rama `feat/av-01-availability-day-cards`; sin mergear, sin pushear, sin probar en navegador; ver sección 10) |
 
 ---
 
@@ -262,13 +263,15 @@ Próximos pasos sugeridos:
    - FUT-01: Multi-selección de tratamientos por paciente
    - FUT-04: Notificaciones
    - DM-01: pulido de contraste en Dark Mode (`text-accent`, hover destructive)
-   - AV-01: mejorar el sistema de Disponibilidad de la profesional (prioridad media; spec capturada en sección 10, no iniciado)
+   - AV-01: Disponibilidad por día — implementado en la rama `feat/av-01-availability-day-cards` (commits `2a56d15`, `b953508`, `a026c9e`; sin mergear, sin pushear, sin probar en navegador); falta probar en navegador y mergear (sección 10)
 
 ---
 
-## 10. AV-01 — Especificación pendiente
+## 10. AV-01 — Disponibilidad por día (implementado, pendiente de merge)
 
-**Estado**: especificación capturada; el usuario indicó "No quiero implementar nada ahora" → es para una sesión futura, nada implementado. "La profesional me deja el desarrollo total a mí".
+**Estado**: AV-01 implementado en la rama `feat/av-01-availability-day-cards` (commits `2a56d15`, `b953508`, `a026c9e`; sin mergear, sin pushear, sin probar en navegador). Incluye: una tarjeta por día de la semana con editor del día, `PUT /api/availability/day` atómico, sección de excepciones por fecha, advertencia de conflicto con turnos y filas `blocked` semanales preservadas. Decisiones tomadas: endpoint batch atómico, excepciones como sección aparte, 7 días siempre visibles. Verificado solo con tsc, build, tests de lógica pura y tests de API con DB temporal. Pendiente: prueba en navegador, merge y push. Abajo se conserva la especificación original.
+
+(Original: el usuario indicó "No quiero implementar nada ahora"; "La profesional me deja el desarrollo total a mí".)
 
 ### Pedido (resumen estructurado)
 Hoy cada intervalo horario es una tarjeta independiente. Ejemplo del usuario: el lunes tiene *Disponible 08:00–12:00*, *Descanso 12:00–13:00 (Almuerzo)* y *Disponible 13:00–17:00* → la UI muestra tres tarjetas, todas rotuladas "Lunes". Se quiere un sistema organizado por días de la semana:

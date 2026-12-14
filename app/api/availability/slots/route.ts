@@ -5,6 +5,7 @@ import { eq, and, or, inArray } from 'drizzle-orm';
 import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { badRequest, serverError } from '@/lib/api/errors';
+import { isRealCalendarDate } from '@/lib/api/validators/common';
 import { computeSlots } from '@/lib/availability/slots';
 
 // ─── GET /api/availability/slots ─────────────────────────────────────────────
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
     const professionalId = searchParams.get('professionalId');
     const durationParam = searchParams.get('duration');
 
-    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    if (!date || !isRealCalendarDate(date)) {
       return badRequest('La fecha es obligatoria (AAAA-MM-DD)');
     }
     if (!professionalId || !professionalId.trim()) {

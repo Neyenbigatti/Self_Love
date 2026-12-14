@@ -40,9 +40,17 @@ export function computeSlots(
   const breaks = entries.filter((e) => e.type === 'break');
   const blocked = entries.filter((e) => e.type === 'blocked');
 
-  // A full-day blocked exception for this date empties the day.
-  if (blocked.some((e) => e.specificDate === date && isFullDayBlock(e))) return [];
   if (regular.length === 0) return [];
+
+  // A date block empties the day when it is a full-day block, or when it covers
+  // every bookable hour (earliest regular start through latest regular end),
+  // e.g. 00:00-23:58. Partial blocks keep marking only their slots unavailable.
+  const firstStart = Math.min(...regular.map((e) => timeToMinutes(e.startTime)));
+  const lastEnd = Math.max(...regular.map((e) => timeToMinutes(e.endTime)));
+  const coversDay = (e: SlotEntry) =>
+    isFullDayBlock(e) ||
+    (timeToMinutes(e.startTime) <= firstStart && timeToMinutes(e.endTime) >= lastEnd);
+  if (blocked.some((e) => e.specificDate === date && coversDay(e))) return [];
 
   const times: string[] = [];
   for (const entry of regular) {

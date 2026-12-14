@@ -12,8 +12,9 @@ Branch `fix/r1-001-patient-status-guard` from `main` (`b3d01e2`). Risk: item 2 (
 
 ## Tasks
 
-- T1 — S1-S4 — route: `gentle-ai-worker` — commit: pending
+- T1 — S1-S4 — route: `gentle-ai-worker` — commit: `9926d07` (verified: writer RED/GREEN probe, tsc exit 0, independent gentle-ai-verify S2-S4 pass; lint unavailable — eslint not installed)
 
 ## Log
 
 - L1 — User (2026-12-13): "que nos queda por hacer aquí, sin tener en cuenta resend porque aun no me aprobaron el dominio" → proposed starting with R1-001; user: "le damos no más".
+- L2 — Verify advisories (pre-existing, not fixed): patient can freely edit notes/treatmentType/treatmentTypeId; reschedule of confirmed/cancelled appointments allowed without returning to pending; status 'cancelled' + new times skips availability check (route.ts:179); malformed JSON returns 500 instead of 400.

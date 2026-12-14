@@ -69,7 +69,9 @@
 | Fix D1/D2: `POST /api/appointments` rechaza reservas en horarios bloqueados o fuera de horario y horas/fechas inválidas — commit `0e15421`; mergeado a main | Core / Disponibilidad | — | ✅ |
 | Fix D5: `capitalize` solo pone mayúscula en la primera letra de las fechas largas — commit `6e50c4e`; mergeado a main | UX / Disponibilidad | — | ✅ |
 | Limpieza: se eliminó el componente sin uso `components/availability/availability-rule-card.tsx` — commit `0aba935`; mergeado a main | UX / Disponibilidad | — | ✅ |
-| R1-001 (seguridad): brecha de autorización en `PATCH /api/appointments/[id]` — un paciente podía setear cualquier `status` (p. ej. `confirmed`). Ahora un paciente recibe 403 "Patients can only cancel their appointments" para cualquier status distinto de `cancelled`. Verificado con sonda `tsx` en DB temporal y verificación independiente (S2-S4 pasan); `npm run lint` no disponible (eslint no está instalado). Commit `9926d07` en la rama `fix/r1-001-patient-status-guard` (pendiente de push/PR/merge); detalle en `odd/tasks/r1-001-patient-status-guard.md` | Seguridad | — | ✅ (pendiente de push/PR/merge) |
+| R1-001 (seguridad): brecha de autorización en `PATCH /api/appointments/[id]` — un paciente podía setear cualquier `status` (p. ej. `confirmed`). Ahora un paciente recibe 403 "Patients can only cancel their appointments" para cualquier status distinto de `cancelled`. Verificado con sonda `tsx` en DB temporal y verificación independiente (S2-S4 pasan); `npm run lint` no disponible (eslint no está instalado). Commit `9926d07`; mergeado a main (PR #3, merge `0f2a142`); detalle en `odd/tasks/r1-001-patient-status-guard.md` | Seguridad | — | ✅ |
+| R1-002 (seguridad): en `PATCH /api/appointments/[id]` el paciente solo puede cancelar (`{status:'cancelled'}` solo) o reprogramar un turno pendiente; cambio de tratamiento, edición de notas, reprogramar turnos confirmados/cancelados/completados y cancelar + nuevos horarios devuelven 403; JSON malformado devuelve 400 "JSON inválido". Verificado con sonda `tsx` (21/21) y verificación independiente (50 casos, S2-S8 cumplidos). Commit `2ded9d8` en la rama `fix/r1-002-patient-edits-and-slot-dates` (pendiente de PR/merge); detalle en `odd/tasks/r1-002-d3-d4.md` | Seguridad | — | ✅ (pendiente de PR/merge) |
+| Fix D3/D4: un bloqueo de fecha de día completo o que cubre todas las horas reservables del día vacía la lista de slots (bloqueos parciales sin cambios); el endpoint de slots rechaza fechas de calendario imposibles (`2026-13-01`, `2026-02-30`) con 400 — commit `116e0e2` en la rama `fix/r1-002-patient-edits-and-slot-dates` (pendiente de PR/merge) | Core / Disponibilidad | — | ✅ (pendiente de PR/merge) |
 
 ---
 
@@ -125,11 +127,12 @@
 | AV-02 | **Bloqueo de fechas futuras con calendario** — calendario + panel, día completo u horarios puntuales, rangos como una fila por fecha en una transacción (`PUT /api/availability/dates`); incluye corrección del endpoint de slots. Horizonte de reserva: 60 días (`BOOKING_WINDOW_DAYS`) | Mejora UX / Feature | Mergeado a main (PR #2, merge `b3d01e2`); D1 corregido (ya no bloquea). QA headless + API: UI OK; pendiente prueba manual en navegador |
 | D1 | `POST /api/appointments` (`app/api/appointments/route.ts` ~L89-135) no consulta los bloqueos de disponibilidad: un paciente logueado creó turnos (201) en una fecha bloqueada de día completo y dentro de un bloqueo parcial. Ya existía en main. Fix: validar en el servidor con `computeSlots` (`lib/availability/slots.ts`), con tests | Bug (alto) | ✅ Cerrado — `0e15421`, en main |
 | D2 | `timeStringSchema` (`lib/api/validators/common.ts` ~L12-15) solo valida formato; acepta `25:00` vía API (la UI no lo genera) | Bug (medio) | ✅ Cerrado — `0e15421`, en main |
-| D3 | Un bloqueo `00:00-23:58` no cuenta como día completo (`lib/availability/slots.ts` ~L30): muestra slots no disponibles en vez de lista vacía. La UI no lo genera | Bug (bajo) | Pendiente |
-| D4 | El endpoint de slots acepta fechas inválidas como `2026-13-01` (`app/api/availability/slots/route.ts` ~L26, solo regex). Ya existía | Bug (bajo) | Pendiente |
+| D3 | Un bloqueo `00:00-23:58` no cuenta como día completo (`lib/availability/slots.ts` ~L30): muestra slots no disponibles en vez de lista vacía. La UI no lo genera | Bug (bajo) | ✅ Cerrado — `116e0e2` (rama `fix/r1-002-patient-edits-and-slot-dates`, pendiente de PR/merge): un bloqueo de día completo o que cubre todas las horas reservables vacía la lista; los parciales no cambian |
+| D4 | El endpoint de slots acepta fechas inválidas como `2026-13-01` (`app/api/availability/slots/route.ts` ~L26, solo regex). Ya existía | Bug (bajo) | ✅ Cerrado — `116e0e2` (misma rama, pendiente de PR/merge): fechas imposibles (`2026-13-01`, `2026-02-30`) devuelven 400 |
 | D5 | `capitalize` rinde "Martes, 22 De Diciembre De 2026" (`components/availability/availability-dates-section.tsx` ~L242 y `availability-date-editor.tsx` ~L251) | Cosmético | ✅ Cerrado — `6e50c4e`, en main |
-| R1-001 | **Brecha de autorización en `PATCH /api/appointments/[id]`**: un paciente podía setear cualquier `status` (p. ej. `confirmed`); hallazgo de la revisión nativa de `0e15421`. Fix: 403 "Patients can only cancel their appointments" para cualquier status distinto de `cancelled`; reprogramar/cancelar y el comportamiento del profesional no cambian | Seguridad | Corregido en `9926d07` (rama `fix/r1-001-patient-status-guard`); pendiente de push/PR/merge |
-| R1-002 | **Brechas preexistentes en `PATCH /api/appointments/[id]`** (no corregidas en R1-001): (a) el paciente puede editar libremente `notes`/`treatmentType`/`treatmentTypeId` sin validar contra los tipos de tratamiento; (b) el paciente puede reprogramar turnos confirmados o cancelados sin que vuelvan a pendiente; (c) `status: 'cancelled'` junto con nuevos horarios omite la validación de disponibilidad (`route.ts` ~L179); (d) JSON malformado devuelve 500 en vez de 400 | Seguridad / Bug | Propuesto, sin iniciar |
+| R1-001 | **Brecha de autorización en `PATCH /api/appointments/[id]`**: un paciente podía setear cualquier `status` (p. ej. `confirmed`); hallazgo de la revisión nativa de `0e15421`. Fix: 403 "Patients can only cancel their appointments" para cualquier status distinto de `cancelled`; reprogramar/cancelar y el comportamiento del profesional no cambian | Seguridad | ✅ Cerrado — `9926d07`, mergeado a main (PR #3, merge `0f2a142`) |
+| R1-002 | **Brechas preexistentes en `PATCH /api/appointments/[id]`** (no corregidas en R1-001): (a) el paciente podía editar libremente `notes`/`treatmentType`/`treatmentTypeId`; (b) podía reprogramar turnos confirmados o cancelados; (c) `status: 'cancelled'` junto con nuevos horarios omitía la validación de disponibilidad; (d) JSON malformado devolvía 500 en vez de 400. Ahora: el paciente solo cancela (`{status:'cancelled'}` solo) o reprograma un turno pendiente; el resto devuelve 403; JSON malformado → 400 "JSON inválido" | Seguridad / Bug | ✅ Corregido en `2ded9d8` (rama `fix/r1-002-patient-edits-and-slot-dates`); pendiente de PR/merge. Sonda `tsx` 21/21 y verificación independiente 50 casos (S2-S8 cumplidos) |
+| R1-003 | **Advisories preexistentes de `PATCH /api/appointments/[id]`** (hallados en la verificación de R1-002, no introducidos por él): (a) un body vacío `{}` devuelve 500 "No values to set" en vez de un 400; (b) el chequeo de estado y el update de la ruta no son atómicos (una confirmación concurrente de la profesional podría intercalarse) | Bug / Robustez | Pendiente (prioridad baja) |
 | LINT-01 | `npm run lint` falla porque eslint no está instalado | Tooling | Pendiente |
 | UX-09 | La agenda del inicio del dashboard profesional muestra solo hasta el viernes; debería mostrar los 7 días | UX | Pendiente (prioridad baja) |
 | AV-NOTA | Nota de diseño: se aceptan solapes entre intervalos `blocked`/`break` (`findOverlaps` solo compara `regular`) | Diseño | Sin acción |
@@ -271,6 +274,7 @@ PR #6 — Password Recovery **COMPLETO** ✅
 PR #7 — Email Verified Flag **COMPLETO** ✅ (UX-01/02/03/04/05/07 cerrados)
 
 Próximos pasos sugeridos:
+0. PR/merge de la rama `fix/r1-002-patient-edits-and-slot-dates` (R1-002 `2ded9d8`, D3/D4 `116e0e2`); R1-001 ya está en main (PR #3, merge `0f2a142`)
 1. Resend con dominio propio (los 2 pacientes de prueba verificarán entonces normalmente)
 2. SEC-01: rate limiting en register/forgot-password/resend-verification/login (junto con Resend)
 3. Baja prioridad:
@@ -279,15 +283,13 @@ Próximos pasos sugeridos:
    - FUT-01: Multi-selección de tratamientos por paciente
    - FUT-04: Notificaciones
    - DM-01: pulido de contraste en Dark Mode (`text-accent`, hover destructive)
-   - R1-001: push/PR/merge de la rama `fix/r1-001-patient-status-guard` (commit `9926d07`)
-   - R1-002: brechas preexistentes de `PATCH /api/appointments/[id]` (propuesto, sin iniciar; ver sección 4)
-   - D3 y D4 (bajos, pendientes; ver sección 4)
+   - R1-003: advisories de `PATCH /api/appointments/[id]` (body `{}` → 500 "No values to set"; chequeo de estado y update no atómicos; ver sección 4)
    - LINT-01: eslint no está instalado, `npm run lint` falla
    - UX-09: la agenda del inicio del dashboard profesional muestra solo hasta el viernes; debería mostrar los 7 días
    - AV-01 / AV-02: ya mergeados a main (PR #1 `1693b1d`, PR #2 `b3d01e2`); falta probarlos en navegador (sección 10)
 
 Nota QA AV-01/AV-02 (headless + API, DB temporal; UI OK, cero errores de consola/red; defectos D1-D5 en sección 4; detalle en `odd/tasks/av-02-date-blocking.md`, L4):
-- Actualización: D1, D2 y D5 ya se corrigieron (`0e15421`, `6e50c4e`) y AV-01/AV-02 están mergeados a main (PR #1 `1693b1d`, PR #2 `b3d01e2`). Quedan D3 y D4 (pendientes, baja prioridad).
+- Actualización: D1, D2 y D5 ya se corrigieron (`0e15421`, `6e50c4e`) y AV-01/AV-02 están mergeados a main (PR #1 `1693b1d`, PR #2 `b3d01e2`). D3 y D4 también se corrigieron (`116e0e2`, rama `fix/r1-002-patient-edits-and-slot-dates`, pendiente de PR/merge).
 - Pendiente manual del usuario: probar en navegador (claro/oscuro/móvil). `components/availability/availability-rule-card.tsx` ya se eliminó (`0aba935`).
 - No probado: confirmación de "Eliminar de todas formas" y `confirm()` nativo de días sin turnos; interacción móvil del calendario; build de producción.
 

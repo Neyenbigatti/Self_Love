@@ -115,6 +115,11 @@ export async function PATCH(
       return forbidden();
     }
 
+    // Patients may only cancel (or reschedule, which sends no status)
+    if (user.role === 'patient' && data.status !== undefined && data.status !== 'cancelled') {
+      return forbidden('Patients can only cancel their appointments');
+    }
+
     // ── Status transition validation ───────────────────────────────────────
     if (data.status && data.status !== existing.status) {
       const allowed = VALID_TRANSITIONS[existing.status] ?? [];

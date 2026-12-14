@@ -89,7 +89,12 @@ export async function PATCH(
     if (!('user' in auth)) return auth;
     const { user } = auth;
 
-    const body = await request.json();
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return badRequest('JSON inválido');
+    }
     const parsed = validate(updateAppointmentSchema, body);
     if ('response' in parsed) return parsed.response;
 
@@ -118,6 +123,28 @@ export async function PATCH(
     // Patients may only cancel (or reschedule, which sends no status)
     if (user.role === 'patient' && data.status !== undefined && data.status !== 'cancelled') {
       return forbidden('Patients can only cancel their appointments');
+    }
+
+    // Patient edit restrictions (R1-002): cancel alone, or reschedule a pending appointment
+    if (user.role === 'patient') {
+      if (data.treatmentType !== undefined || data.treatmentTypeId !== undefined) {
+        return forbidden('Patients cannot change the treatment');
+      }
+      if (data.notes !== undefined) {
+        return forbidden('Patients cannot edit appointment notes');
+      }
+      const reschedules =
+        data.date !== undefined || data.startTime !== undefined || data.endTime !== undefined;
+      if (reschedules && data.status === 'cancelled') {
+        return forbidden('Patients cannot reschedule while cancelling');
+      }
+      if (reschedules && existing.status !== 'pending') {
+        return forbidden(
+          existing.status === 'confirmed'
+            ? 'Una vez confirmado, el paciente solo puede cancelarlo.'
+            : 'Solo se pueden reprogramar turnos pendientes; solicitá un turno nuevo.',
+        );
+      }
     }
 
     // ── Status transition validation ───────────────────────────────────────

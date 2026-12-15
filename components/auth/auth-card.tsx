@@ -11,9 +11,23 @@ import { ThemeToggle } from "@/components/theme-toggle"
 interface AuthCardProps {
   /** Optional raw token from URL — activates reset mode on mount */
   initialToken?: string
+  /** Outcome of an email-verification link (set by the /api/auth/verify-email redirect) */
+  verification?: VerificationNotice
 }
 
-export function AuthCard({ initialToken }: AuthCardProps) {
+export type VerificationNotice =
+  | { type: "success"; alreadyVerified: boolean }
+  | { type: "error"; reason: string }
+
+const VERIFY_ERROR_MESSAGES: Record<string, string> = {
+  missing: "El enlace de verificación está incompleto.",
+  invalid: "El enlace de verificación no es válido.",
+  used: "Este enlace de verificación ya fue utilizado.",
+  expired: "El enlace de verificación expiró.",
+  server: "No pudimos verificar tu email por un problema temporal.",
+}
+
+export function AuthCard({ initialToken, verification }: AuthCardProps) {
   const [mode, setMode] = useState<"login" | "register" | "forgot" | "reset">(
     initialToken ? "reset" : "login",
   )
@@ -87,6 +101,31 @@ export function AuthCard({ initialToken }: AuthCardProps) {
 
         {/* Content */}
         <div className="p-8">
+          {mode === "login" && verification?.type === "success" && (
+            <div
+              className="mb-5 rounded-lg bg-primary/10 border border-primary/20 px-4 py-3 text-sm text-foreground"
+              role="status"
+            >
+              {verification.alreadyVerified
+                ? "Tu email ya estaba verificado. Iniciá sesión."
+                : "Tu email fue verificado. Ya podés iniciar sesión."}
+            </div>
+          )}
+          {mode === "login" && verification?.type === "error" && (
+            <div
+              className="mb-5 rounded-lg bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive"
+              role="alert"
+            >
+              <p>
+                {VERIFY_ERROR_MESSAGES[verification.reason] ??
+                  "No pudimos verificar tu email."}
+              </p>
+              <p className="mt-1 text-xs">
+                Iniciá sesión con tu email y contraseña y te mostraremos la opción
+                para pedir un nuevo enlace de verificación.
+              </p>
+            </div>
+          )}
           {mode === "login" && (
             <LoginForm
               onSwitchToRegister={() => setMode("register")}

@@ -11,7 +11,7 @@ const envSchema = z.object({
 
   // Resend (email)
   RESEND_API_KEY: z.string().min(1),
-  RESEND_FROM: z.string().email().default('no-reply@selflove.com'),
+  RESEND_FROM: z.string().email().default('no-reply@cosmetologialu.com.ar'),
 
   // App
   APP_URL: z.string().url().default('http://localhost:3000'),

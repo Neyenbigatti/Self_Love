@@ -16,7 +16,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: 'SelfLove | Estética Profesional',
+  title: 'Cosmetología Lu',
   description: 'Tratamientos y cuidado estético profesional',
   generator: 'v0.app',
   icons: {

@@ -72,10 +72,10 @@ export function AuthCard({ initialToken, verification }: AuthCardProps) {
           </svg>
         </div>
         <h1 className="font-serif text-3xl font-semibold text-foreground tracking-tight">
-          SelfLove
+          Cosmetología Lu
         </h1>
         <p className="text-muted-foreground text-sm mt-2">
-          Estética Médica Premium
+          Espacio de Salud y Rehabilitación
         </p>
       </div>
 

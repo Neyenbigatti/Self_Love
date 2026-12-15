@@ -136,7 +136,7 @@ export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) 
             'flex items-center gap-2.5 rounded-lg outline-none',
             'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1',
           )}
-          title={collapsed ? 'SelfLove' : undefined}
+          title={collapsed ? 'Cosmetología Lu' : undefined}
         >
           {/* Wordmark icon */}
           <span
@@ -148,12 +148,12 @@ export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) 
               'h-8 w-8',
             )}
           >
-            SL
+            CL
           </span>
 
           {!collapsed && (
             <span className="whitespace-nowrap font-serif text-[1.0625rem] font-semibold leading-none tracking-[-0.02em] text-foreground">
-              SelfLove
+              Cosmetología Lu
             </span>
           )}
         </Link>

@@ -65,11 +65,11 @@ export function PatientSidebar({ isOpen = false, onClose }: PatientSidebarProps)
         <div className="flex h-16 items-center gap-2 border-b border-brand-warm-border px-6">
           <div className="flex size-9 items-center justify-center rounded-lg bg-brand-rose">
             <span className="font-serif text-lg font-semibold text-[#6B3B3B]">
-              S
+              C
             </span>
           </div>
           <span className="font-serif text-xl font-semibold text-foreground">
-            SelfLove
+            Cosmetología Lu
           </span>
         </div>
 

@@ -67,11 +67,11 @@ export function PatientTopbar({ onMenuToggle, isMenuOpen }: PatientTopbarProps) 
       <div className="flex items-center gap-2 md:hidden">
         <div className="flex size-8 items-center justify-center rounded-lg bg-brand-rose">
           <span className="font-serif text-sm font-semibold text-[#6B3B3B]">
-            S
+            C
           </span>
         </div>
-        <span className="font-serif text-lg font-semibold text-foreground">
-          SelfLove
+        <span className="whitespace-nowrap font-serif text-lg font-semibold text-foreground">
+          Cosmetología Lu
         </span>
       </div>
 

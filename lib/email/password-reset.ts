@@ -33,7 +33,7 @@ export async function sendPasswordResetEmail(
     const response = await resend.emails.send({
       from: env.RESEND_FROM,
       to: email,
-      subject: 'Restablecé tu contraseña — SelfLove',
+      subject: 'Restablecé tu contraseña — Cosmetología Lu',
       html: passwordResetHtml(rawToken, userName),
     });
 

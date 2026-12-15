@@ -26,8 +26,8 @@ export function passwordResetHtml(rawToken: string, userName: string): string {
 </head>
 <body>
   <div class="container">
-    <div class="logo">SelfLove</div>
-    <div class="sub">Estética Médica Premium</div>
+    <div class="logo">Cosmetología Lu</div>
+    <div class="sub">Espacio de Salud y Rehabilitación</div>
 
     <h1>Restablecé tu contraseña</h1>
     <p>Hola <strong>${escapeHtml(userName)}</strong>,</p>
@@ -41,7 +41,7 @@ export function passwordResetHtml(rawToken: string, userName: string): string {
     <p style="font-size:13px;color:#888;">Este enlace expira en 1 hora. Si no solicitaste este cambio, ignorá este mensaje.</p>
 
     <div class="footer">
-      SelfLove &mdash; Estética Médica Premium
+      Cosmetología Lu &mdash; Espacio de Salud y Rehabilitación
     </div>
   </div>
 </body>

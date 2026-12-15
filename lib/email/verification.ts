@@ -33,7 +33,7 @@ export async function sendVerificationEmail(
     const response = await resend.emails.send({
       from: env.RESEND_FROM,
       to: email,
-      subject: 'Verificá tu email — SelfLove',
+      subject: 'Verificá tu email — Cosmetología Lu',
       html: verificationEmailHtml(userName, rawToken),
     });
 

@@ -7,6 +7,7 @@ import { hashPassword } from '@/lib/auth';
 import { generateToken } from '@/lib/auth/tokens';
 import { sendVerificationEmail } from '@/lib/email/verification';
 import { env } from '@/lib/env';
+import { normalizePhone, PHONE_REQUIRED_MESSAGE, PHONE_INVALID_MESSAGE } from '@/lib/validation/phone';
 
 export async function POST(request: Request) {
   try {
@@ -34,6 +35,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Formato de email inválido' }, { status: 400 });
     }
 
+    // Phone: required, international format (no ownership verification)
+    if (typeof phone !== 'string' || !phone.trim()) {
+      return NextResponse.json({ error: PHONE_REQUIRED_MESSAGE }, { status: 400 });
+    }
+    const normalizedPhone = normalizePhone(phone);
+    if (!normalizedPhone) {
+      return NextResponse.json({ error: PHONE_INVALID_MESSAGE }, { status: 400 });
+    }
+
     // ── Duplicate check ─────────────────────────────────────────────────
     const [existing] = await db
       .select({ id: users.id })
@@ -57,7 +67,7 @@ export async function POST(request: Request) {
       email: email.trim().toLowerCase(),
       passwordHash,
       name: name.trim(),
-      phone: phone?.trim() || null,
+      phone: normalizedPhone,
       role: 'patient',
       // title and clinicName are NOT set — always null for patient registration
     });

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
+import { normalizePhone, PHONE_REQUIRED_MESSAGE, PHONE_INVALID_MESSAGE } from "@/lib/validation/phone"
 
 interface RegisterFormProps {
   onSwitchToLogin: () => void
@@ -76,6 +77,8 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) errs.email = "Ingresá un email válido"
     if (!formData.password) errs.password = "La contraseña es obligatoria"
     else if (formData.password.length < 8) errs.password = "Debe tener al menos 8 caracteres"
+    if (!formData.phone.trim()) errs.phone = PHONE_REQUIRED_MESSAGE
+    else if (!normalizePhone(formData.phone)) errs.phone = PHONE_INVALID_MESSAGE
     return errs
   }
 
@@ -103,7 +106,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
     e.preventDefault()
     setApiError(null)
     setErrors({})
-    const allFields = ["fullName", "email", "password"]
+    const allFields = ["fullName", "email", "password", "phone"]
     setTouched(Object.fromEntries(allFields.map((f) => [f, true])))
     const errs = validate()
     setErrors(errs)
@@ -118,7 +121,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
           name: formData.fullName.trim(),
           email: formData.email.trim(),
           password: formData.password,
-          phone: formData.phone.trim() || undefined,
+          phone: formData.phone.trim(),
         }),
       })
 
@@ -274,11 +277,17 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
         />
       </Field>
 
-      <Field id="phone" label="Teléfono (opcional)" error={fieldError("phone")}>
+      <Field id="phone" label="Teléfono" error={fieldError("phone")}>
         <Input
           id="phone"
           type="tel"
-          placeholder="+54 11 1234-5678"
+          placeholder="+54 9 11 1234-5678"
+          inputMode="tel"
+          autoComplete="tel"
+          required
+          aria-required="true"
+          aria-invalid={!!fieldError("phone")}
+          aria-describedby={fieldError("phone") ? "phone-error" : undefined}
           value={formData.phone}
           onChange={(e) => handleChange("phone", e.target.value)}
           onBlur={() => handleBlur("phone")}

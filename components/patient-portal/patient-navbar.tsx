@@ -42,10 +42,10 @@ export function PatientNavbar() {
         {/* Logo */}
         <Link href="/patient" className="flex items-center gap-2">
           <div className="flex size-9 items-center justify-center rounded-lg bg-accent">
-            <span className="font-serif text-lg font-semibold text-accent-foreground">A</span>
+            <span className="font-serif text-lg font-semibold text-accent-foreground">C</span>
           </div>
           <span className="hidden font-serif text-xl font-semibold text-foreground sm:block">
-            SelfLove
+            Cosmetología Lu
           </span>
         </Link>
 

@@ -285,7 +285,7 @@ export function LoginForm({ onSwitchToRegister, onSwitchToForgot }: LoginFormPro
           <div className="w-full border-t border-border/50" />
         </div>
         <div className="relative flex justify-center text-xs">
-          <span className="bg-card px-3 text-muted-foreground">¿Nuevo en SelfLove?</span>
+          <span className="bg-card px-3 text-muted-foreground">¿Nuevo en Cosmetología Lu?</span>
         </div>
       </div>
 

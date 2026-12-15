@@ -27,6 +27,16 @@ const VERIFY_ERROR_MESSAGES: Record<string, string> = {
   server: "No pudimos verificar tu email por un problema temporal.",
 }
 
+const VERIFY_ERROR_DEFAULT = "No pudimos verificar tu email."
+
+// Only own, known reasons map to a message; anything else (e.g. "__proto__",
+// "constructor") gets the fixed default.
+function verifyErrorMessage(reason: string): string {
+  return Object.hasOwn(VERIFY_ERROR_MESSAGES, reason)
+    ? VERIFY_ERROR_MESSAGES[reason]
+    : VERIFY_ERROR_DEFAULT
+}
+
 export function AuthCard({ initialToken, verification }: AuthCardProps) {
   const [mode, setMode] = useState<"login" | "register" | "forgot" | "reset">(
     initialToken ? "reset" : "login",
@@ -117,8 +127,7 @@ export function AuthCard({ initialToken, verification }: AuthCardProps) {
               role="alert"
             >
               <p>
-                {VERIFY_ERROR_MESSAGES[verification.reason] ??
-                  "No pudimos verificar tu email."}
+                {verifyErrorMessage(verification.reason)}
               </p>
               <p className="mt-1 text-xs">
                 Iniciá sesión con tu email y contraseña y te mostraremos la opción

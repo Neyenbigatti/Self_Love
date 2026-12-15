@@ -1,13 +1,34 @@
 'use client'
 
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
-import { useRouter } from 'next/navigation'
-import { AuthCard } from "@/components/auth/auth-card"
+import { useRouter, useSearchParams } from 'next/navigation'
+import { AuthCard, type VerificationNotice } from "@/components/auth/auth-card"
+
+// Outcome flags set by the /api/auth/verify-email redirect
+function useVerificationNotice(): VerificationNotice | undefined {
+  const params = useSearchParams()
+  const verified = params.get('verified')
+  if (verified === '1' || verified === 'already') {
+    return { type: 'success', alreadyVerified: verified === 'already' }
+  }
+  const reason = params.get('verify_error')
+  if (reason) return { type: 'error', reason }
+  return undefined
+}
 
 export default function AuthPage() {
+  return (
+    <Suspense fallback={null}>
+      <AuthPageContent />
+    </Suspense>
+  )
+}
+
+function AuthPageContent() {
   const { user, isLoading } = useAuth()
   const router = useRouter()
+  const verification = useVerificationNotice()
 
   // Redirect authenticated users to their respective portals
   useEffect(() => {
@@ -42,7 +63,7 @@ export default function AuthPage() {
 
       {/* Content */}
       <div className="relative w-full">
-        <AuthCard />
+        <AuthCard verification={verification} />
       </div>
     </main>
   )

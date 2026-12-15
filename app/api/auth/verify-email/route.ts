@@ -3,6 +3,28 @@ import { db } from '@/lib/db';
 import { users, verificationTokens } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { verifyTokenInDb } from '@/lib/auth/tokens';
+import { env } from '@/lib/env';
+
+/**
+ * This endpoint is opened directly from the verification email, so it must
+ * never answer with raw JSON: every outcome redirects to the login page
+ * ("/") with a query flag that the login UI turns into a friendly message.
+ *
+ *   /?verified=1                 → email verified just now
+ *   /?verified=already           → token already used, account already verified
+ *   /?verify_error=<reason>      → missing | invalid | used | expired | server
+ */
+function redirectToLogin(params: Record<string, string>) {
+  // `new URL(path, base)` avoids double slashes whether APP_URL has a trailing slash or not.
+  const url = new URL('/', env.APP_URL);
+  for (const [key, value] of Object.entries(params)) {
+    url.searchParams.set(key, value);
+  }
+  // 303: always follow with GET, and never cache the verification outcome.
+  const res = NextResponse.redirect(url, 303);
+  res.headers.set('Cache-Control', 'no-store');
+  return res;
+}
 
 export async function GET(request: Request) {
   try {
@@ -10,25 +32,33 @@ export async function GET(request: Request) {
     const rawToken = searchParams.get('token');
 
     if (!rawToken) {
-      return NextResponse.json({ error: 'Token es requerido' }, { status: 400 });
+      return redirectToLogin({ verify_error: 'missing' });
     }
 
     // ── Look up token ────────────────────────────────────────────────────
     const found = await verifyTokenInDb(rawToken, 'email_verification');
 
     if (!found) {
-      return NextResponse.json({ error: 'Token inválido' }, { status: 404 });
+      return redirectToLogin({ verify_error: 'invalid' });
     }
 
     if (found.usedAt !== null) {
-      return NextResponse.json({ error: 'Token ya utilizado' }, { status: 410 });
+      // Token already consumed (double click, mail scanner prefetch…). If the
+      // owner is already verified, the end result is what the user wanted.
+      const [owner] = await db
+        .select({ emailVerified: users.emailVerified })
+        .from(users)
+        .where(eq(users.id, found.userId))
+        .limit(1);
+
+      if (owner?.emailVerified) {
+        return redirectToLogin({ verified: 'already' });
+      }
+      return redirectToLogin({ verify_error: 'used' });
     }
 
     if (new Date(found.expiresAt) < new Date()) {
-      return NextResponse.json(
-        { error: 'Token expirado. Solicitá un nuevo enlace.' },
-        { status: 410 },
-      );
+      return redirectToLogin({ verify_error: 'expired' });
     }
 
     // ── Mark user as verified (source of truth), then consume token ──────
@@ -43,13 +73,9 @@ export async function GET(request: Request) {
       .set({ usedAt: now })
       .where(eq(verificationTokens.id, found.id));
 
-    // Redirect to login page with success flag
-    return NextResponse.json({ message: 'Email verificado exitosamente' });
+    return redirectToLogin({ verified: '1' });
   } catch (error) {
     console.error('Verify email error:', error);
-    return NextResponse.json(
-      { error: 'Error interno del servidor' },
-      { status: 500 },
-    );
+    return redirectToLogin({ verify_error: 'server' });
   }
 }

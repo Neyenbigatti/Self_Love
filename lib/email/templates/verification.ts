@@ -29,22 +29,22 @@ export function verificationEmailHtml(
 </head>
 <body>
   <div class="container">
-    <div class="logo">SelfLove</div>
-    <div class="sub">Estética Médica Premium</div>
+    <div class="logo">Cosmetología Lu</div>
+    <div class="sub">Espacio de Salud y Rehabilitación</div>
 
     <h1>Verificá tu email</h1>
     <p>Hola <strong>${escapeHtml(userName)}</strong>,</p>
-    <p>Gracias por registrarte en SelfLove. Hacé clic en el botón de abajo para verificar tu dirección de email:</p>
+    <p>Gracias por registrarte en Cosmetología Lu. Hacé clic en el botón de abajo para verificar tu dirección de email:</p>
 
     <a href="${verifyUrl}" class="button">Verificar Email</a>
 
     <p style="text-align:center;font-size:13px;color:#888;">O copiá este enlace en tu navegador:</p>
     <div class="fallback">${verifyUrl}</div>
 
-    <p style="font-size:13px;color:#888;">Este enlace expira en 24 horas. Si no creaste una cuenta en SelfLove, podés ignorar este mensaje.</p>
+    <p style="font-size:13px;color:#888;">Este enlace expira en 24 horas. Si no creaste una cuenta en Cosmetología Lu, podés ignorar este mensaje.</p>
 
     <div class="footer">
-      SelfLove &mdash; Estética Médica Premium
+      Cosmetología Lu &mdash; Espacio de Salud y Rehabilitación
     </div>
   </div>
 </body>

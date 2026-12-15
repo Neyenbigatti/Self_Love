@@ -5,6 +5,7 @@ import { parseISO } from 'date-fns'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AppointmentCard } from '@/components/patient-portal/appointment-card'
+import { isUpcomingAppointment } from '@/lib/appointments/upcoming'
 import type { Appointment } from '@/lib/types'
 
 export default function PatientDashboardPage() {
@@ -65,8 +66,8 @@ export default function PatientDashboardPage() {
 
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  const upcoming = appointments.filter(
-    (apt) => apt.date >= today && apt.status !== 'cancelled',
+  const upcoming = appointments.filter((apt) =>
+    isUpcomingAppointment(apt, today),
   )
 
   if (loading) {

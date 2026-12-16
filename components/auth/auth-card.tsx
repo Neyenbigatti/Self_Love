@@ -99,7 +99,7 @@ export function AuthCard({ initialToken, verification }: AuthCardProps) {
         )}
 
         {/* Content */}
-        <div className="p-8">
+        <div className="p-5 sm:p-8">
           {mode === "login" && verification?.type === "success" && (
             <div
               className="mb-5 rounded-lg bg-primary/10 border border-primary/20 px-4 py-3 text-sm text-foreground"
@@ -118,7 +118,7 @@ export function AuthCard({ initialToken, verification }: AuthCardProps) {
               <p>
                 {verifyErrorMessage(verification.reason)}
               </p>
-              <p className="mt-1 text-xs">
+              <p className="mt-1 text-sm lg:text-xs">
                 Iniciá sesión con tu email y contraseña y te mostraremos la opción
                 para pedir un nuevo enlace de verificación.
               </p>
@@ -147,7 +147,7 @@ export function AuthCard({ initialToken, verification }: AuthCardProps) {
 
       {/* Footer (hide for reset mode — cleaner UX) */}
       {mode !== "reset" && (
-        <p className="text-center text-xs text-muted-foreground mt-6">
+        <p className="text-center text-sm lg:text-xs text-muted-foreground mt-6">
           Al continuar, aceptás nuestros{" "}
           <a href="#" className="underline hover:text-foreground transition-colors">
             Términos de Servicio

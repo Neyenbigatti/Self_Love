@@ -108,7 +108,7 @@ export function ResetPasswordForm({ onSwitchToLogin, onSwitchToForgot }: ResetPa
         <button
           type="button"
           onClick={onSwitchToForgot}
-          className="mt-2 text-xs text-accent hover:text-accent/80 transition-colors focus-visible:outline-none focus-visible:underline"
+          className="mt-2 text-sm lg:text-xs text-accent hover:text-accent/80 transition-colors focus-visible:outline-none focus-visible:underline"
         >
           Solicitar un nuevo enlace
         </button>
@@ -178,7 +178,7 @@ export function ResetPasswordForm({ onSwitchToLogin, onSwitchToForgot }: ResetPa
           )}
         />
         {fieldError("password") && (
-          <p id="reset-password-error" className="text-xs text-destructive flex items-center gap-1" role="alert">
+          <p id="reset-password-error" className="text-sm lg:text-xs text-destructive flex items-center gap-1" role="alert">
             <svg className="size-3 shrink-0" viewBox="0 0 16 16" fill="currentColor">
               <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm-.75 3.75a.75.75 0 011.5 0v3.5a.75.75 0 01-1.5 0v-3.5zm.75 7a.75.75 0 110-1.5.75.75 0 010 1.5z" />
             </svg>
@@ -211,7 +211,7 @@ export function ResetPasswordForm({ onSwitchToLogin, onSwitchToForgot }: ResetPa
           )}
         />
         {fieldError("confirm") && (
-          <p id="reset-confirm-error" className="text-xs text-destructive flex items-center gap-1" role="alert">
+          <p id="reset-confirm-error" className="text-sm lg:text-xs text-destructive flex items-center gap-1" role="alert">
             <svg className="size-3 shrink-0" viewBox="0 0 16 16" fill="currentColor">
               <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm-.75 3.75a.75.75 0 011.5 0v3.5a.75.75 0 01-1.5 0v-3.5zm.75 7a.75.75 0 110-1.5.75.75 0 010 1.5z" />
             </svg>
@@ -244,7 +244,7 @@ export function ResetPasswordForm({ onSwitchToLogin, onSwitchToForgot }: ResetPa
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-border/50" />
         </div>
-        <div className="relative flex justify-center text-xs">
+        <div className="relative flex justify-center text-sm lg:text-xs">
           <span className="bg-card px-3 text-muted-foreground">¿Problemas con el enlace?</span>
         </div>
       </div>

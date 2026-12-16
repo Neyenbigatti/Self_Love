@@ -19,8 +19,8 @@ Risk: none expected (layout/CSS only); any change touching components/auth/** lo
 - T1 — S3-S6 — audit: Playwright screenshots + overflow/readability report for all screens at 360/414px into `odd/tasks/mobile-01-audit.md` — route: `gentle-ai-worker` — commit: `f6bc772`
 - T2 — S1-S5, S7 — fix auth screens (landing, login, register, forgot, reset) — route: `gentle-ai-worker` — commit: `b838723` (360/414: small text 0, padding 20px; 1280 byte-identical)
 - T3 — S1-S5, S7 — fix patient portal (layout/nav, home, book, history, dialogs) — route: `gentle-ai-worker` — commit: `24dbaeb` (360/414 overflow 0 on all patient screens, small text 0; 1280 unchanged)
-- T4a — S1-S5, S8 — dashboard patients (list/detail single column on mobile) + calendar (day view with day selector on mobile) + appointment dialog — route: `gentle-ai-worker` — commit: pending
-- T4b — S1-S5 — dashboard home + header + treatments/availability/exploration/settings small text — route: `gentle-ai-worker` — commit: pending
+- T4a — S1-S5, S8 — dashboard patients (list/detail single column on mobile) + calendar (day view with day selector on mobile) + appointment dialog — route: `gentle-ai-worker` — commit: `087553c` (360/414 main overflow 169/809/34 → 0, small text 0; 1280 unchanged)
+- T4b — S1-S5 — dashboard home + header + treatments/availability/exploration/settings small text — route: `gentle-ai-worker` — commit: `ccc0c56` (small text 90/59/34/9/1 → 0; 1280 pixel-identical)
 
 ## Log
 
@@ -29,3 +29,4 @@ Risk: none expected (layout/CSS only); any change touching components/auth/** lo
 - L3 — T1 evidence: patient portal overflowed 109/135/195px at 360 (home/history/book); auth had no overflow but 48px insets and 12px text. Found unwired "Enviar Comprobante" / unmounted PaymentDialog (functional, out of scope).
 - L4 — T3 note: on mobile the open patient sidebar covers its own close button (closes only via backdrop); left unchanged (logic), follow-up.
 - L5 — User tested patient portal on a real phone: "el portal de pacientes quedó muy bien". Asked for the professional dashboard; chose "Vista de un día con selector de días (recomendado)" for the calendar on mobile.
+- L6 — T4a/T4b notes: calendar day view on mobile is an agenda list (no hour grid); patient detail has a pre-existing 137px overflow inside main at 1280 left untouched to keep desktop identical; header search placeholder truncates at 360 ("Buscar pa…"); "Personalizar" popover and availability "Ir al mes anterior" not reachable by automation — user to check on phone.

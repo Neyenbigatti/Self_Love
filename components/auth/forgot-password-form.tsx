@@ -19,6 +19,7 @@ export function ForgotPasswordForm({ onSwitchToLogin }: ForgotPasswordFormProps)
   const [savedEmail, setSavedEmail] = useState("")
   const [resendStatus, setResendStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [resendCooldown, setResendCooldown] = useState(0)
+  const [resendError, setResendError] = useState<string | null>(null)
 
   const emailError =
     touched && !email
@@ -69,6 +70,7 @@ export function ForgotPasswordForm({ onSwitchToLogin }: ForgotPasswordFormProps)
     if (resendCooldown > 0 || resendStatus === 'sending') return;
 
     setResendStatus('sending');
+    setResendError(null);
     try {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
@@ -77,8 +79,9 @@ export function ForgotPasswordForm({ onSwitchToLogin }: ForgotPasswordFormProps)
       });
 
       if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Error al reenviar");
+        const data = await res.json().catch(() => null);
+        setResendError(typeof data?.error === 'string' ? data.error : null);
+        throw new Error('resend failed');
       }
 
       setResendStatus('sent');
@@ -131,7 +134,7 @@ export function ForgotPasswordForm({ onSwitchToLogin }: ForgotPasswordFormProps)
                   : 'Enviar otro enlace'}
           </Button>
           {resendStatus === 'error' && (
-            <p className="text-xs text-destructive">Error al reenviar. Intentá de nuevo.</p>
+            <p className="text-xs text-destructive">{resendError || 'Error al reenviar. Intentá de nuevo.'}</p>
           )}
         </div>
       </div>

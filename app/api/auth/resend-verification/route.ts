@@ -6,9 +6,14 @@ import { eq, and, sql } from 'drizzle-orm';
 import { generateToken, isEmailVerified, parseDbTimestamp } from '@/lib/auth/tokens';
 import { sendVerificationEmail } from '@/lib/email/verification';
 import { env } from '@/lib/env';
+import { enforceRateLimit, getClientIp, RATE_LIMITS } from '@/lib/security/rate-limit';
 
 export async function POST(request: Request) {
   try {
+    // ── Rate limit (per IP); the per-user cooldown below is unchanged ────
+    const ipLimited = await enforceRateLimit('resend:ip', getClientIp(request), RATE_LIMITS.resendVerificationIp);
+    if (ipLimited) return ipLimited;
+
     const body = await request.json();
     const { email } = body;
 

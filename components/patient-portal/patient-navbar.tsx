@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -41,9 +42,7 @@ export function PatientNavbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo */}
         <Link href="/patient" className="flex items-center gap-2">
-          <div className="flex size-9 items-center justify-center rounded-lg bg-accent">
-            <span className="font-serif text-lg font-semibold text-accent-foreground">C</span>
-          </div>
+          <Image src="/brand/logo-mark.png" alt="Cosmetología Lu" width={28} height={40} className="h-10 w-auto shrink-0" priority />
           <span className="hidden font-serif text-xl font-semibold text-foreground sm:block">
             Cosmetología Lu
           </span>

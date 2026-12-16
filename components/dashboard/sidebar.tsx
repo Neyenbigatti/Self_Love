@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
@@ -138,18 +139,14 @@ export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) 
           )}
           title={collapsed ? 'Cosmetología Lu' : undefined}
         >
-          {/* Wordmark icon */}
-          <span
-            className={cn(
-              'flex shrink-0 items-center justify-center rounded-lg',
-              'bg-accent text-accent-foreground',
-              'shadow-sm shadow-accent/30',
-              'font-serif text-sm font-bold leading-none',
-              'h-8 w-8',
-            )}
-          >
-            CL
-          </span>
+          {/* Brand mark */}
+          <Image
+            src="/brand/logo-mark.png"
+            alt="Cosmetología Lu"
+            width={28}
+            height={40}
+            className="h-10 w-auto shrink-0"
+          />
 
           {!collapsed && (
             <span className="whitespace-nowrap font-serif text-[1.0625rem] font-semibold leading-none tracking-[-0.02em] text-foreground">

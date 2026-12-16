@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, Menu, X, LogOut, User, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -65,11 +66,7 @@ export function PatientTopbar({ onMenuToggle, isMenuOpen }: PatientTopbarProps) 
 
       {/* Logo — mobile only (visible when sidebar is hidden) */}
       <div className="flex items-center gap-2 md:hidden">
-        <div className="flex size-8 items-center justify-center rounded-lg bg-brand-rose">
-          <span className="font-serif text-sm font-semibold text-[#6B3B3B]">
-            C
-          </span>
-        </div>
+        <Image src="/brand/logo-mark.png" alt="Cosmetología Lu" width={25} height={36} className="h-9 w-auto shrink-0" priority />
         <span className="whitespace-nowrap font-serif text-lg font-semibold text-foreground">
           Cosmetología Lu
         </span>

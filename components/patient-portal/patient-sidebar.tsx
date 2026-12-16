@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/utils";
@@ -63,11 +64,7 @@ export function PatientSidebar({ isOpen = false, onClose }: PatientSidebarProps)
       >
         {/* Logo */}
         <div className="flex h-16 items-center gap-2 border-b border-brand-warm-border px-6">
-          <div className="flex size-9 items-center justify-center rounded-lg bg-brand-rose">
-            <span className="font-serif text-lg font-semibold text-[#6B3B3B]">
-              C
-            </span>
-          </div>
+          <Image src="/brand/logo-mark.png" alt="Cosmetología Lu" width={28} height={40} className="h-10 w-auto shrink-0" priority />
           <span className="font-serif text-xl font-semibold text-foreground">
             Cosmetología Lu
           </span>

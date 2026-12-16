@@ -19,7 +19,7 @@ interface RecentPatientsProps {
 export function RecentPatients({ patients }: RecentPatientsProps) {
   return (
     <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden flex flex-col max-h-[26rem]">
-      <div className="shrink-0 flex items-center justify-between border-b border-border px-6 py-4">
+      <div className="shrink-0 flex items-center justify-between border-b border-border px-4 py-4 lg:px-6">
         <h3 className="text-lg font-semibold text-foreground">Pacientes Recientes</h3>
         <Button variant="ghost" size="sm" className="text-accent">
           Ver Todos
@@ -30,9 +30,9 @@ export function RecentPatients({ patients }: RecentPatientsProps) {
         {patients.map((patient) => (
           <div
             key={patient.id}
-            className="flex items-center justify-between px-6 py-4 transition-colors hover:bg-secondary/50"
+            className="flex items-center justify-between gap-3 lg:gap-0 px-4 py-4 lg:px-6 transition-colors hover:bg-secondary/50"
           >
-            <div className="flex items-center gap-4">
+            <div className="flex min-w-0 items-center gap-3 lg:min-w-auto lg:gap-4">
               <Avatar className="h-10 w-10">
                 <AvatarImage src={patient.avatar} alt={patient.name} />
                 <AvatarFallback className="bg-secondary text-secondary-foreground">
@@ -43,16 +43,16 @@ export function RecentPatients({ patients }: RecentPatientsProps) {
                     .toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <div>
+              <div className="min-w-0 lg:min-w-auto">
                 <p className="text-sm font-medium text-foreground">{patient.name}</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm lg:text-xs text-muted-foreground">
                   Última visita: {patient.lastVisit}
                 </p>
               </div>
             </div>
             {patient.nextAppointment && (
-              <div className="text-right">
-                <p className="text-xs text-muted-foreground">Próximo turno</p>
+              <div className="shrink-0 text-right lg:shrink">
+                <p className="text-sm lg:text-xs text-muted-foreground">Próximo turno</p>
                 <p className="text-sm font-medium text-foreground">
                   {patient.nextAppointment}
                 </p>

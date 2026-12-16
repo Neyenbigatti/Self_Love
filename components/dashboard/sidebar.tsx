@@ -200,7 +200,7 @@ export function Sidebar({ collapsed = false, onCollapsedChange }: SidebarProps) 
           type="button"
           onClick={() => onCollapsedChange?.(!collapsed)}
           className={cn(
-            'flex w-full items-center gap-2.5 py-3 text-xs text-muted-foreground',
+            'flex w-full items-center gap-2.5 py-3 text-sm text-muted-foreground lg:text-xs',
             'transition-colors duration-150 hover:text-foreground',
             'outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset',
             collapsed ? 'justify-center px-0' : 'px-4',

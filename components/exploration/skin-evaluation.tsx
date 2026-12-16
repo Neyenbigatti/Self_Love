@@ -107,7 +107,7 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
                 <SelectItem key={type.value} value={type.value}>
                   <div className="flex flex-col">
                     <span>{type.label}</span>
-                    <span className="text-xs text-muted-foreground">{type.description}</span>
+                    <span className="text-sm lg:text-xs text-muted-foreground">{type.description}</span>
                   </div>
                 </SelectItem>
               ))}
@@ -203,7 +203,7 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
               onChange={(e) => updateData({ hydrationLevel: parseInt(e.target.value) })}
               className="w-full h-2 cursor-pointer"
             />
-            <div className="flex justify-between text-xs text-muted-foreground">
+            <div className="flex justify-between text-sm lg:text-xs text-muted-foreground">
               <span>Deshidratada</span>
               <span>Bien hidratada</span>
             </div>
@@ -223,7 +223,7 @@ export function SkinEvaluationForm({ initialData, onChange }: SkinEvaluationForm
               onChange={(e) => updateData({ oilLevel: parseInt(e.target.value) })}
               className="w-full h-2 cursor-pointer"
             />
-            <div className="flex justify-between text-xs text-muted-foreground">
+            <div className="flex justify-between text-sm lg:text-xs text-muted-foreground">
               <span>Muy seca</span>
               <span>Muy grasa</span>
             </div>

@@ -29,7 +29,7 @@ export function Header({ onMenuClick, onLogout, professional }: HeaderProps) {
   const [hasNotifications] = useState(true)
 
   return (
-    <header className="relative z-40 flex h-16 items-center justify-between border-b border-border bg-card px-4 lg:px-6">
+    <header className="relative z-40 flex h-16 items-center justify-between border-b border-border bg-card px-3 lg:px-6">
       {/* Mobile Menu Button */}
       <Button
         variant="ghost"
@@ -50,7 +50,7 @@ export function Header({ onMenuClick, onLogout, professional }: HeaderProps) {
       </div>
 
       {/* Search Bar */}
-      <div className="flex flex-1 justify-center px-4 lg:px-8">
+      <div className="flex min-w-0 flex-1 justify-center px-2 lg:px-8">
         <div className="relative w-full max-w-md">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -62,7 +62,7 @@ export function Header({ onMenuClick, onLogout, professional }: HeaderProps) {
       </div>
 
       {/* Right Section */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 lg:gap-2">
         <ThemeToggle />
         {/* Notifications */}
         <Button variant="ghost" size="icon" className="relative">
@@ -76,10 +76,10 @@ export function Header({ onMenuClick, onLogout, professional }: HeaderProps) {
         {/* User Dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="relative h-9 w-9 rounded-full">
-              <Avatar className="h-9 w-9">
+            <Button variant="ghost" className="relative h-11 w-11 rounded-full lg:h-9 lg:w-9">
+              <Avatar className="h-11 w-11 lg:h-9 lg:w-9">
                 <AvatarImage src={professional.avatar} alt={professional.name} />
-                <AvatarFallback className="bg-primary text-primary-foreground">
+                <AvatarFallback className="bg-primary tracking-tighter text-primary-foreground lg:tracking-normal">
                   {professional.name
                     .split(' ')
                     .map((n) => n[0])
@@ -93,7 +93,7 @@ export function Header({ onMenuClick, onLogout, professional }: HeaderProps) {
             <DropdownMenuLabel>
               <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium">{professional.name}</p>
-                <p className="text-xs text-muted-foreground">{professional.title}</p>
+                <p className="text-sm lg:text-xs text-muted-foreground">{professional.title}</p>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />

@@ -164,9 +164,9 @@ export function AvailabilityDatesSection({
               fullBlock: `${DOT} after:bg-rose-500`,
               partialBlock: `${DOT} after:bg-amber-500`,
             }}
-            className="mx-auto w-full p-0 sm:p-1"
+            className="mx-auto w-full p-0 sm:p-1 [&_th]:text-sm lg:[&_th]:text-[0.8rem]"
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 px-2 text-xs text-muted-foreground">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 px-2 text-sm lg:text-xs text-muted-foreground">
             <li className="flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-rose-500" />
               Día completo bloqueado
@@ -273,7 +273,7 @@ export function AvailabilityDatesSection({
                           <Ban className="size-3.5 shrink-0" />
                           <span className="font-medium">Día completo</span>
                           {label && (
-                            <span className="truncate text-xs text-muted-foreground">
+                            <span className="truncate text-sm lg:text-xs text-muted-foreground">
                               · {label}
                             </span>
                           )}
@@ -290,7 +290,7 @@ export function AvailabilityDatesSection({
                                 {r.startTime} – {r.endTime}
                               </span>
                               {r.label && (
-                                <span className="truncate text-xs text-muted-foreground">
+                                <span className="truncate text-sm lg:text-xs text-muted-foreground">
                                   · {r.label}
                                 </span>
                               )}

@@ -143,7 +143,7 @@ export function PhotoCapture({ photos, onPhotosChange, initialData }: PhotoCaptu
                 onClick={() => setSelectedAngle(angle.id)}
               >
                 {angle.icon}
-                <span className="text-xs mt-1">{angle.label}</span>
+                <span className="text-sm lg:text-xs mt-1">{angle.label}</span>
                 {hasPhoto && (
                   <span className="absolute top-1 right-1 size-2 bg-accent rounded-full" />
                 )}

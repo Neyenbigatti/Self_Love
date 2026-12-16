@@ -451,7 +451,7 @@ export default function PhysicalExplorationPage() {
                     <div className="flex items-center gap-2">
                       <Avatar className="size-6">
                         <AvatarImage src={patient.avatar ?? undefined} alt={patient.name} />
-                        <AvatarFallback className="text-xs">
+                        <AvatarFallback className="text-sm lg:text-xs">
                           {getInitials(patient.name)}
                         </AvatarFallback>
                       </Avatar>

@@ -29,7 +29,7 @@ const slotStyles = {
 export function WeeklySchedule({ schedule }: WeeklyScheduleProps) {
   return (
     <div className="rounded-xl border border-border bg-card shadow-sm">
-      <div className="border-b border-border px-6 py-4">
+      <div className="border-b border-border px-4 py-4 lg:px-6">
         <h3 className="text-lg font-semibold text-foreground">Agenda Semanal</h3>
       </div>
       <div className="grid grid-cols-5 divide-x divide-border">
@@ -37,11 +37,11 @@ export function WeeklySchedule({ schedule }: WeeklyScheduleProps) {
           <div key={day.day} className="min-h-[200px]">
             <div
               className={cn(
-                'border-b border-border px-3 py-2 text-center',
+                'border-b border-border px-1 py-2 text-center lg:px-3',
                 day.isToday && 'bg-accent/5'
               )}
             >
-              <p className="text-xs font-medium text-muted-foreground">{day.day}</p>
+              <p className="text-sm lg:text-xs font-medium text-muted-foreground">{day.day}</p>
               <p
                 className={cn(
                   'text-lg font-semibold',
@@ -56,7 +56,7 @@ export function WeeklySchedule({ schedule }: WeeklyScheduleProps) {
                 <div
                   key={slot.id}
                   className={cn(
-                    'rounded-md border px-2 py-1.5 text-xs',
+                    'rounded-md border px-1 py-1.5 text-sm lg:px-2 lg:text-xs',
                     slotStyles[slot.type]
                   )}
                 >

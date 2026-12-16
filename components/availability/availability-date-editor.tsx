@@ -292,7 +292,7 @@ export function AvailabilityDateEditor({
                   className="rounded-lg border border-l-4 border-l-rose-500 bg-card p-3"
                 >
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-0.5 text-xs font-medium text-rose-700 dark:text-rose-400">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-0.5 text-sm lg:text-xs font-medium text-rose-700 dark:text-rose-400">
                       <Ban className="size-3" />
                       Bloqueado
                     </span>

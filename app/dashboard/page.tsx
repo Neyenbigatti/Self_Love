@@ -342,7 +342,7 @@ export default function DashboardPage() {
         {/* Page Header */}
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-accent mb-1">
+            <p className="text-sm lg:text-xs font-semibold uppercase tracking-widest text-accent mb-1">
               Resumen
             </p>
             <h1 className="font-serif text-2xl font-semibold text-foreground lg:text-3xl leading-tight">
@@ -485,7 +485,7 @@ export default function DashboardPage() {
       {/* Page Header */}
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-accent mb-1">
+          <p className="text-sm lg:text-xs font-semibold uppercase tracking-widest text-accent mb-1">
             Resumen
           </p>
           <h1 className="font-serif text-2xl font-semibold text-foreground lg:text-3xl leading-tight">
@@ -505,7 +505,7 @@ export default function DashboardPage() {
           </PopoverTrigger>
           <PopoverContent align="end" className="z-30 w-72">
             <p className="text-sm font-semibold text-foreground">Módulos visibles</p>
-            <p className="mt-0.5 mb-3 text-xs text-muted-foreground">
+            <p className="mt-0.5 mb-3 text-sm lg:text-xs text-muted-foreground">
               Elegí qué mostrar en tu inicio. Se guarda en este navegador.
             </p>
             <ul className="space-y-1">

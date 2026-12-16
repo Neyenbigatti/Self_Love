@@ -121,7 +121,7 @@ export default function CalendarPage() {
   return (
     <div className="flex gap-6 h-[calc(100vh-8rem)]">
       {/* Main Calendar */}
-      <div className="flex-1 bg-card rounded-xl border border-border p-4 overflow-hidden">
+      <div className="flex-1 min-w-0 bg-card rounded-xl border border-border p-4 overflow-hidden">
         <WeekView
           appointments={appointments}
           selectedDate={selectedDate}

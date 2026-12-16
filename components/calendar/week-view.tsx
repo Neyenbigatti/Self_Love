@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { format, addDays, startOfWeek, isSameDay, isToday } from 'date-fns';
+import { format, addDays, subDays, startOfWeek, isSameDay, isToday } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -66,8 +66,115 @@ export function WeekView({
     }
   };
 
+  const statusLabels: Record<string, string> = {
+    confirmed: 'Confirmado',
+    pending: 'Pendiente',
+    cancelled: 'Cancelado',
+    completed: 'Completado',
+  };
+
+  const dayAppointments = getAppointmentsForDay(selectedDate)
+    .slice()
+    .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
   return (
     <div className="flex flex-col h-full">
+      {/* Mobile (<lg): single-day view with day selector (S8) */}
+      <div className="flex flex-col h-full min-h-0 lg:hidden">
+        <div className="flex items-center justify-between gap-2 pb-3">
+          <h2 className="text-lg font-semibold text-foreground capitalize truncate">
+            {format(selectedDate, 'MMMM yyyy', { locale: es })}
+          </h2>
+          <Button onClick={onNewAppointment} className="gap-2 shrink-0">
+            <Plus data-icon="inline-start" />
+            Nuevo Turno
+          </Button>
+        </div>
+
+        {/* Week strip */}
+        <div className="grid grid-cols-7 gap-1 pb-3 border-b border-border">
+          {weekDays.map((day) => {
+            const selected = isSameDay(day, selectedDate);
+            return (
+              <button
+                key={day.toISOString()}
+                type="button"
+                onClick={() => onDateSelect(day)}
+                aria-label={format(day, "EEEE d 'de' MMMM", { locale: es })}
+                aria-pressed={selected}
+                className={cn(
+                  'min-w-0 rounded-lg py-2 text-center transition-colors',
+                  selected ? 'bg-accent text-accent-foreground' : 'hover:bg-muted/50',
+                )}
+              >
+                <div className="text-sm uppercase">{format(day, 'EEE', { locale: es })}</div>
+                <div className={cn('text-lg leading-tight', isToday(day) && !selected && 'text-accent font-bold', selected && 'font-semibold')}>
+                  {format(day, 'd')}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Day selector */}
+        <div className="flex items-center justify-between gap-2 py-3">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => onDateSelect(subDays(selectedDate, 1))}
+            aria-label="Día anterior"
+            className="size-10 shrink-0"
+          >
+            <ChevronLeft />
+          </Button>
+          <div className="min-w-0 text-center text-base font-medium first-letter:uppercase">
+            {format(selectedDate, "EEEE d 'de' MMMM", { locale: es })}
+          </div>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => onDateSelect(addDays(selectedDate, 1))}
+            aria-label="Día siguiente"
+            className="size-10 shrink-0"
+          >
+            <ChevronRight />
+          </Button>
+        </div>
+
+        {/* Day appointments */}
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          {dayAppointments.length === 0 ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              No hay turnos para este día
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {dayAppointments.map((apt) => (
+                <button
+                  key={apt.id}
+                  type="button"
+                  onClick={() => onAppointmentClick(apt)}
+                  title={`${apt.patientName} — ${apt.treatmentType} (${apt.startTime})`}
+                  className={cn(
+                    'w-full rounded-lg border-l-4 px-3 py-2 text-left text-sm transition-all hover:shadow-md',
+                    getStatusColor(apt.status),
+                  )}
+                >
+                  <div className="font-semibold">
+                    {apt.startTime} – {apt.endTime}
+                  </div>
+                  <div className="font-medium break-words">{apt.patientName}</div>
+                  <div className="opacity-80 break-words">{apt.treatmentType}</div>
+                  <div className="opacity-70">{statusLabels[apt.status] ?? apt.status}</div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Desktop (>=lg): week view */}
+      <div className="hidden lg:contents">
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-border">
         <div className="flex items-center gap-3">
@@ -190,6 +297,7 @@ export function WeekView({
             );
           })}
         </div>
+      </div>
       </div>
     </div>
   );

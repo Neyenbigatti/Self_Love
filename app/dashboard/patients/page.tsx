@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { UserCircle, Loader2 } from "lucide-react";
+import { UserCircle, Loader2, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { PatientList } from "@/components/patients/patient-list";
 import { PatientDetail } from "@/components/patients/patient-detail";
 import { PatientDialog } from "@/components/patients/patient-dialog";
@@ -129,6 +131,17 @@ export default function PatientsPage() {
 
   const router = useRouter();
 
+  // Mobile (<lg) shows one column at a time: bring the detail to the top when a
+  // patient is opened (main is the scroll container).
+  const detailRef = useRef<HTMLDivElement>(null);
+  const selectedId = selectedPatient?.id;
+  useEffect(() => {
+    if (loading || !selectedId) return;
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      detailRef.current?.scrollIntoView({ block: "start" });
+    }
+  }, [selectedId, loading]);
+
   // ── Fetch patient details (medicalHistory + treatments) when selected ────────
   useEffect(() => {
     if (!selectedPatient) return;
@@ -196,8 +209,8 @@ export default function PatientsPage() {
   // ── Loading state ─────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="h-[calc(100vh-4rem)] flex gap-6">
-        <div className="w-96 shrink-0">
+      <div className="lg:h-[calc(100vh-4rem)] flex gap-6">
+        <div className={cn("w-full lg:w-96 lg:shrink-0", selectedPatient && "hidden lg:block")}>
           <div className="rounded-xl border border-border bg-card h-full flex flex-col animate-pulse">
             <div className="p-6 pb-4">
               <div className="h-5 w-24 bg-muted rounded mb-3" />
@@ -216,7 +229,7 @@ export default function PatientsPage() {
             ))}
           </div>
         </div>
-        <div className="flex-1 flex items-center justify-center">
+        <div className={cn("flex-1 items-center justify-center", selectedPatient ? "flex min-h-40" : "hidden lg:flex")}>
           <Loader2 className="size-6 animate-spin text-muted-foreground" />
         </div>
       </div>
@@ -247,8 +260,8 @@ export default function PatientsPage() {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="h-[calc(100vh-4rem)] flex gap-6">
-      <div className="w-96 shrink-0">
+    <div className="lg:h-[calc(100vh-4rem)] flex gap-6">
+      <div className={cn("w-full lg:w-96 lg:shrink-0", selectedPatient && "hidden lg:block")}>
         <PatientList
           patients={patients}
           selectedPatient={selectedPatient}
@@ -257,13 +270,30 @@ export default function PatientsPage() {
         />
       </div>
 
-      <div className="flex-1">
+      <div
+        ref={detailRef}
+        className={cn(
+          "flex-1 min-w-0 lg:min-w-[auto]",
+          !selectedPatient && "hidden lg:block",
+        )}
+      >
         {selectedPatient ? (
-          <PatientDetail
-            patient={selectedPatient}
-            onEdit={handleEditPatient}
-            onNewExploration={handleNewExploration}
-          />
+          <>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelectedPatient(null)}
+              className="mb-3 -ml-2 lg:hidden"
+            >
+              <ArrowLeft data-icon="inline-start" />
+              Volver
+            </Button>
+            <PatientDetail
+              patient={selectedPatient}
+              onEdit={handleEditPatient}
+              onNewExploration={handleNewExploration}
+            />
+          </>
         ) : (
           <div className="h-full flex flex-col items-center justify-center text-center bg-card rounded-xl border">
             <div className="size-20 rounded-full bg-muted flex items-center justify-center mb-4">

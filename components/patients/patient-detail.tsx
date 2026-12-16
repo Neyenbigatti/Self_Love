@@ -49,9 +49,9 @@ export function PatientDetail({
 
   return (
     <Card className="h-full flex flex-col">
-      <CardHeader className="pb-4">
-        <div className="flex items-start gap-4">
-          <Avatar className="size-20">
+      <CardHeader className="px-4 sm:px-6 pb-4">
+        <div className="flex flex-col sm:flex-row items-start gap-4">
+          <Avatar className="size-16 sm:size-20">
             <AvatarImage src={patient.avatar} alt={patient.name} />
             <AvatarFallback className="text-2xl">
               {patient.name
@@ -60,9 +60,9 @@ export function PatientDetail({
                 .join("")}
             </AvatarFallback>
           </Avatar>
-          <div className="flex-1">
-            <div className="flex items-start justify-between">
-              <div>
+          <div className="w-full min-w-0 sm:flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
                 <CardTitle className="font-serif text-2xl">
                   {patient.name}
                 </CardTitle>
@@ -76,31 +76,31 @@ export function PatientDetail({
                   )}
                 </CardDescription>
               </div>
-              <Button variant="outline" size="sm" onClick={onEdit}>
+              <Button variant="outline" size="sm" onClick={onEdit} className="shrink-0">
                 <Edit2 data-icon="inline-start" />
                 Editar
               </Button>
             </div>
             <div className="flex flex-wrap gap-4 mt-4 text-sm">
-              <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="flex min-w-0 items-center gap-2 text-muted-foreground">
                 <Mail className="size-4" />
-                <span>{patient.email}</span>
+                <span className="min-w-0 break-all">{patient.email}</span>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Phone className="size-4" />
                 <span>{patient.phone}</span>
               </div>
               {patient.address && (
-                <div className="flex items-center gap-2 text-muted-foreground">
+                <div className="flex min-w-0 items-center gap-2 text-muted-foreground">
                   <MapPin className="size-4" />
-                  <span>{patient.address}</span>
+                  <span className="min-w-0 break-words">{patient.address}</span>
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        <div className="flex gap-2 mt-4">
+        <div className="flex flex-col sm:flex-row gap-2 mt-4">
           <Button onClick={onNewExploration} className="flex-1">
             <Stethoscope data-icon="inline-start" />
             Nueva Exploración Física
@@ -114,26 +114,26 @@ export function PatientDetail({
 
       <Separator />
 
-      <CardContent className="flex-1 overflow-auto pt-4">
+      <CardContent className="flex-1 overflow-auto px-4 sm:px-6 pt-4">
         <Tabs defaultValue="overview" className="h-full">
-          <TabsList className="w-full justify-start">
-            <TabsTrigger value="overview">
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 lg:inline-flex lg:gap-0 lg:h-9 lg:justify-start">
+            <TabsTrigger value="overview" className="h-9 lg:h-[calc(100%-1px)]">
               <FileText className="size-4 mr-2" />
               Resumen
             </TabsTrigger>
-            <TabsTrigger value="medical">
+            <TabsTrigger value="medical" className="h-9 lg:h-[calc(100%-1px)]">
               <Stethoscope className="size-4 mr-2" />
               Historial Médico
             </TabsTrigger>
-            <TabsTrigger value="treatments">
+            <TabsTrigger value="treatments" className="h-9 lg:h-[calc(100%-1px)]">
               <History className="size-4 mr-2" />
               Tratamientos
             </TabsTrigger>
-            <TabsTrigger value="explorations">
+            <TabsTrigger value="explorations" className="h-9 lg:h-[calc(100%-1px)]">
               <Stethoscope className="size-4 mr-2" />
               Exploraciones
             </TabsTrigger>
-            <TabsTrigger value="notes">
+            <TabsTrigger value="notes" className="h-9 lg:h-[calc(100%-1px)]">
               <FileText className="size-4 mr-2" />
               Notas Clínicas
             </TabsTrigger>
@@ -141,7 +141,7 @@ export function PatientDetail({
 
           <TabsContent value="overview" className="mt-4">
             <div className="grid gap-4">
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Card>
                   <CardContent className="pt-4">
                     <div className="text-2xl font-bold text-accent">
@@ -193,7 +193,7 @@ export function PatientDetail({
                       {patient.treatments.slice(0, 3).map((treatment) => (
                         <div
                           key={treatment.id}
-                          className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
+                          className="flex flex-col items-start gap-2 sm:flex-row sm:items-center justify-between p-3 bg-muted/50 rounded-lg"
                         >
                           <div>
                             <p className="font-medium">{treatment.treatment}</p>

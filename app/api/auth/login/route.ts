@@ -69,7 +69,11 @@ export async function POST(request: Request) {
     }
 
     // ── Create session ──────────────────────────────────────────────────
-    const token = await createToken({ sub: user.id, role: user.role });
+    const token = await createToken({
+      sub: user.id,
+      role: user.role,
+      sessionVersion: user.sessionVersion,
+    });
 
     const response = NextResponse.json({
       user: {

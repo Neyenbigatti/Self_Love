@@ -27,6 +27,7 @@ export async function createSchema(db: { run: (q: string) => Promise<unknown> })
     name text NOT NULL, phone text, role text NOT NULL, avatar text, date_of_birth text,
     gender text, address text, notes text, title text, clinic_name text,
     email_verified integer NOT NULL DEFAULT 0, email_verified_at text,
+    session_version integer NOT NULL DEFAULT 0,
     created_at text NOT NULL DEFAULT (datetime('now')))`);
   await db.run(`CREATE TABLE verification_tokens (
     id text PRIMARY KEY NOT NULL, user_id text NOT NULL REFERENCES users(id),

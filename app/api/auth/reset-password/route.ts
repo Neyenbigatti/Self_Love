@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { users, verificationTokens } from '@/lib/db/schema';
 import { verifyTokenInDb } from '@/lib/auth/tokens';
@@ -86,7 +86,9 @@ export async function POST(request: Request) {
 
       await tx
         .update(users)
-        .set({ passwordHash })
+        // Bump sessionVersion in the same transaction: invalidates every
+        // session JWT issued before this reset (checked in getSession).
+        .set({ passwordHash, sessionVersion: sql`${users.sessionVersion} + 1` })
         .where(eq(users.id, found.userId));
 
       return true;

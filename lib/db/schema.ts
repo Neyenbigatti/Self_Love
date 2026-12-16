@@ -76,6 +76,9 @@ export const users = sqliteTable('users', {
   emailVerified: integer('email_verified', { mode: 'boolean' }).notNull().default(false),
   emailVerifiedAt: text('email_verified_at'),
 
+  // Bumped on password reset; session JWTs carry it as `sv` and are rejected on mismatch
+  sessionVersion: integer('session_version').notNull().default(0),
+
   createdAt: text('created_at')
     .notNull()
     .default(sql`(datetime('now'))`),

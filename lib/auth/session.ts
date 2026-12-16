@@ -23,8 +23,16 @@ export const COOKIE_MAX_AGE = env.JWT_EXPIRES_IN; // 7 days
 
 // ─── JWT ──────────────────────────────────────────────────────────────────────
 
-export async function createToken(payload: { sub: string; role: string }) {
-  return new SignJWT(payload)
+/**
+ * `sessionVersion` is the user's current users.sessionVersion, stored as the
+ * `sv` claim. Tokens issued before this claim existed have no `sv` (read as 0).
+ */
+export async function createToken(payload: {
+  sub: string;
+  role: string;
+  sessionVersion: number;
+}) {
+  return new SignJWT({ sub: payload.sub, role: payload.role, sv: payload.sessionVersion })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('7d')
@@ -33,10 +41,10 @@ export async function createToken(payload: { sub: string; role: string }) {
 
 export async function verifyToken(
   token: string,
-): Promise<{ sub: string; role: string } | null> {
+): Promise<{ sub: string; role: string; sv?: number } | null> {
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET);
-    return payload as { sub: string; role: string };
+    return payload as { sub: string; role: string; sv?: number };
   } catch {
     return null;
   }
@@ -60,7 +68,17 @@ export async function getSession(): Promise<SessionUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;
+  return getSessionFromToken(token);
+}
 
+/**
+ * Validate a raw session token: signature/expiry, user exists, and the token's
+ * `sv` claim (missing = 0) equals the user's current sessionVersion.
+ * This is where session revocation is enforced (middleware is signature-only).
+ */
+export async function getSessionFromToken(
+  token: string,
+): Promise<SessionUser | null> {
   const payload = await verifyToken(token);
   if (!payload) return null;
 
@@ -74,12 +92,18 @@ export async function getSession(): Promise<SessionUser | null> {
       avatar: users.avatar,
       title: users.title,
       clinicName: users.clinicName,
+      sessionVersion: users.sessionVersion,
     })
     .from(users)
     .where(eq(users.id, payload.sub))
     .limit(1);
 
   if (!user) return null;
+  // Only a MISSING sv (legacy token) means 0; any other non-number/non-integer is rejected.
+  const sv = payload.sv === undefined ? 0 : payload.sv;
+  if (typeof sv !== 'number' || !Number.isInteger(sv) || sv !== user.sessionVersion) {
+    return null;
+  }
 
   return {
     id: user.id,

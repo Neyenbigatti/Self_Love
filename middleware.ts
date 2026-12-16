@@ -16,6 +16,9 @@ async function verifyToken(
   }
 }
 
+// NOTE: signature/expiry/role only (Edge runtime, no DB access). Session
+// revocation (users.sessionVersion vs the `sv` claim) is enforced in
+// getSession() (lib/auth/session.ts), which every API route uses.
 export async function middleware(request: NextRequest) {
   const token = request.cookies.get('session')?.value;
   const payload = token ? await verifyToken(token) : null;

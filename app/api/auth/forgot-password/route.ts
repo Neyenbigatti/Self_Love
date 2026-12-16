@@ -62,14 +62,7 @@ export async function POST(request: Request) {
     const emailResult = await sendPasswordResetEmail(user.email, raw, user.name);
 
     if (!emailResult.success) {
-      // ═══ DEBUG INSTRUMENTATION ═════════════════════════════════════════
-      console.error('[ForgotPassword:DEBUG] sendPasswordResetEmail FAILED', {
-        email: user.email,
-        userId: user.id,
-        endpoint: 'POST /api/auth/forgot-password',
-        errorMessage: emailResult.error,
-      });
-      // ═══════════════════════════════════════════════════════════════════
+      console.error('Forgot password: email send failed', emailResult.error);
     }
 
     return NextResponse.json({

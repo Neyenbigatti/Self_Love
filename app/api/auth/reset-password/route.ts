@@ -1,29 +1,52 @@
 import { NextResponse } from 'next/server';
+import { and, eq, isNull } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { users, verificationTokens } from '@/lib/db/schema';
-import { eq } from 'drizzle-orm';
-import { hashToken, verifyTokenInDb } from '@/lib/auth/tokens';
+import { verifyTokenInDb } from '@/lib/auth/tokens';
 import { hashPassword } from '@/lib/auth';
+import { badRequest } from '@/lib/api/errors';
+
+/**
+ * libsql's local (file:) client opens a fresh connection per transaction with
+ * no busy timeout, and a failed BEGIN poisons the shared connection. Serialize
+ * the write transactions of this route within the process so concurrent
+ * requests queue instead of failing with SQLITE_BUSY. Correctness does not
+ * depend on this: the conditional UPDATE inside the transaction is what
+ * guarantees a token is consumed at most once (remote Turso serializes
+ * transactions server-side).
+ */
+let txQueue: Promise<unknown> = Promise.resolve();
+function serialized<T>(fn: () => Promise<T>): Promise<T> {
+  const run = txQueue.then(fn, fn);
+  txQueue = run.catch(() => undefined);
+  return run;
+}
 
 export async function POST(request: Request) {
+  let body: unknown;
   try {
-    const body = await request.json();
-    const { token, password } = body;
+    body = await request.json();
+  } catch {
+    return badRequest('JSON inválido');
+  }
 
-    // ── Validate password (same rules as register) ───────────────────────
-    if (!password || password.length < 6) {
+  try {
+    const { token, password } = (body ?? {}) as {
+      token?: unknown;
+      password?: unknown;
+    };
+
+    // ── Validate input (password first, same rules as register) ─────────
+    if (typeof password !== 'string' || password.length < 6) {
       return NextResponse.json(
         { error: 'La contraseña debe tener al menos 6 caracteres' },
         { status: 400 },
       );
     }
 
-    if (!token) {
+    if (typeof token !== 'string' || token.length === 0) {
       return NextResponse.json({ error: 'Token es requerido' }, { status: 400 });
     }
-
-    // ── Hash input token for DB lookup ───────────────────────────────────
-    const hashedToken = hashToken(token);
 
     // ── Find token ──────────────────────────────────────────────────────
     const found = await verifyTokenInDb(token, 'password_reset');
@@ -44,19 +67,34 @@ export async function POST(request: Request) {
       );
     }
 
-    // ── Consume token (single-use) ─────────────────────────────────────
-    await db
-      .update(verificationTokens)
-      .set({ usedAt: new Date().toISOString() })
-      .where(eq(verificationTokens.id, found.id));
-
-    // ── Update password ─────────────────────────────────────────────────
     const passwordHash = hashPassword(password);
 
-    await db
-      .update(users)
-      .set({ passwordHash })
-      .where(eq(users.id, found.userId));
+    // ── Consume token + update password atomically ──────────────────────
+    const consumed = await serialized(() => db.transaction(async (tx) => {
+      const rows = await tx
+        .update(verificationTokens)
+        .set({ usedAt: new Date().toISOString() })
+        .where(
+          and(
+            eq(verificationTokens.id, found.id),
+            isNull(verificationTokens.usedAt),
+          ),
+        )
+        .returning({ id: verificationTokens.id });
+
+      if (rows.length === 0) return false;
+
+      await tx
+        .update(users)
+        .set({ passwordHash })
+        .where(eq(users.id, found.userId));
+
+      return true;
+    }));
+
+    if (!consumed) {
+      return NextResponse.json({ error: 'Token ya utilizado' }, { status: 410 });
+    }
 
     return NextResponse.json({
       message: 'Contraseña actualizada exitosamente',

@@ -1,0 +1,26 @@
+# MOBILE-01 — Mobile responsive polish
+
+Branch `feat/mobile-01-patient` from `main` (`5518b46`). Small PRs per area: patient-facing first, professional dashboard after.
+Risk: none expected (layout/CSS only); any change touching components/auth/** logic is flagged by native review by path.
+
+## Specs
+
+- S1 — User's words (verbatim, 2026-12-16): "ajustar y dejar pulido ... sea todo 100% legible y no haya que andar moviendo la pantalla a los costados ni nada, que quede todo acomodado al celular, tanto imagenes como parrafos, botones y textos y todo, todo 100% adaptado a mobile".
+- S2 — Context (verbatim, pending list): "mobile version looks bad / too much padding on some screens" — friends testing on phones complained.
+- S3 — At 360px and 414px viewport width, no page may scroll horizontally (document scrollWidth <= viewport width), including dialogs, tables and calendars.
+- S4 — Text stays readable on mobile (body text not below 14px; no clipped or overlapping text), images and buttons fit the viewport, and padding is proportionate on small screens (no excessive side/top padding).
+- S5 — Desktop layout (>= 1024px) stays visually unchanged.
+- S6 — User decision: audit with automatic Playwright screenshots (installed in the OS temp dir, not the project), local app on a temp DB with seed data, never the production DB.
+- S7 — User decision: patient-facing area first (landing/login/register/forgot/reset, patient home, book, history), then the professional dashboard.
+
+## Tasks
+
+- T1 — S3-S6 — audit: Playwright screenshots + overflow/readability report for all screens at 360/414px into `odd/tasks/mobile-01-audit.md` — route: `gentle-ai-worker` — commit: pending
+- T2 — S1-S5, S7 — fix auth screens (landing, login, register, forgot, reset) — route: `gentle-ai-worker` — commit: pending
+- T3 — S1-S5, S7 — fix patient portal (layout/nav, home, book, history, dialogs) — route: `gentle-ai-worker` — commit: pending
+- T4 — S1-S5, S7 — professional dashboard (separate branch/PRs, split per area after audit) — route: `gentle-ai-worker` — commit: pending
+
+## Log
+
+- L1 — User (2026-12-16, pending item MOBILE-01): "ajustar y dejar pulido ... sea todo 100% legible y no haya que andar moviendo la pantalla a los costados ni nada, que quede todo acomodado al celular, tanto imagenes como parrafos, botones y textos y todo, todo 100% adaptado a mobile".
+- L2 — User (this session): "Vamos a ir por orden, desde lo importante a lo menos importante"; chose "Capturas automáticas con Playwright (recomendado)" and "Pacientes primero (recomendado)".

@@ -37,12 +37,12 @@ export default function PatientLayout({
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
-      <div className="flex flex-1 flex-col md:pl-64">
+      <div className="flex min-w-0 flex-1 flex-col md:pl-64">
         <PatientTopbar
           onMenuToggle={() => setSidebarOpen((prev) => !prev)}
           isMenuOpen={sidebarOpen}
         />
-        <main className="flex-1 p-4 sm:p-6 pb-20 sm:pb-6">{children}</main>
+        <main className="min-w-0 flex-1 p-4 pb-24 sm:p-6 sm:pb-6">{children}</main>
         <WhatsAppFab />
       </div>
     </div>

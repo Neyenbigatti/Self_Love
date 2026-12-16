@@ -189,7 +189,7 @@ export function BookingCalendar({
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <div className="grid gap-6 md:grid-cols-[1fr_1.5fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[1fr_1.5fr]">
       {/* ── Left panel: Monthly Calendar ──────────────────────────────────── */}
       <Card>
         <CardContent className="p-4">
@@ -225,7 +225,7 @@ export function BookingCalendar({
             {DAY_NAMES.map((name) => (
               <div
                 key={name}
-                className="py-1 text-center text-xs font-medium text-muted-foreground"
+                className="py-1 text-center text-sm font-medium lg:text-xs text-muted-foreground"
               >
                 {name}
               </div>

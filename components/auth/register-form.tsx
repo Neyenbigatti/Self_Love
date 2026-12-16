@@ -21,7 +21,7 @@ interface FormErrors {
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null
   return (
-    <p id={id} className="text-xs text-destructive flex items-center gap-1" role="alert">
+    <p id={id} className="text-sm lg:text-xs text-destructive flex items-center gap-1" role="alert">
       <svg className="size-3 shrink-0" viewBox="0 0 16 16" fill="currentColor">
         <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm-.75 3.75a.75.75 0 011.5 0v3.5a.75.75 0 01-1.5 0v-3.5zm.75 7a.75.75 0 110-1.5.75.75 0 010 1.5z" />
       </svg>
@@ -49,7 +49,7 @@ function Field({
         {label}
       </Label>
       {children}
-      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && !error && <p className="text-sm lg:text-xs text-muted-foreground">{hint}</p>}
       <FieldError id={`${id}-error`} message={error} />
     </div>
   )
@@ -198,14 +198,14 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
         </Button>
 
         <div className="flex flex-col items-center gap-2 mt-4 pt-4 border-t border-border/40 w-full">
-          <p className="text-xs text-muted-foreground">¿No recibiste el correo?</p>
+          <p className="text-sm lg:text-xs text-muted-foreground">¿No recibiste el correo?</p>
           <Button
             type="button"
             variant="outline"
             size="sm"
             disabled={cooldown > 0 || resendStatus === 'sending'}
             onClick={handleResend}
-            className="h-9 rounded-xl text-xs font-medium"
+            className="h-9 rounded-xl text-sm lg:text-xs font-medium"
           >
             {resendStatus === 'sending'
               ? 'Enviando…'
@@ -216,7 +216,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                   : 'Reenviar correo de verificación'}
           </Button>
           {resendStatus === 'error' && (
-            <p className="text-xs text-destructive">{resendError || 'Error al reenviar. Intentá de nuevo.'}</p>
+            <p className="text-sm lg:text-xs text-destructive">{resendError || 'Error al reenviar. Intentá de nuevo.'}</p>
           )}
         </div>
       </div>
@@ -322,7 +322,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-border/50" />
         </div>
-        <div className="relative flex justify-center text-xs">
+        <div className="relative flex justify-center text-sm lg:text-xs">
           <span className="bg-card px-3 text-muted-foreground">¿Ya tenés una cuenta?</span>
         </div>
       </div>

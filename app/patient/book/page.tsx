@@ -288,7 +288,7 @@ export default function BookAppointmentPage() {
                   <CardDescription>{pro.title}</CardDescription>
                 )}
                 {pro.clinicName && (
-                  <p className="text-xs text-muted-foreground">{pro.clinicName}</p>
+                  <p className="text-sm text-muted-foreground lg:text-xs">{pro.clinicName}</p>
                 )}
               </CardHeader>
             </Card>
@@ -309,7 +309,7 @@ export default function BookAppointmentPage() {
   return (
     <div className="space-y-8">
       {/* Back navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <button
           onClick={handleBack}
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -321,7 +321,7 @@ export default function BookAppointmentPage() {
         </button>
 
         {/* Step indicator */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {steps.map((s, i) => {
             const currentIndex = steps.findIndex((st) => st.key === step)
             const isActive = i <= currentIndex
@@ -330,7 +330,7 @@ export default function BookAppointmentPage() {
               <div key={s.key} className="flex items-center gap-2">
                 <div
                   className={cn(
-                    'flex size-7 items-center justify-center rounded-full text-xs font-medium transition-colors',
+                    'flex size-7 items-center justify-center rounded-full text-sm font-medium transition-colors lg:text-xs',
                     isCurrent
                       ? 'bg-accent text-accent-foreground'
                       : isActive
@@ -342,7 +342,7 @@ export default function BookAppointmentPage() {
                 </div>
                 <span
                   className={cn(
-                    'hidden text-xs font-medium sm:inline',
+                    'hidden text-sm font-medium sm:inline lg:text-xs',
                     isCurrent ? 'text-foreground' : isActive ? 'text-accent' : 'text-muted-foreground',
                   )}
                 >
@@ -412,7 +412,7 @@ export default function BookAppointmentPage() {
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base">{treatment.name}</CardTitle>
                     {treatment.description && (
-                      <CardDescription className="text-xs">
+                      <CardDescription className="text-sm lg:text-xs">
                         {treatment.description}
                       </CardDescription>
                     )}
@@ -425,7 +425,7 @@ export default function BookAppointmentPage() {
                       </span>
                     </div>
                     {treatment.price !== null && treatment.price > 0 && (
-                      <Badge variant="secondary" className="text-xs">
+                      <Badge variant="secondary" className="text-sm lg:text-xs">
                         {formatPrice(treatment.price)}
                       </Badge>
                     )}
@@ -473,7 +473,7 @@ export default function BookAppointmentPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               {/* Treatment */}
               <div className="rounded-lg bg-secondary/50 p-4">
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-1">
+                <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-1 lg:text-xs">
                   Tratamiento
                 </p>
                 <p className="font-semibold text-foreground">{selectedTreatment.name}</p>
@@ -487,7 +487,7 @@ export default function BookAppointmentPage() {
 
               {/* Professional */}
               <div className="rounded-lg bg-secondary/50 p-4">
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-1">
+                <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-1 lg:text-xs">
                   Profesional
                 </p>
                 <p className="font-semibold text-foreground">{selectedProfessional.name}</p>
@@ -498,7 +498,7 @@ export default function BookAppointmentPage() {
 
               {/* Date & Time */}
               <div className="rounded-lg bg-secondary/50 p-4">
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-1">
+                <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-1 lg:text-xs">
                   Fecha
                 </p>
                 <p className="font-semibold text-foreground">
@@ -508,7 +508,7 @@ export default function BookAppointmentPage() {
 
               {/* Time */}
               <div className="rounded-lg bg-secondary/50 p-4">
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-1">
+                <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-1 lg:text-xs">
                   Horario
                 </p>
                 <p className="font-semibold text-foreground">

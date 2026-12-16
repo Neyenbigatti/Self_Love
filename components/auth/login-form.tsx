@@ -127,14 +127,14 @@ export function LoginForm({ onSwitchToRegister, onSwitchToForgot }: LoginFormPro
         </p>
 
         <div className="flex flex-col items-center gap-2 mt-2 w-full">
-          <p className="text-xs text-muted-foreground">¿No recibiste el correo?</p>
+          <p className="text-sm lg:text-xs text-muted-foreground">¿No recibiste el correo?</p>
           <Button
             type="button"
             variant="outline"
             size="sm"
             disabled={resendCooldown > 0 || resendStatus === 'sending'}
             onClick={handleResend}
-            className="h-9 rounded-xl text-xs font-medium"
+            className="h-9 rounded-xl text-sm lg:text-xs font-medium"
           >
             {resendStatus === 'sending'
               ? 'Enviando…'
@@ -145,7 +145,7 @@ export function LoginForm({ onSwitchToRegister, onSwitchToForgot }: LoginFormPro
                   : 'Reenviar correo de verificación'}
           </Button>
           {resendStatus === 'error' && (
-            <p className="text-xs text-destructive">{resendError || 'Error al reenviar. Intentá de nuevo.'}</p>
+            <p className="text-sm lg:text-xs text-destructive">{resendError || 'Error al reenviar. Intentá de nuevo.'}</p>
           )}
         </div>
 
@@ -155,7 +155,7 @@ export function LoginForm({ onSwitchToRegister, onSwitchToForgot }: LoginFormPro
             setShowVerificationRequired(false);
             setResendStatus('idle');
           }}
-          className="mt-2 text-xs text-accent hover:text-accent/80 transition-colors focus-visible:outline-none focus-visible:underline"
+          className="mt-2 text-sm lg:text-xs text-accent hover:text-accent/80 transition-colors focus-visible:outline-none focus-visible:underline"
         >
           Volver a Iniciar Sesión
         </button>
@@ -196,7 +196,7 @@ export function LoginForm({ onSwitchToRegister, onSwitchToForgot }: LoginFormPro
           )}
         />
         {fieldError("email") && (
-          <p id="email-error" className="text-xs text-destructive flex items-center gap-1" role="alert">
+          <p id="email-error" className="text-sm lg:text-xs text-destructive flex items-center gap-1" role="alert">
             <svg className="size-3 shrink-0" viewBox="0 0 16 16" fill="currentColor">
               <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm-.75 3.75a.75.75 0 011.5 0v3.5a.75.75 0 01-1.5 0v-3.5zm.75 7a.75.75 0 110-1.5.75.75 0 010 1.5z" />
             </svg>
@@ -214,7 +214,7 @@ export function LoginForm({ onSwitchToRegister, onSwitchToForgot }: LoginFormPro
           <button
             type="button"
             onClick={onSwitchToForgot}
-            className="text-xs text-accent hover:text-accent/80 transition-colors focus-visible:outline-none focus-visible:underline"
+            className="text-sm lg:text-xs text-accent hover:text-accent/80 transition-colors focus-visible:outline-none focus-visible:underline"
           >
             ¿Olvidaste tu contraseña?
           </button>
@@ -238,7 +238,7 @@ export function LoginForm({ onSwitchToRegister, onSwitchToForgot }: LoginFormPro
           )}
         />
         {fieldError("password") && (
-          <p id="password-error" className="text-xs text-destructive flex items-center gap-1" role="alert">
+          <p id="password-error" className="text-sm lg:text-xs text-destructive flex items-center gap-1" role="alert">
             <svg className="size-3 shrink-0" viewBox="0 0 16 16" fill="currentColor">
               <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm-.75 3.75a.75.75 0 011.5 0v3.5a.75.75 0 01-1.5 0v-3.5zm.75 7a.75.75 0 110-1.5.75.75 0 010 1.5z" />
             </svg>
@@ -287,7 +287,7 @@ export function LoginForm({ onSwitchToRegister, onSwitchToForgot }: LoginFormPro
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-border/50" />
         </div>
-        <div className="relative flex justify-center text-xs">
+        <div className="relative flex justify-center text-sm lg:text-xs">
           <span className="bg-card px-3 text-muted-foreground">¿Nuevo en Cosmetología Lu?</span>
         </div>
       </div>

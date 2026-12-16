@@ -52,7 +52,7 @@ export function PatientTopbar({ onMenuToggle, isMenuOpen }: PatientTopbarProps) 
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-brand-warm-border bg-card/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/80 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-brand-warm-border bg-card/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-card/80 sm:gap-4 sm:px-6">
       {/* Hamburger — mobile only */}
       <Button
         variant="ghost"
@@ -65,15 +65,15 @@ export function PatientTopbar({ onMenuToggle, isMenuOpen }: PatientTopbarProps) 
       </Button>
 
       {/* Logo — mobile only (visible when sidebar is hidden) */}
-      <div className="flex items-center gap-2 md:hidden">
+      <div className="flex shrink-0 items-center gap-2 md:hidden">
         <Image src="/brand/logo-mark.png" alt="Cosmetología Lu" width={25} height={36} className="h-9 w-auto shrink-0" priority />
-        <span className="whitespace-nowrap font-serif text-lg font-semibold text-foreground">
+        <span className="hidden whitespace-nowrap font-serif text-lg font-semibold text-foreground sm:inline">
           Cosmetología Lu
         </span>
       </div>
 
       {/* Page title */}
-      <h1 className="truncate text-lg font-semibold text-foreground md:text-xl">
+      <h1 className="min-w-0 truncate text-base font-semibold text-foreground sm:text-lg md:text-xl">
         {pageTitle}
       </h1>
 

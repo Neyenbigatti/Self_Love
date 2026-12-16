@@ -68,7 +68,7 @@ export function AppointmentCard({
     )}>
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex-1 space-y-1">
+          <div className="min-w-0 flex-1 space-y-1">
             <h3 className="font-semibold text-foreground">
               {appointment.treatmentType}
             </h3>
@@ -76,7 +76,7 @@ export function AppointmentCard({
               {appointment.professionalName || 'Profesional'}
             </p>
           </div>
-          <Badge className={cn("shrink-0 border-0", status.className)}>
+          <Badge className={cn("shrink-0 border-0 text-sm lg:text-xs", status.className)}>
             {status.label}
           </Badge>
         </div>
@@ -115,7 +115,7 @@ export function AppointmentCard({
               <p className="font-medium text-foreground">
                 Cosmética Lu
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground lg:text-xs">
                 Calle 50 entre 128 y 129 N°: 1374
               </p>
             </div>
@@ -124,7 +124,7 @@ export function AppointmentCard({
 
         {appointment.notes && (
           <div className="mt-4 rounded-lg bg-secondary/50 p-3">
-            <p className="text-xs font-medium text-muted-foreground">Notas</p>
+            <p className="text-sm font-medium text-muted-foreground lg:text-xs">Notas</p>
             <p className="mt-1 text-sm text-foreground">{appointment.notes}</p>
           </div>
         )}

@@ -95,7 +95,7 @@ export function PatientSidebar({ isOpen = false, onClose }: PatientSidebarProps)
 
           {/* "Preparado para" section */}
           <div className="pt-6">
-            <p className="mb-2 px-4 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="mb-2 px-4 text-sm font-medium uppercase tracking-wider text-muted-foreground md:text-xs">
               Preparado para
             </p>
             <div className="space-y-1">

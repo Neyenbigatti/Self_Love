@@ -54,11 +54,11 @@ export function AppointmentHistoryCard({
               </h3>
             </div>
 
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground lg:text-xs">
               {appointment.professionalName || "Profesional"}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground lg:text-xs">
               <span className="flex items-center gap-1">
                 <Calendar className="size-3.5 shrink-0" />
                 <span className="sm:hidden">{format(appointment.date, "EEE d MMM", { locale: es })}</span>
@@ -74,7 +74,7 @@ export function AppointmentHistoryCard({
           {/* Right: status badge */}
           <span
             className={cn(
-              "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium",
+              "shrink-0 rounded-full px-2.5 py-0.5 text-sm font-medium lg:text-xs",
               status.className,
             )}
           >

@@ -15,12 +15,14 @@ Risk: none expected (layout/CSS only); any change touching components/auth/** lo
 
 ## Tasks
 
-- T1 — S3-S6 — audit: Playwright screenshots + overflow/readability report for all screens at 360/414px into `odd/tasks/mobile-01-audit.md` — route: `gentle-ai-worker` — commit: pending
-- T2 — S1-S5, S7 — fix auth screens (landing, login, register, forgot, reset) — route: `gentle-ai-worker` — commit: pending
-- T3 — S1-S5, S7 — fix patient portal (layout/nav, home, book, history, dialogs) — route: `gentle-ai-worker` — commit: pending
+- T1 — S3-S6 — audit: Playwright screenshots + overflow/readability report for all screens at 360/414px into `odd/tasks/mobile-01-audit.md` — route: `gentle-ai-worker` — commit: `f6bc772`
+- T2 — S1-S5, S7 — fix auth screens (landing, login, register, forgot, reset) — route: `gentle-ai-worker` — commit: `b838723` (360/414: small text 0, padding 20px; 1280 byte-identical)
+- T3 — S1-S5, S7 — fix patient portal (layout/nav, home, book, history, dialogs) — route: `gentle-ai-worker` — commit: `24dbaeb` (360/414 overflow 0 on all patient screens, small text 0; 1280 unchanged)
 - T4 — S1-S5, S7 — professional dashboard (separate branch/PRs, split per area after audit) — route: `gentle-ai-worker` — commit: pending
 
 ## Log
 
 - L1 — User (2026-12-16, pending item MOBILE-01): "ajustar y dejar pulido ... sea todo 100% legible y no haya que andar moviendo la pantalla a los costados ni nada, que quede todo acomodado al celular, tanto imagenes como parrafos, botones y textos y todo, todo 100% adaptado a mobile".
 - L2 — User (this session): "Vamos a ir por orden, desde lo importante a lo menos importante"; chose "Capturas automáticas con Playwright (recomendado)" and "Pacientes primero (recomendado)".
+- L3 — T1 evidence: patient portal overflowed 109/135/195px at 360 (home/history/book); auth had no overflow but 48px insets and 12px text. Found unwired "Enviar Comprobante" / unmounted PaymentDialog (functional, out of scope).
+- L4 — T3 note: on mobile the open patient sidebar covers its own close button (closes only via backdrop); left unchanged (logic), follow-up.

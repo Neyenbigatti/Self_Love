@@ -6,9 +6,14 @@ import { eq, and, sql } from 'drizzle-orm';
 import { generateToken } from '@/lib/auth/tokens';
 import { sendPasswordResetEmail } from '@/lib/email/password-reset';
 import { env } from '@/lib/env';
+import { enforceRateLimit, getClientIp, RATE_LIMITS } from '@/lib/security/rate-limit';
 
 export async function POST(request: Request) {
   try {
+    // ── Rate limit (per IP) ──────────────────────────────────────────────
+    const ipLimited = await enforceRateLimit('forgot:ip', getClientIp(request), RATE_LIMITS.forgotPasswordIp);
+    if (ipLimited) return ipLimited;
+
     const body = await request.json();
     const { email } = body;
 
@@ -17,6 +22,11 @@ export async function POST(request: Request) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
+
+    // ── Rate limit (per email) — applied BEFORE the user lookup so the
+    // response is identical whether or not the email exists (anti-enumeration)
+    const emailLimited = await enforceRateLimit('forgot:email', normalizedEmail, RATE_LIMITS.forgotPasswordEmail);
+    if (emailLimited) return emailLimited;
 
     // ── Find user (anti-enumeration: return 200 regardless) ──────────────
     const [user] = await db

@@ -3,9 +3,20 @@ import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { verifyPassword, createToken, sessionCookieOptions } from '@/lib/auth';
+import {
+  enforceRateLimit,
+  getClientIp,
+  rateLimitKey,
+  resetRateLimit,
+  RATE_LIMITS,
+} from '@/lib/security/rate-limit';
 
 export async function POST(request: Request) {
   try {
+    // ── Rate limit (per IP) — before any body parsing / hashing ─────────
+    const ipLimited = await enforceRateLimit('login:ip', getClientIp(request), RATE_LIMITS.loginIp);
+    if (ipLimited) return ipLimited;
+
     const body = await request.json();
     const { email, password } = body;
 
@@ -20,11 +31,19 @@ export async function POST(request: Request) {
       );
     }
 
+    // ── Rate limit (per normalized email) ───────────────────────────────
+    // Counted up-front with one atomic upsert (so parallel guesses cannot slip
+    // past a check-then-increment race); the counter is reset below once the
+    // password is verified, so effectively only FAILED attempts accumulate.
+    const normalizedEmail = email.trim().toLowerCase();
+    const emailLimited = await enforceRateLimit('login:email', normalizedEmail, RATE_LIMITS.loginEmail);
+    if (emailLimited) return emailLimited;
+
     // ── Find user ───────────────────────────────────────────────────────
     const [user] = await db
       .select()
       .from(users)
-      .where(eq(users.email, email.trim().toLowerCase()))
+      .where(eq(users.email, normalizedEmail))
       .limit(1);
 
     // Same message for non-existent user or wrong password (anti-enumeration)
@@ -34,6 +53,9 @@ export async function POST(request: Request) {
         { status: 401 },
       );
     }
+
+    // Correct password → forget this email's failed-attempt counter
+    await resetRateLimit(rateLimitKey('login:email', normalizedEmail));
 
     // ── Check email verified ────────────────────────────────────────────
     if (!user.emailVerified) {

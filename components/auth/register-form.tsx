@@ -69,6 +69,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   const [isSuccess, setIsSuccess] = useState(false)
   const [resendStatus, setResendStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [cooldown, setCooldown] = useState(0)
+  const [resendError, setResendError] = useState<string | null>(null)
 
   const validate = (): FormErrors => {
     const errs: FormErrors = {}
@@ -152,6 +153,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
     if (cooldown > 0 || resendStatus === 'sending') return;
 
     setResendStatus('sending');
+    setResendError(null);
     try {
       const res = await fetch('/api/auth/resend-verification', {
         method: 'POST',
@@ -160,13 +162,14 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       });
 
       if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || 'Error al reenviar el correo');
+        const data = await res.json().catch(() => null);
+        setResendError(typeof data?.error === 'string' ? data.error : null);
+        throw new Error('resend failed');
       }
 
       setResendStatus('sent');
       setCooldown(60);
-    } catch (err) {
+    } catch {
       setResendStatus('error');
       setTimeout(() => setResendStatus('idle'), 3000);
     }
@@ -213,7 +216,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
                   : 'Reenviar correo de verificación'}
           </Button>
           {resendStatus === 'error' && (
-            <p className="text-xs text-destructive">Error al reenviar. Intentá de nuevo.</p>
+            <p className="text-xs text-destructive">{resendError || 'Error al reenviar. Intentá de nuevo.'}</p>
           )}
         </div>
       </div>

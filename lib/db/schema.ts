@@ -252,5 +252,18 @@ export const verificationTokens = sqliteTable('verification_tokens', {
 export type VerificationToken = typeof verificationTokens.$inferSelect;
 export type NewVerificationToken = typeof verificationTokens.$inferInsert;
 
+// ─── Rate Limits ────────────────────────────────────────────────────────────────
+// Fixed-window counters for auth endpoints (see lib/security/rate-limit.ts).
+// One row per key; times are epoch milliseconds. Expired rows are purged opportunistically.
+
+export const rateLimits = sqliteTable('rate_limits', {
+  key: text('key').primaryKey(),
+  count: integer('count').notNull(),
+  windowStart: integer('window_start').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+});
+
+export type RateLimit = typeof rateLimits.$inferSelect;
+
 export type MedicalHistory = typeof medicalHistories.$inferSelect;
 export type NewMedicalHistory = typeof medicalHistories.$inferInsert;

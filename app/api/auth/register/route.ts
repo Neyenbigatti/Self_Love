@@ -7,10 +7,15 @@ import { hashPassword } from '@/lib/auth';
 import { generateToken } from '@/lib/auth/tokens';
 import { sendVerificationEmail } from '@/lib/email/verification';
 import { env } from '@/lib/env';
+import { enforceRateLimit, getClientIp, RATE_LIMITS } from '@/lib/security/rate-limit';
 import { normalizePhone, PHONE_REQUIRED_MESSAGE, PHONE_INVALID_MESSAGE } from '@/lib/validation/phone';
 
 export async function POST(request: Request) {
   try {
+    // ── Rate limit (per IP) — before parsing, hashing, DB writes, email ──
+    const ipLimited = await enforceRateLimit('register:ip', getClientIp(request), RATE_LIMITS.registerIp);
+    if (ipLimited) return ipLimited;
+
     const body = await request.json();
     // Only extract fields we accept — role, title, clinicName are intentionally ignored
     const { name, email, password, phone } = body;

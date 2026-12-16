@@ -46,7 +46,7 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
           {history.allergies.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {history.allergies.map((allergy, index) => (
-                <Badge key={index} variant="destructive">
+                <Badge key={index} variant="destructive" className="text-sm lg:text-xs">
                   {allergy}
                 </Badge>
               ))}
@@ -69,7 +69,7 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
           {history.medications.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {history.medications.map((medication, index) => (
-                <Badge key={index} variant="secondary">
+                <Badge key={index} variant="secondary" className="text-sm lg:text-xs">
                   {medication}
                 </Badge>
               ))}
@@ -92,7 +92,7 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
           {history.conditions.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {history.conditions.map((condition, index) => (
-                <Badge key={index} variant="outline">
+                <Badge key={index} variant="outline" className="text-sm lg:text-xs">
                   {condition}
                 </Badge>
               ))}
@@ -115,7 +115,7 @@ export function MedicalHistoryTab({ patient }: MedicalHistoryTabProps) {
           {history.previousTreatments.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {history.previousTreatments.map((treatment, index) => (
-                <Badge key={index} variant="secondary">
+                <Badge key={index} variant="secondary" className="text-sm lg:text-xs">
                   {treatment}
                 </Badge>
               ))}

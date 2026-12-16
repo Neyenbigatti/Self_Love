@@ -226,7 +226,7 @@ export function TreatmentForm({
               placeholder="Ej: 5000 → $50.00"
             />
             {price && !isNaN(Number(price)) && Number(price) > 0 && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm lg:text-xs text-muted-foreground">
                 Mostrará: ${(Number(price) / 100).toFixed(2)}
               </p>
             )}

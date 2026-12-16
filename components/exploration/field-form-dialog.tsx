@@ -193,7 +193,7 @@ export function FieldFormDialog({
               <p className="text-destructive text-sm">{keyError}</p>
             )}
             {isSystem && (
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground text-sm lg:text-xs">
                 Campo del sistema — key no editable
               </p>
             )}
@@ -242,7 +242,7 @@ export function FieldFormDialog({
                 placeholder="Una opción por línea"
                 rows={4}
               />
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground text-sm lg:text-xs">
                 Ingresá una opción por línea
               </p>
             </div>

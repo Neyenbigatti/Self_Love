@@ -459,13 +459,13 @@ export function TemplateEditor() {
                           <span className="text-sm truncate">
                             {field.label}
                           </span>
-                          <Badge variant="secondary" className="shrink-0">
+                          <Badge variant="secondary" className="shrink-0 text-sm lg:text-xs">
                             {field.type}
                           </Badge>
                           {field.system && (
                             <Badge
                               variant="outline"
-                              className="shrink-0 text-muted-foreground"
+                              className="shrink-0 text-sm text-muted-foreground lg:text-xs"
                             >
                               Sistema
                             </Badge>
@@ -598,7 +598,7 @@ export function TemplateEditor() {
               />
             </div>
             {!editingSection && sectionTitle && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm lg:text-xs text-muted-foreground">
                 ID: {titleToId(sectionTitle)}
               </p>
             )}

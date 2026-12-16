@@ -90,14 +90,14 @@ export function TreatmentCard({
               {treatment.name}
             </span>
             {!treatment.isActive && (
-              <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+              <Badge variant="secondary" className="text-sm lg:text-[10px] lg:leading-[inherit] px-1.5 py-0">
                 Inactivo
               </Badge>
             )}
             {treatment.isActive && (
               <Badge
                 variant="outline"
-                className="text-[10px] px-1.5 py-0 text-green-600 border-green-300 bg-green-50 dark:text-green-400 dark:border-green-800 dark:bg-green-950/20"
+                className="text-sm lg:text-[10px] lg:leading-[inherit] px-1.5 py-0 text-green-600 border-green-300 bg-green-50 dark:text-green-400 dark:border-green-800 dark:bg-green-950/20"
               >
                 Activo
               </Badge>

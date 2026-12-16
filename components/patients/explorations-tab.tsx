@@ -181,13 +181,13 @@ function V2ExplorationDetail({
                     {!!a.condition && (
                       <Badge
                         variant="secondary"
-                        className="ml-2 text-xs capitalize"
+                        className="ml-2 text-sm lg:text-xs capitalize"
                       >
                         {String(a.condition)}
                       </Badge>
                     )}
                     {!!a.notes && (
-                      <p className="text-muted-foreground text-xs mt-0.5">
+                      <p className="text-muted-foreground text-sm lg:text-xs mt-0.5">
                         {String(a.notes)}
                       </p>
                     )}
@@ -423,16 +423,16 @@ export function ExplorationsTab({
                       )}
                     </p>
                     {isV2(exp) ? (
-                      <Badge variant="secondary" className="text-xs">
+                      <Badge variant="secondary" className="text-sm lg:text-xs">
                         Plantilla
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-xs">
+                      <Badge variant="outline" className="text-sm lg:text-xs">
                         Legacy
                       </Badge>
                     )}
                     {getPhotoCount(exp) > 0 && (
-                      <Badge variant="outline" className="text-xs">
+                      <Badge variant="outline" className="text-sm lg:text-xs">
                         {getPhotoCount(exp)} foto(s)
                       </Badge>
                     )}

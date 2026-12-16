@@ -214,7 +214,7 @@ export function AvailabilityDayEditor({
               >
                 <div className="mb-2 flex items-center justify-between">
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm lg:text-xs font-medium ${
                       isBlocked
                         ? "bg-rose-500/10 text-rose-700 dark:text-rose-400"
                         : isBreak

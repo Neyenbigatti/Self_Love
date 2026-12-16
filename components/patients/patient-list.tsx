@@ -41,13 +41,13 @@ export function PatientList({
 
   return (
     <Card className="h-full flex flex-col">
-      <CardHeader className="pb-4">
-        <div className="flex items-center justify-between">
-          <div>
+      <CardHeader className="px-4 sm:px-6 pb-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
             <CardTitle className="font-serif text-xl">Pacientes</CardTitle>
             <CardDescription>{patients.length} registrados</CardDescription>
           </div>
-          <Button onClick={onNewPatient} size="sm">
+          <Button onClick={onNewPatient} size="sm" className="shrink-0">
             <Plus data-icon="inline-start" />
             Nuevo
           </Button>
@@ -85,7 +85,7 @@ export function PatientList({
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-medium truncate">{patient.name}</p>
-                  <Badge variant="secondary" className="shrink-0">
+                  <Badge variant="secondary" className="shrink-0 text-sm lg:text-xs">
                     {patient.totalVisits} visitas
                   </Badge>
                 </div>
@@ -98,7 +98,7 @@ export function PatientList({
                   <span>{patient.phone}</span>
                 </div>
                 {patient.lastVisit && (
-                  <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-2 mt-1 text-sm lg:text-xs text-muted-foreground">
                     <Calendar className="size-3" />
                     <span>Última visita: {format(patient.lastVisit, "d MMM yyyy")}</span>
                   </div>

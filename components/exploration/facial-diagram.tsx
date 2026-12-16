@@ -138,7 +138,7 @@ export function FacialDiagram({ analysis, selectedZone, onSelectZone }: FacialDi
                 variant={selectedZone === zone.id ? "default" : "outline"}
                 size="sm"
                 onClick={() => onSelectZone(zone.id)}
-                className="text-xs"
+                className="text-sm lg:text-xs"
               >
                 <span className={cn("size-2 rounded-full mr-1.5", conditionColors[condition].split(" ")[0])} />
                 {zone.label}

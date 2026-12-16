@@ -106,7 +106,7 @@ export function AvailabilityDayCard({
                 <span className="font-medium tabular-nums">
                   {i.startTime} – {i.endTime}
                 </span>
-                <span className="truncate text-xs text-muted-foreground">
+                <span className="truncate text-sm lg:text-xs text-muted-foreground">
                   {isBlocked ? "Bloqueado" : isBreak ? "Descanso" : "Disponible"}
                   {i.label ? ` · ${i.label}` : ""}
                 </span>

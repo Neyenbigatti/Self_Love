@@ -136,7 +136,7 @@ export function PatientDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] grid-cols-[minmax(0,1fr)]">
         <DialogHeader>
           <DialogTitle className="font-serif">
             {isEditing ? "Editar Paciente" : "Nuevo Paciente"}
@@ -156,7 +156,7 @@ export function PatientDialog({
             </div>
           )}
 
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <label htmlFor="name" className="text-sm font-medium">
               Nombre Completo *
             </label>
@@ -169,8 +169,8 @@ export function PatientDialog({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex min-w-0 flex-col gap-2">
               <label htmlFor="email" className="text-sm font-medium">
                 Correo Electrónico *
               </label>
@@ -183,7 +183,7 @@ export function PatientDialog({
                 required
               />
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex min-w-0 flex-col gap-2">
               <label htmlFor="phone" className="text-sm font-medium">
                 Teléfono *
               </label>
@@ -197,15 +197,15 @@ export function PatientDialog({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex min-w-0 flex-col gap-2">
               <label className="text-sm font-medium">Fecha de Nacimiento</label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
                     className={cn(
-                      "justify-start text-left font-normal",
+                      "w-full justify-start text-left font-normal",
                       !dateOfBirth && "text-muted-foreground"
                     )}
                   >
@@ -222,10 +222,10 @@ export function PatientDialog({
                 </PopoverContent>
               </Popover>
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex min-w-0 flex-col gap-2">
               <label className="text-sm font-medium">Género</label>
               <Select value={gender} onValueChange={setGender}>
-                <SelectTrigger>
+                <SelectTrigger className="w-full sm:w-fit">
                   <SelectValue placeholder="Seleccionar género" />
                 </SelectTrigger>
                 <SelectContent>
@@ -237,7 +237,7 @@ export function PatientDialog({
             </div>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <label htmlFor="address" className="text-sm font-medium">
               Dirección
             </label>
@@ -249,7 +249,7 @@ export function PatientDialog({
             />
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <label htmlFor="notes" className="text-sm font-medium">
               Notas
             </label>

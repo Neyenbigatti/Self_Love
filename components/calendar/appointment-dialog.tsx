@@ -126,22 +126,22 @@ export function AppointmentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] grid-cols-[minmax(0,1fr)]">
         <DialogHeader>
           <DialogTitle className="font-serif text-xl">
             {isEditing ? 'Editar Turno' : 'Nuevo Turno'}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="grid gap-5 py-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 py-4">
           {/* Patient Selection */}
-          <div className="grid gap-2">
+          <div className="grid min-w-0 gap-2">
             <Label htmlFor="patient" className="flex items-center gap-2">
               <User className="size-4 text-muted-foreground" />
               Paciente
             </Label>
             <Select value={patientId} onValueChange={setPatientId}>
-              <SelectTrigger id="patient">
+              <SelectTrigger id="patient" className="w-full sm:w-fit">
                 <SelectValue placeholder="Seleccionar paciente" />
               </SelectTrigger>
               <SelectContent>
@@ -155,13 +155,13 @@ export function AppointmentDialog({
           </div>
 
           {/* Treatment Type */}
-          <div className="grid gap-2">
+          <div className="grid min-w-0 gap-2">
             <Label htmlFor="treatment" className="flex items-center gap-2">
               <FileText className="size-4 text-muted-foreground" />
               Tratamiento
             </Label>
             <Select value={treatmentType} onValueChange={setTreatmentType}>
-              <SelectTrigger id="treatment">
+              <SelectTrigger id="treatment" className="w-full sm:w-fit">
                 <SelectValue placeholder="Seleccionar tratamiento" />
               </SelectTrigger>
               <SelectContent>
@@ -175,7 +175,7 @@ export function AppointmentDialog({
           </div>
 
           {/* Date */}
-          <div className="grid gap-2">
+          <div className="grid min-w-0 gap-2">
             <Label className="flex items-center gap-2">
               <CalendarIcon className="size-4 text-muted-foreground" />
               Fecha
@@ -185,7 +185,7 @@ export function AppointmentDialog({
                 <Button
                   variant="outline"
                   className={cn(
-                    "justify-start text-left font-normal",
+                    "w-full min-w-0 justify-start text-left font-normal",
                     !date && "text-muted-foreground"
                   )}
                 >
@@ -204,14 +204,14 @@ export function AppointmentDialog({
           </div>
 
           {/* Time */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid min-w-0 gap-2">
               <Label htmlFor="startTime" className="flex items-center gap-2">
                 <Clock className="size-4 text-muted-foreground" />
                 Hora de Inicio
               </Label>
               <Select value={startTime} onValueChange={setStartTime}>
-                <SelectTrigger id="startTime">
+                <SelectTrigger id="startTime" className="w-full sm:w-fit">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -229,7 +229,7 @@ export function AppointmentDialog({
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-2">
+            <div className="grid min-w-0 gap-2">
               <Label htmlFor="endTime">Hora de Fin</Label>
               <Input
                 id="endTime"
@@ -242,10 +242,10 @@ export function AppointmentDialog({
 
           {/* Status (only for editing) */}
           {isEditing && (
-            <div className="grid gap-2">
+            <div className="grid min-w-0 gap-2">
               <Label htmlFor="status">Estado</Label>
               <Select value={status} onValueChange={(v) => setStatus(v as Appointment['status'])}>
-                <SelectTrigger id="status">
+                <SelectTrigger id="status" className="w-full sm:w-fit">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -259,7 +259,7 @@ export function AppointmentDialog({
           )}
 
           {/* Notes */}
-          <div className="grid gap-2">
+          <div className="grid min-w-0 gap-2">
             <Label htmlFor="notes">Notas (opcional)</Label>
             <Input
               id="notes"
@@ -270,7 +270,7 @@ export function AppointmentDialog({
           </div>
         </div>
 
-        <div className="flex justify-between">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
           {isEditing && onDelete ? (
             <Button
               variant="destructive"
@@ -284,7 +284,7 @@ export function AppointmentDialog({
           ) : (
             <div />
           )}
-          <div className="flex gap-2">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>

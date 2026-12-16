@@ -25,13 +25,13 @@ export function StatsCard({
     <div
       className={cn(
         // Shell — canonical card surface
-        'card-shell group flex flex-col gap-4 rounded-xl border border-border bg-card p-5',
+        'card-shell group flex flex-col gap-4 rounded-xl border border-border bg-card p-4 lg:p-5',
         className,
       )}
     >
       {/* Header row: label + icon */}
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        <p className="text-sm lg:text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           {title}
         </p>
 
@@ -58,7 +58,7 @@ export function StatsCard({
           <span
             className={cn(
               'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5',
-              'text-[0.6875rem] font-semibold leading-none tabular-nums',
+              'text-sm lg:text-[0.6875rem] font-semibold leading-none tabular-nums',
               trend.isPositive
                 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
                 : 'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-300',
@@ -68,7 +68,7 @@ export function StatsCard({
           </span>
         )}
         {description && (
-          <p className="truncate text-xs text-muted-foreground">{description}</p>
+          <p className="truncate text-sm text-muted-foreground lg:text-xs">{description}</p>
         )}
       </div>
     </div>

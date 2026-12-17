@@ -2,6 +2,7 @@
 
 import { TemplateEditor } from "@/components/exploration/template-editor";
 import { DepositSettings } from "@/components/settings/deposit-settings";
+import { PaymentSettings } from "@/components/settings/payment-settings";
 
 export default function SettingsPage() {
   return (
@@ -11,10 +12,11 @@ export default function SettingsPage() {
           Configuración
         </h1>
         <p className="text-muted-foreground mt-1">
-          Administrá la seña y las plantillas de exploración física
+          Administrá la seña, los datos de pago y las plantillas de exploración física
         </p>
       </div>
       <DepositSettings />
+      <PaymentSettings />
       <TemplateEditor />
     </div>
   );

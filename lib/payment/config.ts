@@ -23,13 +23,6 @@ export const DEFAULT_PAYMENT_ACCOUNTS: readonly PaymentAccount[] = [
 
 export const DEFAULT_WHATSAPP_NUMBER = CLINIC_WHATSAPP_NUMBER;
 
-/** @deprecated Hardcoded defaults; UI should read accounts from /api/settings/payment. */
-export const PAYMENT_ACCOUNT = {
-  holder: 'Lucía Belen Uncal',
-  alias: { value: 'lu.tec.cosmetologa', institution: 'MercadoPago' },
-  cbu: { value: '0140318103654458996487', institution: 'Banco Provincia' },
-} as const;
-
 /** 17000 -> "$17.000" (es-AR thousands separator, no decimals). */
 export function formatARS(amount: number): string {
   const sign = amount < 0 ? '-' : '';
@@ -38,8 +31,8 @@ export function formatARS(amount: number): string {
 }
 
 /** wa.me link to the clinic with a prefilled, URL-encoded message. */
-export function buildWhatsAppUrl(message: string): string {
-  return `https://wa.me/${CLINIC_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+export function buildWhatsAppUrl(message: string, number: string = DEFAULT_WHATSAPP_NUMBER): string {
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildReceiptMessage(params: {

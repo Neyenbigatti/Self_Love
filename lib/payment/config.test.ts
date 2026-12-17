@@ -1,6 +1,6 @@
 export {};
 /** Run with: npx tsx lib/payment/config.test.ts */
-import { buildReceiptMessage, buildWhatsAppUrl, formatARS, PAYMENT_ACCOUNT, DEFAULT_DEPOSIT_AMOUNT, DEFAULT_PAYMENT_ACCOUNTS, DEFAULT_WHATSAPP_NUMBER } from './config';
+import { buildReceiptMessage, buildWhatsAppUrl, formatARS, DEFAULT_DEPOSIT_AMOUNT, DEFAULT_PAYMENT_ACCOUNTS, DEFAULT_WHATSAPP_NUMBER } from './config';
 
 let failed = 0;
 function eq(actual: unknown, expected: unknown, label: string) {
@@ -20,10 +20,7 @@ eq(
   'https://wa.me/5492473560625?text=Hola%2C%20soy%20Ana%20P%C3%A9rez.%20Te%20env%C3%ADo%20el%20comprobante%20de%20la%20se%C3%B1a%20del%20turno%20del%2022%2F12%20a%20las%2010%3A00%20(Limpieza%20facial).',
   'wa.me url exact encoding',
 );
-eq(PAYMENT_ACCOUNT.cbu.value, '0140318103654458996487', 'cbu');
-eq(PAYMENT_ACCOUNT.alias.institution, 'MercadoPago', 'alias institution');
-eq(PAYMENT_ACCOUNT.holder, 'Lucía Belen Uncal', 'holder');
-eq(PAYMENT_ACCOUNT.alias.value, 'lu.tec.cosmetologa', 'corrected alias');
+eq(buildWhatsAppUrl('Hola', '5491155550000'), 'https://wa.me/5491155550000?text=Hola', 'wa.me url custom number');
 eq(DEFAULT_PAYMENT_ACCOUNTS.length, 2, 'two default accounts');
 eq(DEFAULT_PAYMENT_ACCOUNTS[0].alias, 'lu.tec.cosmetologa', 'default MP alias');
 eq(DEFAULT_PAYMENT_ACCOUNTS[1].cbu, '0140318103654458996487', 'default Provincia cbu');

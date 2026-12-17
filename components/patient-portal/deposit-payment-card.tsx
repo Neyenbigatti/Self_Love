@@ -12,8 +12,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  PAYMENT_ACCOUNT,
   DEFAULT_DEPOSIT_AMOUNT,
+  DEFAULT_PAYMENT_ACCOUNTS,
+  DEFAULT_WHATSAPP_NUMBER,
+  type PaymentAccount,
   buildWhatsAppUrl,
   formatARS,
 } from "@/lib/payment/config";
@@ -30,7 +32,7 @@ interface DepositPaymentCardProps {
   appointment: DepositAppointment;
 }
 
-function CopyRow({ label, institution, value }: { label: string; institution: string; value: string }) {
+function CopyRow({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -47,9 +49,7 @@ function CopyRow({ label, institution, value }: { label: string; institution: st
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg bg-secondary/50 p-3">
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted-foreground">
-          {label} · {institution}
-        </p>
+        <p className="text-xs text-muted-foreground">{label}</p>
         <p className="select-all break-all font-mono text-sm font-medium text-foreground">{value}</p>
       </div>
       <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={handleCopy}>
@@ -71,6 +71,8 @@ function CopyRow({ label, institution, value }: { label: string; institution: st
 
 export function DepositPaymentCard({ patientName, appointment }: DepositPaymentCardProps) {
   const [amount, setAmount] = useState<number>(DEFAULT_DEPOSIT_AMOUNT);
+  const [accounts, setAccounts] = useState<readonly PaymentAccount[]>(DEFAULT_PAYMENT_ACCOUNTS);
+  const [whatsappNumber, setWhatsappNumber] = useState<string>(DEFAULT_WHATSAPP_NUMBER);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,6 +87,21 @@ export function DepositPaymentCard({ patientName, appointment }: DepositPaymentC
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/settings/payment")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        if (Array.isArray(data.accounts) && data.accounts.length > 0) setAccounts(data.accounts);
+        if (typeof data.whatsappNumber === "string" && data.whatsappNumber) setWhatsappNumber(data.whatsappNumber);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const whatsappUrl = buildWhatsAppUrl(
     buildAppointmentReceiptMessage({
       patientName,
@@ -92,6 +109,7 @@ export function DepositPaymentCard({ patientName, appointment }: DepositPaymentC
       startTime: appointment.startTime,
       treatmentType: appointment.treatmentType,
     }),
+    whatsappNumber,
   );
 
   return (
@@ -104,13 +122,17 @@ export function DepositPaymentCard({ patientName, appointment }: DepositPaymentC
         </p>
       </div>
 
-      <div className="space-y-2">
-        <div className="rounded-lg bg-secondary/50 p-3">
-          <p className="text-xs text-muted-foreground">Titular</p>
-          <p className="text-sm font-medium text-foreground">{PAYMENT_ACCOUNT.holder}</p>
-        </div>
-        <CopyRow label="Alias" institution={PAYMENT_ACCOUNT.alias.institution} value={PAYMENT_ACCOUNT.alias.value} />
-        <CopyRow label="CBU" institution={PAYMENT_ACCOUNT.cbu.institution} value={PAYMENT_ACCOUNT.cbu.value} />
+      <div className="space-y-3">
+        {accounts.map((account, i) => (
+          <div key={`${account.entity}-${i}`} className="space-y-2">
+            <div className="rounded-lg bg-secondary/50 p-3">
+              <p className="text-xs text-muted-foreground">{account.entity} · Titular</p>
+              <p className="text-sm font-medium text-foreground">{account.holder}</p>
+            </div>
+            {account.alias && <CopyRow label="Alias" value={account.alias} />}
+            {account.cbu && <CopyRow label="CBU/CVU" value={account.cbu} />}
+          </div>
+        ))}
       </div>
 
       <div className="space-y-2">

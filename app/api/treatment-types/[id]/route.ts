@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { treatmentTypes, appointments } from '@/lib/db/schema';
-import { eq, and, ne } from 'drizzle-orm';
+import { eq, and, ne, inArray } from 'drizzle-orm';
 import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
@@ -120,7 +120,10 @@ export async function DELETE(
       .select({ id: appointments.id })
       .from(appointments)
       .where(
-        eq(appointments.treatmentTypeId, id),
+        and(
+          eq(appointments.treatmentTypeId, id),
+          inArray(appointments.status, ['pending', 'confirmed']),
+        ),
       )
       .limit(1);
 

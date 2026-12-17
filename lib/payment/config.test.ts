@@ -1,0 +1,28 @@
+export {};
+/** Run with: npx tsx lib/payment/config.test.ts */
+import { buildReceiptMessage, buildWhatsAppUrl, formatARS, PAYMENT_ACCOUNT, DEFAULT_DEPOSIT_AMOUNT } from './config';
+
+let failed = 0;
+function eq(actual: unknown, expected: unknown, label: string) {
+  if (actual === expected) console.log(`  ✅ ${label}`);
+  else { failed++; console.log(`  ❌ ${label}\n     expected: ${String(expected)}\n     actual:   ${String(actual)}`); }
+}
+
+eq(formatARS(17000), '$17.000', 'formatARS 17000');
+eq(formatARS(500), '$500', 'formatARS 500');
+eq(formatARS(1234567), '$1.234.567', 'formatARS 1234567');
+eq(DEFAULT_DEPOSIT_AMOUNT, 17000, 'default amount');
+
+const msg = buildReceiptMessage({ patientName: 'Ana Pérez', date: '22/12', time: '10:00', treatment: 'Limpieza facial' });
+eq(msg, 'Hola, soy Ana Pérez. Te envío el comprobante de la seña del turno del 22/12 a las 10:00 (Limpieza facial).', 'message');
+eq(
+  buildWhatsAppUrl(msg),
+  'https://wa.me/5492473560625?text=Hola%2C%20soy%20Ana%20P%C3%A9rez.%20Te%20env%C3%ADo%20el%20comprobante%20de%20la%20se%C3%B1a%20del%20turno%20del%2022%2F12%20a%20las%2010%3A00%20(Limpieza%20facial).',
+  'wa.me url exact encoding',
+);
+eq(PAYMENT_ACCOUNT.cbu.value, '0140318103654458996487', 'cbu');
+eq(PAYMENT_ACCOUNT.alias.institution, 'MercadoPago', 'alias institution');
+eq(PAYMENT_ACCOUNT.holder, 'Lucía Belen Uncal', 'holder');
+
+console.log(failed ? `\n${failed} failed` : '\nall passed');
+process.exit(failed ? 1 : 0);

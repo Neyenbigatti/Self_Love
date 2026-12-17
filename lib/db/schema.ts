@@ -270,3 +270,17 @@ export type RateLimit = typeof rateLimits.$inferSelect;
 
 export type MedicalHistory = typeof medicalHistories.$inferSelect;
 export type NewMedicalHistory = typeof medicalHistories.$inferInsert;
+
+// ─── Settings ───────────────────────────────────────────────────────────────────
+// Generic key/value app settings (e.g. key 'deposit_amount', value '17000').
+// A missing row means "use the code default" (see lib/payment/config.ts).
+
+export const settings = sqliteTable('settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: text('updated_at')
+    .notNull()
+    .default(sql`(datetime('now'))`),
+});
+
+export type Setting = typeof settings.$inferSelect;

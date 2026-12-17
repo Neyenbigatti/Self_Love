@@ -1,6 +1,7 @@
 "use client";
 
 import { TemplateEditor } from "@/components/exploration/template-editor";
+import { DepositSettings } from "@/components/settings/deposit-settings";
 
 export default function SettingsPage() {
   return (
@@ -10,9 +11,10 @@ export default function SettingsPage() {
           Configuración
         </h1>
         <p className="text-muted-foreground mt-1">
-          Administrá las plantillas de exploración física
+          Administrá la seña y las plantillas de exploración física
         </p>
       </div>
+      <DepositSettings />
       <TemplateEditor />
     </div>
   );

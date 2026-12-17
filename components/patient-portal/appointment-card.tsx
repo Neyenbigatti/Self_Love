@@ -2,7 +2,7 @@
 
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { Calendar, Clock, Upload, MapPin, XCircle } from "lucide-react";
+import { Calendar, Clock, Wallet, MapPin, XCircle } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -138,8 +138,8 @@ export function AppointmentCard({
               className="flex-1 bg-brand-rose text-[#6B3B3B] hover:bg-brand-rose/90 sm:flex-none"
               onClick={onSendPayment}
             >
-              <Upload className="mr-2 size-4" />
-              Enviar Comprobante
+              <Wallet className="mr-2 size-4" />
+              Pagar seña
             </Button>
           )}
 

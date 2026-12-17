@@ -10,7 +10,7 @@
  * classified green (g > r) vs pink (r > g); the script text is excluded by
  * only keeping the first vertical block of green rows.
  */
-import sharp from 'sharp'
+import sharp, { type Color } from 'sharp'
 import path from 'node:path'
 
 const root = path.resolve(__dirname, '..', '..')
@@ -88,7 +88,7 @@ async function main() {
   const markPng = await mark.png().toBuffer()
   await sharp(markPng).toFile(path.join(root, 'public/brand/logo-mark.png'))
 
-  const square = async (size: number, inner: number, bg: sharp.Color) =>
+  const square = async (size: number, inner: number, bg: Color) =>
     sharp({ create: { width: size, height: size, channels: 4, background: bg } })
       .composite([
         {

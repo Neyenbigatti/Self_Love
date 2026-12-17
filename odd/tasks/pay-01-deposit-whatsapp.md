@@ -14,12 +14,16 @@ Branch `feat/payment-deposit-whatsapp`. Replaces the unused `components/patient-
 
 ## Tasks
 
-- T1 — S4, S5, S7 — deposit amount persistence (migration 0005, schema, API, professional settings UI) + payment config module — writer — commit: pending
-- T2 — S1, S2, S3, S4, S6, S7 — patient-side payment card (transfer data with copy, deposit amount, WhatsApp button) replacing the placeholder dialog — writer — commit: pending
-- T3 — S1-S7 — independent verification (Risk: item 1, new migration; item 2, professional-only settings endpoint) — verifier — commit: n/a
+- T1 — S4, S5, S7 — deposit amount persistence (migration 0005, schema, API, professional settings UI) + payment config module — writer — commit: de5a96f
+- T2 — S1, S2, S3, S4, S6, S7 — patient-side payment card (transfer data with copy, deposit amount, WhatsApp button) replacing the placeholder dialog — writer — commit: 61e4184
+- T3 — S1-S7 — independent verification (Risk: item 1, new migration; item 2, professional-only settings endpoint) — verifier — done — verifier S1-S7 pass, native review approved
 
 ## Log
 
 - L1 — User request (verbatim): "Pregunto, como es eso que se necesitan los datos bancarios? yo esperaba un funcionamiento del boton de enviar comprobante como que abra whatsapp y envíe el comprobante al whatsapp del consultorio"
 - L2 — User (verbatim): "1. +54 9 2473 56-0625 ese es el numero del consultorio. 2. Ah sisi, estaría bueno que se muestren esos datos así como alias y cbu, también que de la opcion a copiar y que el usuario luego lo pegue en su cuenta para hacer la transferencia y luego enviar el comprobante. ¿Que te parece?"
 - L3 — User (verbatim): "1. Titular de la cuenta: Lucía Belen Uncal 2. lucia.belen.uncal (MercadoPago) 3. 0140318103654458996487 (Banco Provincia) 5. Tiene que ser la a y actualmente cobra $17.000 (pesos argentinos) eso ella debería poder aumentarlo o reducirlo cuando la profesional lo requiera también diria yo"
+- L4 — T1: settings key/value table (migration 0005_add_settings, additive), GET /api/settings/deposit (professional + patient) and professional-only PUT; validator rejects non-integer, ≤0 and >100,000,000 with Spanish errors, value unchanged; Seña card in dashboard settings; lib/payment/config.ts. Route test 34/34, config test pass. Commit `de5a96f`.
+- L5 — T2: DepositPaymentCard/Dialog (amount, titular, alias Mercado Pago, CBU Banco Provincia, Copiar/¡Copiado!, WhatsApp link target=_blank rel=noopener noreferrer); booking confirmation screen "¡Turno reservado!" with "Ir a mis turnos"; "Pagar seña" on pending upcoming appointments; placeholder payment-dialog.tsx deleted. receipt test pass. Commit `61e4184`.
+- L6 — Checks: `npx tsc --noEmit` exit 0; `npm run build` exit 0; eslint clean except pre-existing set-state-in-effect at app/patient/page.tsx:43. Independent verifier: S1-S7 pass, no blockers. Native review (risk + reliability): approved. Advisories: reload after booking loses the confirmation screen (payment still reachable via "Pagar seña"); formatReceiptDate yields "NaN/NaN" on an empty/invalid date string; extra /api/auth/me call on patient home.
+- L7 — Slice boundary: T1 commit is ~1,500 lines mostly the generated drizzle snapshot `meta/0005_snapshot.json`; delivered as one PR. Deploy note: apply migration 0005 in the Turso shell BEFORE merging.

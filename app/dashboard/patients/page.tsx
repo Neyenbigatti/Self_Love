@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { UserCircle, Loader2, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -60,36 +60,45 @@ export default function PatientsPage() {
   const [error, setError] = useState<string | null>(null);
 
   // ── Fetch patients from API ───────────────────────────────────────────────
-  const fetchPatients = useCallback(async () => {
+  const [reloadKey, setReloadKey] = useState(0);
+
+  // Manual refetch (retry button): show loading state, then re-run the effect.
+  const fetchPatients = () => {
     setLoading(true);
     setError(null);
-
-    try {
-      const res = await fetch("/api/patients");
-      if (!res.ok) throw new Error("Error al cargar pacientes");
-
-      const data = await res.json();
-      const mapped = (data.patients ?? []).map(toPatient);
-      setPatients(mapped);
-
-      // Re-select patient if they still exist in updated list
-      if (selectedPatient) {
-        const stillExists = mapped.find((p: Patient) => p.id === selectedPatient.id);
-        if (!stillExists) {
-          setSelectedPatient(null);
-        }
-      }
-    } catch (err) {
-      console.error("[patients] Failed to fetch:", err);
-      setError(err instanceof Error ? err.message : "Error al cargar pacientes");
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedPatient?.id]);
+    setReloadKey((k) => k + 1);
+  };
 
   useEffect(() => {
-    fetchPatients();
-  }, [fetchPatients]);
+    // `loading` starts as true and `error` as null; retry resets them in fetchPatients.
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const res = await fetch("/api/patients");
+        if (!res.ok) throw new Error("Error al cargar pacientes");
+
+        const data = await res.json();
+        if (cancelled) return;
+        const mapped = (data.patients ?? []).map(toPatient);
+        setPatients(mapped);
+
+        // Deselect patient if they no longer exist in updated list
+        setSelectedPatient((prev) =>
+          prev && !mapped.some((p: Patient) => p.id === prev.id) ? null : prev,
+        );
+      } catch (err) {
+        if (cancelled) return;
+        console.error("[patients] Failed to fetch:", err);
+        setError(err instanceof Error ? err.message : "Error al cargar pacientes");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    load();
+    return () => { cancelled = true; };
+  }, [reloadKey]);
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -144,15 +153,15 @@ export default function PatientsPage() {
 
   // ── Fetch patient details (medicalHistory + treatments) when selected ────────
   useEffect(() => {
-    if (!selectedPatient) return;
+    if (!selectedId) return;
 
     let cancelled = false;
 
     const load = async () => {
       try {
         const [patientRes, historyRes] = await Promise.all([
-          fetch(`/api/patients/${selectedPatient.id}`),
-          fetch(`/api/patients/${selectedPatient.id}/clinical-history`),
+          fetch(`/api/patients/${selectedId}`),
+          fetch(`/api/patients/${selectedId}/clinical-history`),
         ]);
 
         if (cancelled) return;
@@ -181,7 +190,7 @@ export default function PatientsPage() {
 
         if (!cancelled) {
           setSelectedPatient((prev) => {
-            if (!prev || prev.id !== selectedPatient.id) return prev;
+            if (!prev || prev.id !== selectedId) return prev;
             return {
               ...prev,
               medicalHistory: prev.medicalHistory ?? medicalHistory,
@@ -197,7 +206,7 @@ export default function PatientsPage() {
 
     load();
     return () => { cancelled = true; };
-  }, [selectedPatient?.id]);
+  }, [selectedId]);
 
   const handleNewExploration = () => {
     if (!selectedPatient) return;

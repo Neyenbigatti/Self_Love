@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Image from "next/image"
 import { LoginForm } from "./login-form"
 import { RegisterForm } from "./register-form"
@@ -43,12 +43,13 @@ export function AuthCard({ initialToken, verification }: AuthCardProps) {
     initialToken ? "reset" : "login",
   )
 
-  // If initialToken is provided, go to reset mode
-  useEffect(() => {
-    if (initialToken) {
-      setMode("reset")
-    }
-  }, [initialToken])
+  // If initialToken changes to a truthy value, go to reset mode
+  // (adjusting state during render instead of in an effect)
+  const [prevToken, setPrevToken] = useState(initialToken)
+  if (initialToken !== prevToken) {
+    setPrevToken(initialToken)
+    if (initialToken) setMode("reset")
+  }
 
   const showTabs = mode === "login" || mode === "register"
 

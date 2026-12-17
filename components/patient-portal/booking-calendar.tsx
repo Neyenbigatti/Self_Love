@@ -76,12 +76,11 @@ export function BookingCalendar({
   const activeDateStr = format(activeDate, "yyyy-MM-dd");
 
   // ── Locally-synced activeDate when selectedDate prop changes externally ────
-  useEffect(() => {
-    if (selectedDate && !isSameDay(selectedDate, activeDate)) {
-      const isInRange = !isBefore(selectedDate, today) && !isAfter(selectedDate, maxDate);
-      if (isInRange) setActiveDate(selectedDate);
-    }
-  }, [selectedDate, activeDate, today, maxDate]);
+  // (adjusting state during render instead of in an effect)
+  if (selectedDate && !isSameDay(selectedDate, activeDate)) {
+    const isInRange = !isBefore(selectedDate, today) && !isAfter(selectedDate, maxDate);
+    if (isInRange) setActiveDate(selectedDate);
+  }
 
   // ── Calendar grid ──────────────────────────────────────────────────────────
   const calendarDays = useMemo(() => {
@@ -115,43 +114,65 @@ export function BookingCalendar({
   );
 
   // ── Fetch slots for a specific date ────────────────────────────────────────
-  const fetchSlotsForDate = useCallback(
-    async (dateStr: string) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const durationParam = duration ? `&duration=${duration}` : "";
-        const res = await fetch(
-          `/api/availability/slots?date=${dateStr}&professionalId=${professionalId}${durationParam}`,
-        );
-        if (!res.ok) throw new Error("Error al cargar disponibilidad");
-        const data = await res.json();
-        const daySlots: DaySlots = {
-          date: dateStr,
-          slots: data.slots ?? [],
-        };
-        setDaysMap((prev) => {
-          const next = new Map(prev);
-          next.set(dateStr, daySlots);
-          return next;
-        });
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Error al cargar horarios",
-        );
-      } finally {
-        setLoading(false);
-      }
+  // Network request only: state is updated after the await (no sync setState)
+  const loadSlots = useCallback(
+    (dateStr: string) => {
+      const durationParam = duration ? `&duration=${duration}` : "";
+      return fetch(
+        `/api/availability/slots?date=${dateStr}&professionalId=${professionalId}${durationParam}`,
+      )
+        .then((res) => {
+          if (!res.ok) throw new Error("Error al cargar disponibilidad");
+          return res.json();
+        })
+        .then((data) => {
+          const daySlots: DaySlots = {
+            date: dateStr,
+            slots: data.slots ?? [],
+          };
+          setDaysMap((prev) => {
+            const next = new Map(prev);
+            next.set(dateStr, daySlots);
+            return next;
+          });
+        })
+        .catch((err) => {
+          setError(
+            err instanceof Error ? err.message : "Error al cargar horarios",
+          );
+        })
+        .finally(() => setLoading(false));
     },
     [professionalId, duration],
   );
 
+  // Variant for event handlers (retry): marks loading first
+  const fetchSlotsForDate = useCallback(
+    (dateStr: string) => {
+      setLoading(true);
+      setError(null);
+      return loadSlots(dateStr);
+    },
+    [loadSlots],
+  );
+
+  // Mark loading during render when a fetch is about to start for a new key
+  const fetchKey = `${activeDateStr}|${professionalId}|${duration ?? ""}`;
+  const [prevFetchKey, setPrevFetchKey] = useState<string | null>(null);
+  if (prevFetchKey !== fetchKey) {
+    setPrevFetchKey(fetchKey);
+    if (!daysMap.has(activeDateStr)) {
+      setLoading(true);
+      setError(null);
+    }
+  }
+
   // ── Fetch active date's slots when it changes (or on mount) ───────────────
   useEffect(() => {
     if (!daysMap.has(activeDateStr)) {
-      fetchSlotsForDate(activeDateStr);
+      loadSlots(activeDateStr);
     }
-  }, [activeDateStr, fetchSlotsForDate, daysMap]);
+  }, [activeDateStr, loadSlots, daysMap]);
 
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleDayClick = useCallback(

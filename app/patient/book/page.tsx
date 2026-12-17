@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -90,11 +90,19 @@ export default function BookAppointmentPage() {
   }, [])
 
   // ── Fetch treatment types when professional is selected ───────────────────
-  const fetchTreatments = useCallback(() => {
-    if (!selectedProfessional) return
+  // Reset list/loading during render when the selected professional changes
+  const [treatmentsProfessional, setTreatmentsProfessional] = useState<Professional | null>(null)
+  if (selectedProfessional !== treatmentsProfessional) {
+    setTreatmentsProfessional(selectedProfessional)
+    if (selectedProfessional) {
+      setLoadingTreatments(true)
+      setTreatmentTypes([])
+    }
+  }
 
-    setLoadingTreatments(true)
-    setTreatmentTypes([])
+  // Network request only: state is updated in async callbacks
+  const loadTreatments = useCallback(() => {
+    if (!selectedProfessional) return
 
     fetch(`/api/treatment-types?professionalId=${selectedProfessional.id}`)
       .then((r) => r.json())
@@ -107,9 +115,17 @@ export default function BookAppointmentPage() {
       .finally(() => setLoadingTreatments(false))
   }, [selectedProfessional])
 
+  // Refetch variant used by event handlers (marks loading first)
+  const fetchTreatments = useCallback(() => {
+    if (!selectedProfessional) return
+    setLoadingTreatments(true)
+    setTreatmentTypes([])
+    loadTreatments()
+  }, [selectedProfessional, loadTreatments])
+
   useEffect(() => {
-    fetchTreatments()
-  }, [fetchTreatments])
+    loadTreatments()
+  }, [loadTreatments])
 
   // ── Refetch treatments when tab regains focus (e.g. professional toggled active/inactive) ──
   useEffect(() => {

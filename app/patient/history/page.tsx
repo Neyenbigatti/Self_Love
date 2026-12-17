@@ -39,31 +39,38 @@ export default function PatientHistoryPage() {
   const [error, setError] = useState<string | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
 
-  const loadAppointments = async () => {
+  // Fetch only: state is updated after the await (no sync setState)
+  const fetchAppointments = () =>
+    fetch('/api/appointments')
+      .then((res) => {
+        if (!res.ok) throw new Error('Error al cargar el historial')
+        return res.json()
+      })
+      .then((data) => {
+        const transformed = (data.appointments ?? []).map(
+          (apt: Record<string, string>) => ({
+            ...apt,
+            date: parseISO(apt.date),
+          }),
+        ) as Appointment[]
+        setAppointments(transformed)
+      })
+      .catch((err) => {
+        console.error('Failed to fetch appointments:', err)
+        setError(err instanceof Error ? err.message : 'Error al cargar el historial')
+      })
+      .finally(() => setLoading(false))
+
+  // Retry handler: mark loading first, then fetch
+  const loadAppointments = () => {
     setLoading(true)
     setError(null)
-
-    try {
-      const res = await fetch('/api/appointments')
-      if (!res.ok) throw new Error('Error al cargar el historial')
-      const data = await res.json()
-      const transformed = (data.appointments ?? []).map(
-        (apt: Record<string, string>) => ({
-          ...apt,
-          date: parseISO(apt.date),
-        }),
-      ) as Appointment[]
-      setAppointments(transformed)
-    } catch (err) {
-      console.error('Failed to fetch appointments:', err)
-      setError(err instanceof Error ? err.message : 'Error al cargar el historial')
-    } finally {
-      setLoading(false)
-    }
+    return fetchAppointments()
   }
 
+  // Initial state is already loading=true, error=null
   useEffect(() => {
-    loadAppointments()
+    fetchAppointments()
   }, [])
 
   const today = new Date()
@@ -77,10 +84,12 @@ export default function PatientHistoryPage() {
   const totalPages = Math.ceil(sorted.length / PER_PAGE)
   const paged = sorted.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE)
 
-  // Reset to page 1 when data changes
-  useEffect(() => {
+  // Reset to page 1 when data changes (adjust state during render)
+  const [prevLength, setPrevLength] = useState(sorted.length)
+  if (sorted.length !== prevLength) {
+    setPrevLength(sorted.length)
     setCurrentPage(1)
-  }, [sorted.length])
+  }
 
   // ── Pagination helpers ────────────────────────────────────────────────────────
 

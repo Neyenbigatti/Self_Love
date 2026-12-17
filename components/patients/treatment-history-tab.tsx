@@ -1,10 +1,9 @@
 "use client";
 
-import { Calendar, User, FileText, Image } from "lucide-react";
+import { Calendar, User, FileText, Image as ImageIcon } from "lucide-react";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -83,7 +82,7 @@ export function TreatmentHistoryTab({ treatments }: TreatmentHistoryTabProps) {
                   <Card>
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm flex items-center gap-2">
-                        <Image className="size-4" />
+                        <ImageIcon className="size-4" aria-hidden="true" />
                         Fotos Antes y Después
                       </CardTitle>
                     </CardHeader>
@@ -95,7 +94,7 @@ export function TreatmentHistoryTab({ treatments }: TreatmentHistoryTabProps) {
                               Antes
                             </Badge>
                             <div className="aspect-square bg-muted rounded-lg flex items-center justify-center">
-                              <Image className="size-8 text-muted-foreground" />
+                              <ImageIcon className="size-8 text-muted-foreground" aria-label="Foto de antes del tratamiento" role="img" />
                             </div>
                           </div>
                         )}
@@ -105,7 +104,7 @@ export function TreatmentHistoryTab({ treatments }: TreatmentHistoryTabProps) {
                               Después
                             </Badge>
                             <div className="aspect-square bg-muted rounded-lg flex items-center justify-center">
-                              <Image className="size-8 text-muted-foreground" />
+                              <ImageIcon className="size-8 text-muted-foreground" aria-label="Foto de después del tratamiento" role="img" />
                             </div>
                           </div>
                         )}

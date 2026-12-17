@@ -1,5 +1,5 @@
 import { getResendClient } from './client';
-import { verificationEmailHtml } from './templates/verification';
+import { verificationEmailHtml, verificationEmailText } from './templates/verification';
 import { env } from '@/lib/env';
 
 /**
@@ -35,6 +35,7 @@ export async function sendVerificationEmail(
       to: email,
       subject: 'Verificá tu email — Cosmetología Lu',
       html: verificationEmailHtml(userName, rawToken),
+      text: verificationEmailText(userName, rawToken),
     });
 
     console.log('[Email:DEBUG] sendVerificationEmail — AFTER resend.emails.send', {

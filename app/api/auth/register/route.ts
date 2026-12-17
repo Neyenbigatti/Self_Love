@@ -99,15 +99,7 @@ export async function POST(request: Request) {
     );
 
     if (!emailResult.success) {
-      // ═══ DEBUG INSTRUMENTATION ═════════════════════════════════════════
-      // Log the failure with enough context to diagnose Resend in production.
-      console.error('[Register:DEBUG] sendVerificationEmail FAILED', {
-        email: email.trim().toLowerCase(),
-        userId,
-        endpoint: 'POST /api/auth/register',
-        errorMessage: emailResult.error,
-      });
-      // ═══════════════════════════════════════════════════════════════════
+      console.error('Register: verification email send failed', emailResult.error);
     }
 
     // ── Return 201 — NO JWT cookie set ──────────────────────────────────

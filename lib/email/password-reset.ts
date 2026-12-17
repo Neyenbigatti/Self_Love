@@ -1,5 +1,5 @@
 import { getResendClient } from './client';
-import { passwordResetHtml } from './templates/password-reset';
+import { passwordResetHtml, passwordResetText } from './templates/password-reset';
 import { env } from '@/lib/env';
 
 /**
@@ -20,6 +20,7 @@ export async function sendPasswordResetEmail(
       to: email,
       subject: 'Restablecé tu contraseña — Cosmetología Lu',
       html: passwordResetHtml(rawToken, userName),
+      text: passwordResetText(rawToken, userName),
     });
 
     if (response.error) {

@@ -51,6 +51,32 @@ export function verificationEmailHtml(
 </html>`;
 }
 
+/**
+ * Plain-text alternative for the verification email (same copy as the HTML).
+ */
+export function verificationEmailText(
+  userName: string,
+  rawToken: string,
+): string {
+  const verifyUrl = `${env.APP_URL}/api/auth/verify-email?token=${rawToken}`;
+
+  return [
+    'Verificá tu email',
+    '',
+    `Hola ${userName},`,
+    '',
+    'Gracias por registrarte en Cosmetología Lu. Abrí el siguiente enlace para verificar tu dirección de email:',
+    '',
+    verifyUrl,
+    '',
+    'Este enlace expira en 24 horas. Si no creaste una cuenta en Cosmetología Lu, podés ignorar este mensaje.',
+    '',
+    '--',
+    'Cosmetología Lu — Espacio de Salud y Rehabilitación',
+    '',
+  ].join('\n');
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')

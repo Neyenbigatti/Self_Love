@@ -48,6 +48,29 @@ export function passwordResetHtml(rawToken: string, userName: string): string {
 </html>`;
 }
 
+/**
+ * Plain-text alternative for the password reset email (same copy as the HTML).
+ */
+export function passwordResetText(rawToken: string, userName: string): string {
+  const resetUrl = `${env.APP_URL}/auth/reset-password?token=${rawToken}`;
+
+  return [
+    'Restablecé tu contraseña',
+    '',
+    `Hola ${userName},`,
+    '',
+    'Recibimos una solicitud para restablecer tu contraseña. Abrí el siguiente enlace para crear una nueva:',
+    '',
+    resetUrl,
+    '',
+    'Este enlace expira en 1 hora. Si no solicitaste este cambio, ignorá este mensaje.',
+    '',
+    '--',
+    'Cosmetología Lu — Espacio de Salud y Rehabilitación',
+    '',
+  ].join('\n');
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')

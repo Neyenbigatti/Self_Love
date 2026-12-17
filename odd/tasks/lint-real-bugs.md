@@ -14,11 +14,15 @@ Branch `fix/eslint-real-bugs`. Pending item 1 of `selflove/pending-next-session`
 
 ## Tasks
 
-- T1 — S1, S2, S3, S4, S6, S7 — dashboard files (patients page, exploration page, treatment-history-tab) — writer A — commit: pending
-- T2 — S1, S5, S6, S7 — patient portal and auth files (auth-card, reset-password-form, book page, history page, booking-calendar) — writer B — commit: pending
-- T3 — S7 — independent verification (Risk: item 6, no automated UI tests) — verifier — commit: n/a
+- T1 — S1, S2, S3, S4, S6, S7 — dashboard files (patients page, exploration page, treatment-history-tab) — writer A — commit: a32d8e2
+- T2 — S1, S5, S6, S7 — patient portal and auth files (auth-card, reset-password-form, book page, history page, booking-calendar) — writer B — commit: 0235ae0
+- T3 — S7 — independent verification (Risk: item 6, no automated UI tests) — verifier — done — independent verifier: S2-S7 pass, no blockers
 
 ## Log
 
 - L1 — User request (verbatim): "Vamos con el 1"
 - L2 — ESLint baseline over the 9 target files: 24 problems (15 errors, 9 warnings), exit 1.
+- L3 — T1 (writer A): eslint on the 3 dashboard files 16 problems → 6 (only `no-explicit-any` in exploration/page.tsx lines 39, 112, 191, 218, 264, 268); tsc exit 0. Selecting a patient no longer refetches the whole list (that refetch was the stale-closure bug); retry uses a `reloadKey`. Commit `a32d8e2`.
+- L4 — T2 (writer B): eslint on the 5 portal/auth files 8 problems → 0; tsc exit 0. Render-time derivation guarded by previous-value state; fetches setState in promise callbacks. Commit `0235ae0`.
+- L5 — Parent spot check: eslint on the 8 files → 6 problems, all `no-explicit-any` (in scope of pending item 10); `npx tsc --noEmit` exit 0; `npm run build` exit 0.
+- L6 — Independent verifier: S2-S7 pass, no blockers. Advisories (pre-existing, not regressions): booking-calendar has no stale-response guard (an in-flight fetch for date A can clear loading while date B loads, briefly showing empty slots); `daysMap` in the slots effect deps causes a duplicate fetch; book page `loadTreatments` has no stale-response guard on rapid professional changes. Manual browser check still pending (no UI tests).

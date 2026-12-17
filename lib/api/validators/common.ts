@@ -40,7 +40,12 @@ type Issue = {
   path: PropertyKey[];
   message: string;
   origin?: string;
+  expected?: string;
 };
+
+// zod 4 reports a fractional value on `.int()` as invalid_type (expected 'int'); in zod 3 that was
+// a non-aborting integer check, so the range checks still ran and reported.
+const isTypeError = (i: Issue) => i.code === 'invalid_type' && i.expected !== 'int';
 
 /**
  * Align zod 4's issue list with what zod 3 reported (same messages reach API clients):
@@ -52,13 +57,13 @@ type Issue = {
  */
 function zod3Issues(issues: readonly Issue[]): Issue[] {
   const key = (i: Issue) => JSON.stringify(i.path.map(String));
-  const typeErrorPaths = new Set(issues.filter((i) => i.code === 'invalid_type').map(key));
+  const typeErrorPaths = new Set(issues.filter(isTypeError).map(key));
   const rangeKey = (i: Issue) => key(i) + i.code;
   const explicitRange = new Set(
     issues.filter((i) => (i.code === 'too_big' || i.code === 'too_small') && i.origin !== 'int').map(rangeKey),
   );
   return issues.filter((i) => {
-    if (i.code !== 'invalid_type' && typeErrorPaths.has(key(i))) return false;
+    if (!isTypeError(i) && typeErrorPaths.has(key(i))) return false;
     if ((i.code === 'too_big' || i.code === 'too_small') && i.origin === 'int' && explicitRange.has(rangeKey(i))) return false;
     return true;
   });

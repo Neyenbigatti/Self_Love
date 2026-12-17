@@ -367,6 +367,26 @@ async function main() {
   await errEq(ET.templateConfigFieldSchema, { ...field, sortOrder: INF }, I, 'tpl sortOrder +Inf');
   await errEq(ET.templateConfigFieldSchema, { ...field, sortOrder: NINF }, I + ', Number must be greater than or equal to 0', 'tpl sortOrder -Inf');
 
+  // 3b. negative fractions on integer fields: integer error plus the range message (zod 3 ran every check)
+  const GE0 = 'Number must be greater than or equal to 0';
+  const fracCases: [string, any, (v: number) => unknown, string][] = [
+    ['create availability dayOfWeek', AV.createAvailabilitySchema, (v) => ({ ...av, dayOfWeek: v }), GE0],
+    ['update availability dayOfWeek', AV.updateAvailabilitySchema, (v) => ({ dayOfWeek: v }), GE0],
+    ['replaceDay dayOfWeek', AV.replaceDaySchema, (v) => ({ dayOfWeek: v, intervals: [] }), GE0],
+    ['create duration', TR.createTreatmentSchema, (v) => ({ ...tr, duration: v }), 'Duration must be positive'],
+    ['update duration', TR.updateTreatmentSchema, (v) => ({ duration: v }), 'Number must be greater than 0'],
+    ['create price', TR.createTreatmentSchema, (v) => ({ ...tr, price: v }), GE0],
+    ['update price', TR.updateTreatmentSchema, (v) => ({ price: v }), GE0],
+    ['create sortOrder', TR.createTreatmentSchema, (v) => ({ ...tr, sortOrder: v }), GE0],
+    ['update sortOrder', TR.updateTreatmentSchema, (v) => ({ sortOrder: v }), GE0],
+    ['photo fileSize', EX.photoSchema, (v) => ({ ...photo, fileSize: v }), 'Number must be greater than 0'],
+    ['tpl field sortOrder', ET.templateConfigFieldSchema, (v) => ({ ...field, sortOrder: v }), GE0],
+  ];
+  for (const [label, schema, mk, range] of fracCases) {
+    for (const v of [-1.5, -0.5, -1e-9]) await errEq(schema, mk(v), I + ', ' + range, 'negative fraction ' + label + ' ' + v);
+    await errEq(schema, mk(0.5), I, 'positive fraction ' + label);
+  }
+
   // 4. integers beyond +/-(2^53-1)
   const MAX = 'Number must be less than or equal to 9007199254740991';
   if (process.env.ZOD3_CROSSCHECK !== '1') {

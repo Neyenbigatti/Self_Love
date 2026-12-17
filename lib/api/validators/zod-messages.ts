@@ -23,13 +23,13 @@ function receivedType(input: unknown, expected: string): string {
 }
 
 /**
- * Reproduces the zod 3 output for a non-finite number: the integer check always
+ * Reproduces the zod 3 output for a non-finite or fractional number on an integer field: the integer check always
  * failed ("Expected integer, received float") and so did the range checks the value
  * violates, each with its own (custom or default) message, in declaration order.
  */
-function infinityMessage(iss: { input?: unknown; inst?: unknown }): string {
+function infinityMessage(iss: { input?: unknown; inst?: unknown; schema?: unknown }): string {
   const input = iss.input as number;
-  const checks = ((iss.inst as { _zod?: { def?: { checks?: unknown[] } } } | undefined)?._zod?.def?.checks ?? []) as {
+  const checks = (((iss.schema ?? iss.inst) as { _zod?: { def?: { checks?: unknown[] } } } | undefined)?._zod?.def?.checks ?? []) as {
     _zod: { def: { check: string; format?: string; value?: number | bigint; inclusive?: boolean; error?: (i: unknown) => string | undefined } };
   }[];
   const out: string[] = [];
@@ -55,8 +55,13 @@ z.config({
     switch (iss.code) {
       case 'invalid_type': {
         if (iss.input === undefined) return 'Required';
-        // zod 4 rejects +/-Infinity in z.number() before running any check; zod 3 ran them all.
-        if (iss.expected === 'number' && typeof iss.input === 'number' && !Number.isFinite(iss.input) && !Number.isNaN(iss.input)) return infinityMessage(iss);
+        // zod 4 rejects +/-Infinity (z.number()) and fractions (.int()) without running the range
+        // checks that follow; zod 3 ran them all, so rebuild its combined message.
+        if (typeof iss.input === 'number' && !Number.isNaN(iss.input)) {
+          const nonFinite = iss.expected === 'number' && !Number.isFinite(iss.input);
+          const fraction = iss.expected === 'int' && Number.isFinite(iss.input) && !Number.isInteger(iss.input);
+          if (nonFinite || fraction) return infinityMessage(iss);
+        }
         const expected = iss.expected === 'int' ? 'integer' : iss.expected === 'record' ? 'object' : iss.expected;
         return `Expected ${expected}, received ${receivedType(iss.input, iss.expected)}`;
       }

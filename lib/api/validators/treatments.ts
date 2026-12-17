@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import './zod-messages';
 
 export const createTreatmentSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio'),

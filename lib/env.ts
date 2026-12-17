@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import '@/lib/api/validators/zod-messages';
 
 const envSchema = z.object({
   // Database (Turso / SQLite)

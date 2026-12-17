@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import './zod-messages';
 import { NextResponse } from 'next/server';
 import { badRequest } from '../errors';
 
@@ -34,6 +35,40 @@ type ValidateError = { response: NextResponse };
 type ValidateSuccess<T> = { data: T };
 type ValidateResult<T> = ValidateSuccess<T> | ValidateError;
 
+type Issue = {
+  code: string;
+  path: PropertyKey[];
+  message: string;
+  origin?: string;
+  expected?: string;
+};
+
+// zod 4 reports a fractional value on `.int()` as invalid_type (expected 'int'); in zod 3 that was
+// a non-aborting integer check, so the range checks still ran and reported.
+const isTypeError = (i: Issue) => i.code === 'invalid_type' && i.expected !== 'int';
+
+/**
+ * Align zod 4's issue list with what zod 3 reported (same messages reach API clients):
+ *  - a wrong-typed value only yields its type error; zod 4 also ran length/format checks
+ *    on it (e.g. `[]` sent to `z.string().min(1)`);
+ *  - an integer outside the safe range that also violates an explicit range check
+ *    (zod 3 had no safe-range check) only reports the explicit range message.
+ * Everything else keeps its original order.
+ */
+function zod3Issues(issues: readonly Issue[]): Issue[] {
+  const key = (i: Issue) => JSON.stringify(i.path.map(String));
+  const typeErrorPaths = new Set(issues.filter(isTypeError).map(key));
+  const rangeKey = (i: Issue) => key(i) + i.code;
+  const explicitRange = new Set(
+    issues.filter((i) => (i.code === 'too_big' || i.code === 'too_small') && i.origin !== 'int').map(rangeKey),
+  );
+  return issues.filter((i) => {
+    if (!isTypeError(i) && typeErrorPaths.has(key(i))) return false;
+    if ((i.code === 'too_big' || i.code === 'too_small') && i.origin === 'int' && explicitRange.has(rangeKey(i))) return false;
+    return true;
+  });
+}
+
 /**
  * Safely parse `data` against `schema`.
  *
@@ -49,7 +84,7 @@ export function validate<T>(
   const result = schema.safeParse(data);
 
   if (!result.success) {
-    const messages = result.error.issues
+    const messages = zod3Issues(result.error.issues)
       .map((issue) => issue.message)
       .join(', ');
     return { response: badRequest(messages) };

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import './zod-messages';
 
 // ─── Config field types ─────────────────────────────────────────────────────────
 

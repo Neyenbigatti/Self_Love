@@ -1,6 +1,6 @@
 export {};
 /** Run with: npx tsx lib/payment/config.test.ts */
-import { buildReceiptMessage, buildWhatsAppUrl, formatARS, PAYMENT_ACCOUNT, DEFAULT_DEPOSIT_AMOUNT } from './config';
+import { buildReceiptMessage, buildWhatsAppUrl, formatARS, PAYMENT_ACCOUNT, DEFAULT_DEPOSIT_AMOUNT, DEFAULT_PAYMENT_ACCOUNTS, DEFAULT_WHATSAPP_NUMBER } from './config';
 
 let failed = 0;
 function eq(actual: unknown, expected: unknown, label: string) {
@@ -23,6 +23,11 @@ eq(
 eq(PAYMENT_ACCOUNT.cbu.value, '0140318103654458996487', 'cbu');
 eq(PAYMENT_ACCOUNT.alias.institution, 'MercadoPago', 'alias institution');
 eq(PAYMENT_ACCOUNT.holder, 'Lucía Belen Uncal', 'holder');
+eq(PAYMENT_ACCOUNT.alias.value, 'lu.tec.cosmetologa', 'corrected alias');
+eq(DEFAULT_PAYMENT_ACCOUNTS.length, 2, 'two default accounts');
+eq(DEFAULT_PAYMENT_ACCOUNTS[0].alias, 'lu.tec.cosmetologa', 'default MP alias');
+eq(DEFAULT_PAYMENT_ACCOUNTS[1].cbu, '0140318103654458996487', 'default Provincia cbu');
+eq(DEFAULT_WHATSAPP_NUMBER, '5492473560625', 'default whatsapp');
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exit(failed ? 1 : 0);

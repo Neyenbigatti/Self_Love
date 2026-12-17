@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import './zod-messages';
 import { NextResponse } from 'next/server';
 import { badRequest } from '../errors';
 

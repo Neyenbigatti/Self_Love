@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import './zod-messages';
 import { dateStringSchema, timeStringSchema, uuidSchema } from './common';
 import { addDays, isBefore, isAfter, startOfDay } from 'date-fns';
 import { BOOKING_WINDOW_DAYS } from '@/lib/constants';

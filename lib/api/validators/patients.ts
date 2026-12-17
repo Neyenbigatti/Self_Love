@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import './zod-messages';
 
 export const searchPatientsSchema = z.object({
   search: z.string().optional().default(''),

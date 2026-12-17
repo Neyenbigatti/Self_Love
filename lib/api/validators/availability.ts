@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import './zod-messages';
 import { dateStringSchema, timeStringSchema } from './common';
 
 export const createAvailabilitySchema = z

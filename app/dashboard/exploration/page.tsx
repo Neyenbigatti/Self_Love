@@ -8,7 +8,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { FacialAnalysisForm } from "@/components/exploration/facial-diagram";
 import { SkinEvaluationForm } from "@/components/exploration/skin-evaluation";
 import { PhotoCapture } from "@/components/exploration/photo-capture";
@@ -139,18 +138,29 @@ export default function PhysicalExplorationPage() {
     return () => { cancelled = true; };
   }, []);
 
+  // ── Reset form ─────────────────────────────────────────────────────────────
+  const resetForm = useCallback(() => {
+    setExplorationId(null);
+    setTemplate(null);
+    setResponses({});
+    setSkinEvaluation({});
+    setFacialAnalysis({});
+    setPhotos([]);
+    setNotes("");
+  }, []);
+
   // ── Fetch exploration + template when patient changes ──────────────────────
   useEffect(() => {
-    if (!selectedPatientId) {
-      resetForm();
-      setIsLoadingExploration(false);
-      setExplorationError(null);
-      return;
-    }
-
     let cancelled = false;
 
     const load = async () => {
+      if (!selectedPatientId) {
+        resetForm();
+        setIsLoadingExploration(false);
+        setExplorationError(null);
+        return;
+      }
+
       setIsLoadingExploration(true);
       setExplorationError(null);
 
@@ -243,19 +253,7 @@ export default function PhysicalExplorationPage() {
 
     load();
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedPatientId]);
-
-  // ── Reset form ─────────────────────────────────────────────────────────────
-  const resetForm = useCallback(() => {
-    setExplorationId(null);
-    setTemplate(null);
-    setResponses({});
-    setSkinEvaluation({});
-    setFacialAnalysis({});
-    setPhotos([]);
-    setNotes("");
-  }, []);
+  }, [selectedPatientId, resetForm]);
 
   // ── Save handler ───────────────────────────────────────────────────────────
   const handleSave = async () => {

@@ -2,6 +2,8 @@
  * Unit tests for pure helpers in lib/availability/dates.ts.
  * Run with: npx tsx lib/availability/dates.test.ts
  */
+export {}; // module scope (avoids global name clashes under tsc)
+
 let passed = 0;
 let failed = 0;
 function assert(c: boolean, label: string) {

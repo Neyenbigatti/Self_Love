@@ -283,6 +283,107 @@ async function main() {
   await errEq(TR.updateTreatmentSchema, { name: '' }, 'String must contain at least 1 character(s)', 'treatment update name');
   await errEq(TR.updateTreatmentSchema, { price: -1 }, 'Number must be greater than or equal to 0', 'treatment update price');
 
+  // ── regression: wrong-type inputs must produce only the zod 3 type error ──
+  const kinds: [unknown, string][] = [[null, 'null'], [5, 'number'], [[], 'array'], [{}, 'object'], [true, 'boolean']];
+  // 1. enums: non-string input reports the type error listing the options; only strings get "Invalid enum value"
+  const enumCases: [string, any, (v: unknown) => unknown, string][] = [
+    ['apt status', A.updateAppointmentSchema, (v) => ({ status: v }), "'pending' | 'confirmed' | 'cancelled' | 'completed'"],
+    ['avail type', AV.updateAvailabilitySchema, (v) => ({ type: v }), "'regular' | 'break' | 'blocked'"],
+    ['avail create type', AV.createAvailabilitySchema, (v) => ({ ...av, type: v }), "'regular' | 'break' | 'blocked'"],
+    ['patient gender', PA.updatePatientSchema, (v) => ({ gender: v }), "'male' | 'female' | 'other'"],
+    ['photo angle', EX.photoSchema, (v) => ({ ...photo, angle: v }), "'front' | 'left' | 'right' | 'up' | 'down'"],
+    ['tpl field type', ET.templateConfigFieldSchema, (v) => ({ ...field, type: v }), "'text' | 'textarea' | 'boolean' | 'number' | 'date' | 'select' | 'multiselect'"],
+  ];
+  for (const [label, schema, mk, opts] of enumCases)
+    for (const [v, t] of kinds)
+      await errEq(schema, mk(v), 'Expected ' + opts + ', received ' + t, 'enum ' + label + ' ' + t);
+  await errEq(PA.updatePatientSchema, { gender: '' }, "Invalid enum value. Expected 'male' | 'female' | 'other', received ''", 'enum string empty');
+
+  // 2. min(n) / regex on wrong types: only the type error
+  const strKinds: [unknown, string][] = [[[], 'array'], [{}, 'object'], [5, 'number'], [null, 'null'], [true, 'boolean']];
+  const strCases: [string, any, (v: unknown) => unknown][] = [
+    ['apt create patientId', A.createAppointmentSchema, (v) => ({ ...apt, patientId: v })],
+    ['apt create treatmentType', A.createAppointmentSchema, (v) => ({ ...apt, treatmentType: v })],
+    ['apt update treatmentType', A.updateAppointmentSchema, (v) => ({ treatmentType: v })],
+    ['patient create name', PA.createPatientSchema, (v) => ({ ...pat, name: v })],
+    ['patient create email', PA.createPatientSchema, (v) => ({ ...pat, email: v })],
+    ['patient create phone', PA.createPatientSchema, (v) => ({ ...pat, phone: v })],
+    ['patient update name', PA.updatePatientSchema, (v) => ({ name: v })],
+    ['patient update email', PA.updatePatientSchema, (v) => ({ email: v })],
+    ['patient update phone', PA.updatePatientSchema, (v) => ({ phone: v })],
+    ['treatment create name', TR.createTreatmentSchema, (v) => ({ ...tr, name: v })],
+    ['treatment update name', TR.updateTreatmentSchema, (v) => ({ name: v })],
+    ['tpl slug', ET.createExplorationTemplateSchema, (v) => ({ ...tpl, slug: v })],
+    ['tpl name', ET.createExplorationTemplateSchema, (v) => ({ ...tpl, name: v })],
+    ['tpl update name', ET.updateExplorationTemplateSchema, (v) => ({ name: v })],
+    ['tpl field key', ET.templateConfigFieldSchema, (v) => ({ ...field, key: v })],
+    ['tpl field label', ET.templateConfigFieldSchema, (v) => ({ ...field, label: v })],
+    ['tpl section id', ET.templateConfigSectionSchema, (v) => ({ ...section, id: v })],
+    ['tpl section title', ET.templateConfigSectionSchema, (v) => ({ ...section, title: v })],
+    ['photo url', EX.photoSchema, (v) => ({ ...photo, url: v })],
+    ['expl patientId', EX.createExplorationSchema, (v) => ({ ...ex, patientId: v })],
+    ['note content', CN.createClinicalNoteSchema, (v) => ({ date: '2026-01-01', content: v })],
+    ['note update content', CN.updateClinicalNoteSchema, (v) => ({ content: v })],
+    ['uuid', uuidSchema, (v) => v],
+    ['date', dateStringSchema, (v) => v],
+    ['time', timeStringSchema, (v) => v],
+    ['apt create date', A.createAppointmentSchema, (v) => ({ ...apt, date: v })],
+    ['apt create startTime', A.createAppointmentSchema, (v) => ({ ...apt, startTime: v })],
+    ['replaceDates item', AV.replaceDatesSchema, (v) => ({ dates: [v], intervals: [] })],
+  ];
+  for (const [label, schema, mk] of strCases)
+    for (const [v, t] of strKinds)
+      await errEq(schema, mk(v), 'Expected string, received ' + t, 'string ' + label + ' ' + t);
+  // array min on wrong types
+  await errEq(AV.replaceDatesSchema, { dates: '', intervals: [] }, 'Expected array, received string', 'dates empty string');
+  await errEq(AV.replaceDatesSchema, { dates: {}, intervals: [] }, 'Expected array, received object', 'dates object');
+  await errEq(AV.replaceDatesSchema, { dates: null, intervals: [] }, 'Expected array, received null', 'dates null');
+  await errEq(ET.templateConfigSchema, { sections: '' }, 'Expected array, received string', 'tpl sections empty string');
+  await errEq(ET.templateConfigSchema, { sections: {} }, 'Expected array, received object', 'tpl sections object');
+  await errEq(ET.templateConfigSectionSchema, { ...section, fields: '' }, 'Expected array, received string', 'tpl fields empty string');
+  await errEq(ET.templateConfigSectionSchema, { ...section, fields: 5 }, 'Expected array, received number', 'tpl fields number');
+  // right type still reports every issue (regex + refine on strings)
+  await errEq(dateStringSchema, 'abc', 'Formato YYYY-MM-DD, Fecha inexistente', 'string right type keeps all issues');
+  await errEq(ET.createExplorationTemplateSchema, { ...tpl, slug: '' }, 'El identificador es obligatorio, Slug must be lowercase kebab-case', 'slug empty string keeps both');
+  // wrong type on one field does not hide issues on other fields
+  await errEq(PA.createPatientSchema, { name: [], email: 'bad', phone: '' }, 'Expected string, received array, Email inválido, El teléfono es obligatorio', 'issues on other paths preserved in order');
+
+  // 3. JSON Infinity (JSON.parse('1e999')) on integer fields
+  const INF = JSON.parse('1e999');
+  const NINF = JSON.parse('-1e999');
+  const I = 'Expected integer, received float';
+  await errEq(AV.updateAvailabilitySchema, { dayOfWeek: INF }, I + ', Number must be less than or equal to 6', 'dayOfWeek +Inf');
+  await errEq(AV.updateAvailabilitySchema, { dayOfWeek: NINF }, I + ', Number must be greater than or equal to 0', 'dayOfWeek -Inf');
+  await errEq(AV.replaceDaySchema, { dayOfWeek: INF, intervals: [] }, I + ', Number must be less than or equal to 6', 'replaceDay +Inf');
+  await errEq(TR.createTreatmentSchema, { ...tr, duration: INF }, I, 'duration +Inf');
+  await errEq(TR.createTreatmentSchema, { ...tr, duration: NINF }, I + ', Duration must be positive', 'duration -Inf');
+  await errEq(TR.updateTreatmentSchema, { duration: NINF }, I + ', Number must be greater than 0', 'update duration -Inf');
+  await errEq(TR.createTreatmentSchema, { ...tr, price: INF }, I, 'price +Inf');
+  await errEq(TR.createTreatmentSchema, { ...tr, price: NINF }, I + ', Number must be greater than or equal to 0', 'price -Inf');
+  await errEq(TR.createTreatmentSchema, { ...tr, sortOrder: NINF }, I + ', Number must be greater than or equal to 0', 'sortOrder -Inf');
+  await errEq(TR.createTreatmentSchema, { ...tr, sortOrder: INF }, I, 'sortOrder +Inf');
+  await errEq(EX.photoSchema, { ...photo, fileSize: INF }, I, 'fileSize +Inf');
+  await errEq(EX.photoSchema, { ...photo, fileSize: NINF }, I + ', Number must be greater than 0', 'fileSize -Inf');
+  await errEq(ET.templateConfigFieldSchema, { ...field, sortOrder: INF }, I, 'tpl sortOrder +Inf');
+  await errEq(ET.templateConfigFieldSchema, { ...field, sortOrder: NINF }, I + ', Number must be greater than or equal to 0', 'tpl sortOrder -Inf');
+
+  // 4. integers beyond +/-(2^53-1)
+  const MAX = 'Number must be less than or equal to 9007199254740991';
+  if (process.env.ZOD3_CROSSCHECK !== '1') {
+    // INTENTIONAL CHANGE vs zod 3 (which accepted them): rejected, with zod-3-style wording
+    await errEq(TR.createTreatmentSchema, { ...tr, duration: 2 ** 53 }, MAX, 'duration 2^53 rejected');
+    await errEq(TR.createTreatmentSchema, { ...tr, price: 1e21 }, MAX, 'price 1e21 rejected');
+    await errEq(TR.updateTreatmentSchema, { sortOrder: 2 ** 53 }, MAX, 'sortOrder 2^53 rejected');
+    await errEq(EX.photoSchema, { ...photo, fileSize: 1e21 }, MAX, 'fileSize 1e21 rejected');
+    await errEq(ET.templateConfigFieldSchema, { ...field, sortOrder: 1e21 }, MAX, 'tpl sortOrder 1e21 rejected');
+  }
+  await okEq(TR.updateTreatmentSchema, { duration: 2 ** 53 - 1 }, { duration: 2 ** 53 - 1 }, 'duration 2^53-1 accepted');
+  // range errors win: only what zod 3 showed
+  await errEq(AV.updateAvailabilitySchema, { dayOfWeek: 1e21 }, 'Number must be less than or equal to 6', 'dayOfWeek 1e21');
+  await errEq(AV.updateAvailabilitySchema, { dayOfWeek: -1e21 }, 'Number must be greater than or equal to 0', 'dayOfWeek -1e21');
+  await errEq(TR.updateTreatmentSchema, { duration: -1e21 }, 'Number must be greater than 0', 'duration -1e21');
+  await errEq(TR.createTreatmentSchema, { ...tr, price: -(2 ** 53) }, 'Number must be greater than or equal to 0', 'price -2^53');
+
   // ── raw safeParse shape used by other callers (issues[].path / message) ──
   const rr = A.createAppointmentSchema.safeParse({ ...apt, endTime: '09:00' });
   assert(!rr.success, 'safeParse fails');

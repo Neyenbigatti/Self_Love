@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { DepositPaymentCard } from '@/components/patient-portal/deposit-payment-card'
 import { BookingCalendar } from '@/components/patient-portal/booking-calendar'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -53,6 +54,8 @@ export default function BookAppointmentPage() {
 
   // Session data
   const [userId, setUserId] = useState<string | null>(null)
+  const [userName, setUserName] = useState('')
+  const [booked, setBooked] = useState<{ date: Date; startTime: string; treatmentType: string } | null>(null)
   const [professionals, setProfessionals] = useState<Professional[]>([])
   const [loadingSession, setLoadingSession] = useState(true)
 
@@ -77,6 +80,7 @@ export default function BookAppointmentPage() {
       .then((r) => r.json())
       .then((data) => {
         setUserId(data.user?.id ?? null)
+        setUserName(data.user?.name ?? '')
         setProfessionals(data.professionals ?? [])
         // Auto-select if only one professional
         if (data.professionals?.length === 1) {
@@ -197,8 +201,8 @@ export default function BookAppointmentPage() {
         throw new Error(data.error || 'Error al reservar turno')
       }
 
-      // Success — redirect to patient dashboard
-      router.push('/patient?booked=true')
+      // Success — show deposit payment info (status flow unchanged)
+      setBooked({ date: selectedDate, startTime: selectedTime, treatmentType: selectedTreatment.name })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Algo salió mal')
     } finally {
@@ -225,6 +229,27 @@ export default function BookAppointmentPage() {
     return (
       <div className="flex items-center justify-center py-20">
         <div className="animate-pulse text-muted-foreground text-sm">Cargando...</div>
+      </div>
+    )
+  }
+
+  // ── Booked: confirmation + deposit payment ────────────────────────────────
+
+  if (booked) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="font-serif text-2xl font-semibold text-foreground lg:text-3xl leading-tight">
+            ¡Turno reservado!
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Tu turno quedó pendiente. Para confirmarlo, abonás la seña y nos enviás el comprobante.
+          </p>
+        </div>
+        <DepositPaymentCard patientName={userName} appointment={booked} />
+        <Button variant="outline" className="w-full sm:w-auto" onClick={() => router.push('/patient?booked=true')}>
+          Ir a mis turnos
+        </Button>
       </div>
     )
   }

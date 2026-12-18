@@ -81,6 +81,10 @@ const i4 = buildDayCards(
 )
 assert(i4.length === 2 && i4[0].type === 'break' && i4[1].type === 'blocked', 'weekly break still shown next to date block')
 
+const j = buildDayCards([regular, rule('break', '13:00', '14:00')], [{ ...appt('09:00', '09:45'), id: 'a1', treatmentType: 'Limpieza' }], 1, '2030-01-07')
+assert(j[0].type === 'appointment' && j[0].appointment?.id === 'a1' && j[0].appointment?.treatmentType === 'Limpieza', 'appointment card carries source appointment')
+assert(j[1].type === 'break' && j[1].appointment === undefined, 'break card has no appointment')
+
 if (failed) { console.log(`\n${failed} failed`); process.exit(1) }
 console.log('\nall passed')
 export {}

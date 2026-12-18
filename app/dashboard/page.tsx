@@ -6,7 +6,7 @@ import { format, isSameDay } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { StatsCard } from '@/components/dashboard/stats-card'
 import { AppointmentsTable } from '@/components/dashboard/appointments-table'
-import { WeeklySchedule } from '@/components/dashboard/weekly-schedule'
+import { WeeklySchedule, type DaySchedule, type ScheduleSlot } from '@/components/dashboard/weekly-schedule'
 import { RecentPatients } from '@/components/dashboard/recent-patients'
 import { getWeekDays, getWeekRange } from '@/lib/dashboard/week-range'
 import { buildDayCards } from '@/lib/dashboard/day-cards'
@@ -17,11 +17,7 @@ import {
   useDashboardModules,
   type DashboardModuleId,
 } from '@/hooks/use-dashboard-modules'
-import type {
-  AppointmentTableItem,
-  DaySchedule,
-  ScheduleSlot,
-} from './types'
+import type { AppointmentTableItem } from './types'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -67,6 +63,9 @@ function buildWeeklySchedule(
     endTime: string
     patientName: string
     status: string
+    id?: string
+    treatmentType?: string | null
+    notes?: string | null
   }>,
   now: Date,
 ): DaySchedule[] {

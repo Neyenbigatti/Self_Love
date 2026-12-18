@@ -14,6 +14,9 @@ export interface DayAppointment {
   endTime: string
   patientName: string
   status?: string
+  id?: string
+  treatmentType?: string | null
+  notes?: string | null
 }
 
 export interface DayCard {
@@ -22,6 +25,8 @@ export interface DayCard {
   time: string
   title: string
   type: 'appointment' | 'break' | 'blocked'
+  /** Source appointment (only for type 'appointment'), used by the detail modal */
+  appointment?: DayAppointment
 }
 
 function toMinutes(time: string): number {
@@ -88,6 +93,7 @@ export function buildDayCards(
         time: range(apt.startTime, apt.endTime),
         title: apt.patientName.split(' ')[0],
         type: 'appointment',
+        appointment: apt,
       },
     })
   }

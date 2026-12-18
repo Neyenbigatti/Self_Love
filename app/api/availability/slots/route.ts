@@ -7,6 +7,7 @@ import { requireRole } from '@/lib/api/auth-guard';
 import { badRequest, serverError } from '@/lib/api/errors';
 import { isRealCalendarDate } from '@/lib/api/validators/common';
 import { computeSlots } from '@/lib/availability/slots';
+import { getClinicProfessional, clinicProfessionalMissing } from '@/lib/clinic/professional';
 
 // ─── GET /api/availability/slots ─────────────────────────────────────────────
 // Calculate available 30-min slots for a given date and professional.
@@ -17,18 +18,26 @@ export async function GET(request: Request) {
     const session = await getSession();
     const auth = requireRole(session, 'professional', 'patient');
     if (!('user' in auth)) return auth;
+    const { user } = auth;
 
     // ── Parse query params ──────────────────────────────────────────────────
     const { searchParams } = new URL(request.url);
     const date = searchParams.get('date');
-    const professionalId = searchParams.get('professionalId');
+    const requestedProfessionalId = searchParams.get('professionalId')?.trim();
     const durationParam = searchParams.get('duration');
 
     if (!date || !isRealCalendarDate(date)) {
       return badRequest('La fecha es obligatoria (AAAA-MM-DD)');
     }
-    if (!professionalId || !professionalId.trim()) {
-      return badRequest('professionalId es obligatorio');
+
+    // Patients never choose the professional; professionals default to themselves.
+    let professionalId: string;
+    if (user.role === 'patient') {
+      const clinicProfessional = await getClinicProfessional(db);
+      if (!clinicProfessional) return clinicProfessionalMissing();
+      professionalId = clinicProfessional.id;
+    } else {
+      professionalId = requestedProfessionalId || user.id;
     }
 
     // ── Parse optional duration param ────────────────────────────────────────

@@ -6,12 +6,14 @@ import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
 import { createTreatmentSchema } from '@/lib/api/validators/treatments';
-import { badRequest, conflict, serverError } from '@/lib/api/errors';
+import { conflict, serverError } from '@/lib/api/errors';
 import { treatmentNameExists } from '@/lib/api/treatment-names';
+import { getClinicProfessional, clinicProfessionalMissing } from '@/lib/clinic/professional';
 import { randomUUID } from 'crypto';
 
 // ─── GET /api/treatment-types ─────────────────────────────────────────────────
-// Both roles: list treatment types, optionally filtered by professional
+// Patients: active treatments of the clinic professional (professionalId ignored).
+// Professionals: own treatments, or those of the optional professionalId.
 export async function GET(request: Request) {
   try {
     const session = await getSession();
@@ -25,12 +27,13 @@ export async function GET(request: Request) {
     // ── Resolve professional filter ──────────────────────────────────────────
     let targetProfessionalId: string;
 
-    if (professionalId) {
-      targetProfessionalId = professionalId;
-    } else if (user.role === 'professional') {
-      targetProfessionalId = user.id;
+    if (user.role === 'patient') {
+      // Patients never choose the professional: ignore any professionalId.
+      const clinicProfessional = await getClinicProfessional(db);
+      if (!clinicProfessional) return clinicProfessionalMissing();
+      targetProfessionalId = clinicProfessional.id;
     } else {
-      return badRequest('professionalId es obligatorio para pacientes');
+      targetProfessionalId = professionalId || user.id;
     }
 
     const conditions = [eq(treatmentTypes.professionalId, targetProfessionalId)];

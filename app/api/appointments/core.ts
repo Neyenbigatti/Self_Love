@@ -9,6 +9,7 @@ import { validate } from '@/lib/api/validators/common';
 import { createAppointmentSchema } from '@/lib/api/validators/appointments';
 import { badRequest, conflict } from '@/lib/api/errors';
 import { checkBookable } from '@/lib/availability/booking';
+import { getClinicProfessional, clinicProfessionalMissing } from '@/lib/clinic/professional';
 
 // Core of POST /api/appointments, with the session and db injected so it can
 // be tested against a temporary DB.
@@ -35,16 +36,16 @@ export async function createAppointment(
     professionalId = user.id;
     patientId = data.patientId;
   } else {
-    // Patient creates appointment for themselves; must specify professionalId
+    // Patient creates appointment for themselves. The professional is always the
+    // clinic's single professional; any client-supplied professionalId is ignored.
     const rawBody = body as Record<string, unknown>;
     if (typeof rawBody.patientId !== 'string' || rawBody.patientId !== user.id) {
       return badRequest('No pudimos validar tu sesión. Volvé a iniciar sesión e intentá de nuevo.');
     }
-    if (typeof rawBody.professionalId !== 'string' || !rawBody.professionalId.trim()) {
-      return badRequest('professionalId es obligatorio para pacientes');
-    }
+    const clinicProfessional = await getClinicProfessional(db);
+    if (!clinicProfessional) return clinicProfessionalMissing();
     patientId = user.id;
-    professionalId = rawBody.professionalId.trim();
+    professionalId = clinicProfessional.id;
   }
 
   // ── Overlap check ───────────────────────────────────────────────────────

@@ -1,5 +1,7 @@
 export interface DayRule {
   dayOfWeek: number | null
+  /** 'yyyy-MM-dd' for date-specific exceptions; null/undefined for weekly rules */
+  specificDate?: string | null
   startTime: string
   endTime: string
   type: string
@@ -11,6 +13,7 @@ export interface DayAppointment {
   startTime: string
   endTime: string
   patientName: string
+  status?: string
 }
 
 export interface DayCard {
@@ -39,13 +42,20 @@ function range(start: string, end: string): string {
  * Builds one card per appointment, break and blocked interval for a day.
  * - Appointments are always shown (even if unaligned or outside regular rules).
  * - Breaks/blocks are shown only when they overlap a regular rule (as before).
+ * - Cancelled appointments are never shown.
+ * - Date-specific rules apply only when specificDate === dateStr (like booking:
+ *   they add to the weekly rules). Date-specific breaks/blocks always show;
+ *   date-specific regular entries count as regular hours for weekly breaks.
  * - Sorted by start time; ids are unique within the day.
  */
 export function buildDayCards(
   dayRules: DayRule[],
   dayAppointments: DayAppointment[],
   dayOfWeek: number,
+  dateStr?: string,
 ): DayCard[] {
+  dayRules = dayRules.filter((r) => !r.specificDate || r.specificDate === dateStr)
+  dayAppointments = dayAppointments.filter((a) => a.status !== 'cancelled')
   const regular = dayRules.filter((r) => r.type === 'regular')
   const overlapsRegular = (r: DayRule) =>
     regular.some(
@@ -58,7 +68,8 @@ export function buildDayCards(
 
   for (const type of ['break', 'blocked'] as const) {
     for (const r of dayRules) {
-      if (r.type !== type || !overlapsRegular(r)) continue
+      if (r.type !== type) continue
+      if (!r.specificDate && !overlapsRegular(r)) continue
       entries.push({
         start: toMinutes(r.startTime),
         card: {

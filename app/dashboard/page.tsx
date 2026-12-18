@@ -55,6 +55,7 @@ function toAppointmentRow(apt: {
 function buildWeeklySchedule(
   availEntries: Array<{
     dayOfWeek: number | null
+    specificDate: string | null
     startTime: string
     endTime: string
     type: string
@@ -65,6 +66,7 @@ function buildWeeklySchedule(
     startTime: string
     endTime: string
     patientName: string
+    status: string
   }>,
   now: Date,
 ): DaySchedule[] {
@@ -76,9 +78,10 @@ function buildWeeklySchedule(
     const dateStr = format(day, 'yyyy-MM-dd')
     const isToday = isSameDay(day, now)
 
-    const dayRules = availEntries.filter((e) => e.dayOfWeek === dayOfWeek)
+    const dayRules = availEntries.filter((e) => e.specificDate === dateStr || (!e.specificDate && e.dayOfWeek === dayOfWeek),
+    )
     const dayAppts = weekAppointments.filter((a) => a.date === dateStr)
-    const slots: ScheduleSlot[] = buildDayCards(dayRules, dayAppts, dayOfWeek)
+    const slots: ScheduleSlot[] = buildDayCards(dayRules, dayAppts, dayOfWeek, dateStr)
 
     days.push({
       day: format(day, 'EEE', { locale: es }),

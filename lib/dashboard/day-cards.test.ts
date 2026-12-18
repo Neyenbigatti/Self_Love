@@ -46,6 +46,41 @@ assert(f.length === 1, 'appointment on day without rules still shown')
 const g = buildDayCards([regular, rule('break', '07:00', '08:00')], [], 1)
 assert(g.length === 0, 'break outside regular rules not shown (as before)')
 
+const dateRule = (date: string, type: string, s: string, e: string, label: string | null = null): DayRule =>
+  ({ dayOfWeek: null, specificDate: date, startTime: s, endTime: e, type, label })
+
+const h = buildDayCards(
+  [regular],
+  [{ ...appt('09:00', '09:45'), status: 'cancelled' }, { ...appt('10:00', '10:45', 'Luis'), status: 'confirmed' }],
+  1,
+  '2030-01-07',
+)
+assert(h.length === 1 && h[0].title === 'Luis', 'cancelled appointment excluded')
+const h2 = buildDayCards(
+  [regular],
+  (['pending', 'confirmed', 'completed'] as const).map((s, i) => ({ ...appt(`1${i}:00`, `1${i}:30`), status: s })),
+  1,
+  '2030-01-07',
+)
+assert(h2.length === 3, 'pending, confirmed and completed kept')
+
+const i1 = buildDayCards([regular, dateRule('2030-01-07', 'blocked', '11:00', '12:30', 'Congreso')], [], 1, '2030-01-07')
+assert(
+  i1.length === 1 && i1[0].type === 'blocked' && i1[0].title === 'Congreso' && i1[0].time === '11:00 – 12:30',
+  'date-specific blocked → one card with label and range',
+)
+const i2 = buildDayCards([regular, dateRule('2030-01-14', 'blocked', '11:00', '12:30', 'Otro')], [], 1, '2030-01-07')
+assert(i2.length === 0, 'date-specific entry for another date ignored')
+const i3 = buildDayCards([dateRule('2030-01-07', 'blocked', '00:00', '23:59')], [], 1, '2030-01-07')
+assert(i3.length === 1 && i3[0].time === '00:00 – 23:59', 'date block shown even without regular rules')
+const i4 = buildDayCards(
+  [regular, rule('break', '13:00', '14:00', 'Almuerzo'), dateRule('2030-01-07', 'blocked', '15:00', '16:00')],
+  [],
+  1,
+  '2030-01-07',
+)
+assert(i4.length === 2 && i4[0].type === 'break' && i4[1].type === 'blocked', 'weekly break still shown next to date block')
+
 if (failed) { console.log(`\n${failed} failed`); process.exit(1) }
 console.log('\nall passed')
 export {}

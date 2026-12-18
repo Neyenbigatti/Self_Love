@@ -1,0 +1,91 @@
+export interface DayRule {
+  dayOfWeek: number | null
+  startTime: string
+  endTime: string
+  type: string
+  label: string | null
+}
+
+export interface DayAppointment {
+  date: string
+  startTime: string
+  endTime: string
+  patientName: string
+}
+
+export interface DayCard {
+  id: string
+  /** Real range, "HH:mm – HH:mm" */
+  time: string
+  title: string
+  type: 'appointment' | 'break' | 'blocked'
+}
+
+function toMinutes(time: string): number {
+  const [h, m] = time.split(':').map(Number)
+  return h * 60 + m
+}
+
+function hhmm(time: string): string {
+  const [h, m] = time.split(':')
+  return `${h.padStart(2, '0')}:${m.padStart(2, '0')}`
+}
+
+function range(start: string, end: string): string {
+  return `${hhmm(start)} – ${hhmm(end)}`
+}
+
+/**
+ * Builds one card per appointment, break and blocked interval for a day.
+ * - Appointments are always shown (even if unaligned or outside regular rules).
+ * - Breaks/blocks are shown only when they overlap a regular rule (as before).
+ * - Sorted by start time; ids are unique within the day.
+ */
+export function buildDayCards(
+  dayRules: DayRule[],
+  dayAppointments: DayAppointment[],
+  dayOfWeek: number,
+): DayCard[] {
+  const regular = dayRules.filter((r) => r.type === 'regular')
+  const overlapsRegular = (r: DayRule) =>
+    regular.some(
+      (g) =>
+        toMinutes(r.startTime) < toMinutes(g.endTime) &&
+        toMinutes(r.endTime) > toMinutes(g.startTime),
+    )
+
+  const entries: Array<{ start: number; card: Omit<DayCard, 'id'> }> = []
+
+  for (const type of ['break', 'blocked'] as const) {
+    for (const r of dayRules) {
+      if (r.type !== type || !overlapsRegular(r)) continue
+      entries.push({
+        start: toMinutes(r.startTime),
+        card: {
+          time: range(r.startTime, r.endTime),
+          title: r.label ?? (type === 'break' ? 'Break' : 'Blocked'),
+          type,
+        },
+      })
+    }
+  }
+
+  for (const apt of dayAppointments) {
+    entries.push({
+      start: toMinutes(apt.startTime),
+      card: {
+        time: range(apt.startTime, apt.endTime),
+        title: apt.patientName.split(' ')[0],
+        type: 'appointment',
+      },
+    })
+  }
+
+  // Array.prototype.sort is stable → ties keep insertion order
+  entries.sort((a, b) => a.start - b.start)
+
+  return entries.map((e, i) => ({
+    id: `${e.card.type}-${dayOfWeek}-${i + 1}`,
+    ...e.card,
+  }))
+}

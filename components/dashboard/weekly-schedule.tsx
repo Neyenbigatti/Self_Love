@@ -61,7 +61,7 @@ export function WeeklySchedule({ schedule }: WeeklyScheduleProps) {
                     slotStyles[slot.type]
                   )}
                 >
-                  <p className="font-medium">{slot.time}</p>
+                  <p className="font-medium break-words">{slot.time}</p>
                   <p className="truncate">{slot.title}</p>
                 </div>
               ))}

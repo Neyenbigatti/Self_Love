@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
 
 interface AccountForm {
   rowId: number;
@@ -30,7 +29,8 @@ const emptyAccount = (): AccountForm => ({ rowId: nextRowId++, entity: "", holde
 export function PaymentSettings() {
   const [accounts, setAccounts] = useState<AccountForm[]>([]);
   const [whatsapp, setWhatsapp] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [reloadToken, setReloadToken] = useState(0);
   const [saving, setSaving] = useState(false);
 
   function applyData(data: PaymentData) {
@@ -52,14 +52,21 @@ export function PaymentSettings() {
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
-        if (active) applyData(data);
+        if (!Array.isArray(data?.accounts) || typeof data.whatsappNumber !== "string") {
+          throw new Error("invalid payment settings");
+        }
+        if (active) {
+          applyData(data);
+          setStatus("ready");
+        }
       })
-      .catch(() => toast.error("No se pudieron cargar los datos de pago"))
-      .finally(() => active && setLoading(false));
+      .catch(() => {
+        if (active) setStatus("error");
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadToken]);
 
   function updateAccount(rowId: number, field: TextField, value: string) {
     setAccounts((prev) => prev.map((a) => (a.rowId === rowId ? { ...a, [field]: value } : a)));
@@ -74,6 +81,7 @@ export function PaymentSettings() {
   }
 
   async function handleSave() {
+    if (status !== "ready") return;
     setSaving(true);
     try {
       const res = await fetch("/api/settings/payment", {
@@ -109,8 +117,22 @@ export function PaymentSettings() {
         <CardTitle className="text-lg font-serif">Datos de pago</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {loading ? (
-          <Spinner />
+        {status === "loading" ? (
+          <p className="text-sm text-muted-foreground">Cargando datos de pago…</p>
+        ) : status === "error" ? (
+          <div className="space-y-3">
+            <p className="text-sm text-foreground">No pudimos cargar los datos de pago.</p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setStatus("loading");
+                setReloadToken((n) => n + 1);
+              }}
+            >
+              Reintentar
+            </Button>
+          </div>
         ) : (
           <>
             <p className="text-sm text-muted-foreground">

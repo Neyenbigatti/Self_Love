@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/auth/password-input"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 
@@ -159,9 +159,8 @@ export function ResetPasswordForm({ onSwitchToLogin, onSwitchToForgot }: ResetPa
         <Label htmlFor="reset-password" className="text-sm font-medium text-foreground">
           Nueva Contraseña
         </Label>
-        <Input
+        <PasswordInput
           id="reset-password"
-          type="password"
           placeholder="Creá una contraseña segura"
           value={password}
           onChange={(e) => {
@@ -192,9 +191,8 @@ export function ResetPasswordForm({ onSwitchToLogin, onSwitchToForgot }: ResetPa
         <Label htmlFor="reset-confirm" className="text-sm font-medium text-foreground">
           Confirmar Contraseña
         </Label>
-        <Input
+        <PasswordInput
           id="reset-confirm"
-          type="password"
           placeholder="Repetí la contraseña"
           value={confirm}
           onChange={(e) => {

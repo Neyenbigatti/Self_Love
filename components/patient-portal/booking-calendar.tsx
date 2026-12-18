@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { BOOKING_WINDOW_DAYS } from "@/lib/constants";
+import { createLatestRequestGuard } from "@/lib/patient-portal/latest-request";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -113,17 +114,26 @@ export function BookingCalendar({
 
   // ── Fetch slots for a specific date ────────────────────────────────────────
   // Network request only: state is updated after the await (no sync setState)
+  const [guard] = useState(createLatestRequestGuard);
+
+  // Abort any in-flight request on unmount
+  useEffect(() => () => guard.cancel(), [guard]);
+
   const loadSlots = useCallback(
     (dateStr: string) => {
       const durationParam = duration ? `&duration=${duration}` : "";
+      // Starting a new request aborts the previous one; only the latest may touch state
+      const req = guard.begin();
       return fetch(
         `/api/availability/slots?date=${dateStr}${durationParam}`,
+        { signal: req.signal },
       )
         .then((res) => {
           if (!res.ok) throw new Error("Error al cargar disponibilidad");
           return res.json();
         })
         .then((data) => {
+          if (!req.isLatest()) return;
           const daySlots: DaySlots = {
             date: dateStr,
             slots: data.slots ?? [],
@@ -135,13 +145,16 @@ export function BookingCalendar({
           });
         })
         .catch((err) => {
+          if (!req.isLatest() || (err instanceof Error && err.name === "AbortError")) return;
           setError(
             err instanceof Error ? err.message : "Error al cargar horarios",
           );
         })
-        .finally(() => setLoading(false));
+        .finally(() => {
+          if (req.isLatest()) setLoading(false);
+        });
     },
-    [duration],
+    [duration, guard],
   );
 
   // Variant for event handlers (retry): marks loading first

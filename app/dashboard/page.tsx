@@ -2,15 +2,14 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { CalendarDays, Users, CheckCircle, Clock, Loader2, SlidersHorizontal, LayoutGrid } from 'lucide-react'
-import {
-  startOfWeek, endOfWeek, addDays, format, isSameDay,
-  parseISO,
-} from 'date-fns'
+import { format, isSameDay } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { StatsCard } from '@/components/dashboard/stats-card'
 import { AppointmentsTable } from '@/components/dashboard/appointments-table'
 import { WeeklySchedule } from '@/components/dashboard/weekly-schedule'
 import { RecentPatients } from '@/components/dashboard/recent-patients'
+import { getWeekDays, getWeekRange } from '@/lib/dashboard/week-range'
+import { buildDayCards } from '@/lib/dashboard/day-cards'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Switch } from '@/components/ui/switch'
@@ -25,11 +24,6 @@ import type {
 } from './types'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function timeToMinutes(time: string): number {
-  const [h, m] = time.split(':').map(Number)
-  return h * 60 + m
-}
 
 function formatTime12h(time: string): string {
   const [h, m] = time.split(':').map(Number)
@@ -61,6 +55,7 @@ function toAppointmentRow(apt: {
 function buildWeeklySchedule(
   availEntries: Array<{
     dayOfWeek: number | null
+    specificDate: string | null
     startTime: string
     endTime: string
     type: string
@@ -71,101 +66,22 @@ function buildWeeklySchedule(
     startTime: string
     endTime: string
     patientName: string
+    status: string
   }>,
   now: Date,
 ): DaySchedule[] {
-  const weekStart = startOfWeek(now, { weekStartsOn: 1 })
   const days: DaySchedule[] = []
 
-  for (let i = 0; i < 5; i++) {
-    const day = addDays(weekStart, i)
-    const dayOfWeek = day.getDay() // 1=Mon … 5=Fri
+  // Monday … Sunday (7 days)
+  for (const day of getWeekDays(now)) {
+    const dayOfWeek = day.getDay() // 0=Sun, 1=Mon … 6=Sat
     const dateStr = format(day, 'yyyy-MM-dd')
     const isToday = isSameDay(day, now)
 
-    // Get rules for this day of week
-    const dayRules = availEntries.filter((e) => e.dayOfWeek === dayOfWeek)
-    const regularRules = dayRules.filter((e) => e.type === 'regular')
-    const breakRules = dayRules.filter((e) => e.type === 'break')
-    const blockedRules = dayRules.filter((e) => e.type === 'blocked')
-
-    // Get appointments for this day
+    const dayRules = availEntries.filter((e) => e.specificDate === dateStr || (!e.specificDate && e.dayOfWeek === dayOfWeek),
+    )
     const dayAppts = weekAppointments.filter((a) => a.date === dateStr)
-
-    // Generate 30-min slots from regular rules
-    const slots: ScheduleSlot[] = []
-    const slotIdCounter: Record<string, number> = {}
-
-    for (const rule of regularRules) {
-      const start = timeToMinutes(rule.startTime)
-      const end = timeToMinutes(rule.endTime)
-
-      for (let t = start; t < end; t += 30) {
-        const h = Math.floor(t / 60)
-        const m = t % 60
-        const time = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
-
-        // Check if this slot falls in a break period
-        const inBreak = breakRules.some(
-          (br) => t >= timeToMinutes(br.startTime) && t < timeToMinutes(br.endTime),
-        )
-        if (inBreak) {
-          const label = breakRules.find(
-            (br) => t >= timeToMinutes(br.startTime) && t < timeToMinutes(br.endTime),
-          )?.label
-          const counter = (slotIdCounter['break'] ?? 0) + 1
-          slotIdCounter['break'] = counter
-          slots.push({
-            id: `break-${dayOfWeek}-${counter}`,
-            time,
-            title: label ?? 'Break',
-            type: 'break',
-          })
-          continue
-        }
-
-        // Check if this slot is in a blocked period
-        const inBlocked = blockedRules.some(
-          (bl) => t >= timeToMinutes(bl.startTime) && t < timeToMinutes(bl.endTime),
-        )
-        if (inBlocked) {
-          const label = blockedRules.find(
-            (bl) => t >= timeToMinutes(bl.startTime) && t < timeToMinutes(bl.endTime),
-          )?.label
-          const counter = (slotIdCounter['blocked'] ?? 0) + 1
-          slotIdCounter['blocked'] = counter
-          slots.push({
-            id: `blocked-${dayOfWeek}-${counter}`,
-            time,
-            title: label ?? 'Blocked',
-            type: 'blocked',
-          })
-          continue
-        }
-
-        // Check if an appointment falls in this slot
-        const slotEnd = t + 30
-        const matchingAppt = dayAppts.find((apt) => {
-          const aptStart = timeToMinutes(apt.startTime)
-          const aptEnd = timeToMinutes(apt.endTime)
-          return t < aptEnd && slotEnd > aptStart
-        })
-
-        if (matchingAppt) {
-          const counter = (slotIdCounter['appt'] ?? 0) + 1
-          slotIdCounter['appt'] = counter
-          // Use first name only for compact display
-          const firstName = matchingAppt.patientName.split(' ')[0]
-          slots.push({
-            id: `appt-${dayOfWeek}-${counter}`,
-            time,
-            title: firstName,
-            type: 'appointment',
-          })
-        }
-        // Don't add empty available slots — the mock shows only used+break+blocked
-      }
-    }
+    const slots: ScheduleSlot[] = buildDayCards(dayRules, dayAppts, dayOfWeek, dateStr)
 
     days.push({
       day: format(day, 'EEE', { locale: es }),
@@ -271,8 +187,7 @@ export default function DashboardPage() {
 
     try {
       const now = new Date()
-      const weekStart = format(startOfWeek(now, { weekStartsOn: 1 }), 'yyyy-MM-dd')
-      const weekEnd = format(endOfWeek(now, { weekStartsOn: 1 }), 'yyyy-MM-dd')
+      const { startDate: weekStart, endDate: weekEnd } = getWeekRange(now)
 
       // Fetch all data slices in parallel
       const [

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/auth/password-input"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 import { normalizePhone, PHONE_REQUIRED_MESSAGE, PHONE_INVALID_MESSAGE } from "@/lib/validation/phone"
@@ -267,9 +268,8 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
         error={fieldError("password")}
         hint="Mínimo 8 caracteres"
       >
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           placeholder="Creá una contraseña segura"
           value={formData.password}
           onChange={(e) => handleChange("password", e.target.value)}

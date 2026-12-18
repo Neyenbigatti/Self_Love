@@ -2,15 +2,13 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { CalendarDays, Users, CheckCircle, Clock, Loader2, SlidersHorizontal, LayoutGrid } from 'lucide-react'
-import {
-  startOfWeek, endOfWeek, addDays, format, isSameDay,
-  parseISO,
-} from 'date-fns'
+import { format, isSameDay, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { StatsCard } from '@/components/dashboard/stats-card'
 import { AppointmentsTable } from '@/components/dashboard/appointments-table'
 import { WeeklySchedule } from '@/components/dashboard/weekly-schedule'
 import { RecentPatients } from '@/components/dashboard/recent-patients'
+import { getWeekDays, getWeekRange } from '@/lib/dashboard/week-range'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Switch } from '@/components/ui/switch'
@@ -74,12 +72,11 @@ function buildWeeklySchedule(
   }>,
   now: Date,
 ): DaySchedule[] {
-  const weekStart = startOfWeek(now, { weekStartsOn: 1 })
   const days: DaySchedule[] = []
 
-  for (let i = 0; i < 5; i++) {
-    const day = addDays(weekStart, i)
-    const dayOfWeek = day.getDay() // 1=Mon … 5=Fri
+  // Monday … Sunday (7 days)
+  for (const day of getWeekDays(now)) {
+    const dayOfWeek = day.getDay() // 0=Sun, 1=Mon … 6=Sat
     const dateStr = format(day, 'yyyy-MM-dd')
     const isToday = isSameDay(day, now)
 
@@ -271,8 +268,7 @@ export default function DashboardPage() {
 
     try {
       const now = new Date()
-      const weekStart = format(startOfWeek(now, { weekStartsOn: 1 }), 'yyyy-MM-dd')
-      const weekEnd = format(endOfWeek(now, { weekStartsOn: 1 }), 'yyyy-MM-dd')
+      const { startDate: weekStart, endDate: weekEnd } = getWeekRange(now)
 
       // Fetch all data slices in parallel
       const [

@@ -32,7 +32,8 @@ export function WeeklySchedule({ schedule }: WeeklyScheduleProps) {
       <div className="border-b border-border px-4 py-4 lg:px-6">
         <h3 className="text-lg font-semibold text-foreground">Agenda Semanal</h3>
       </div>
-      <div className="grid grid-cols-5 divide-x divide-border">
+      <div className="overflow-x-auto">
+      <div className="grid min-w-[560px] grid-cols-7 divide-x divide-border lg:min-w-0">
         {schedule.map((day) => (
           <div key={day.day} className="min-h-[200px]">
             <div
@@ -67,6 +68,7 @@ export function WeeklySchedule({ schedule }: WeeklyScheduleProps) {
             </div>
           </div>
         ))}
+      </div>
       </div>
     </div>
   )

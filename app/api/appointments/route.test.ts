@@ -32,11 +32,20 @@ function localDate(offsetDays: number): string {
 
 async function main() {
   const { db } = await import('@/lib/db');
-  const { availability, appointments } = await import('@/lib/db/schema');
+  const { availability, appointments, users } = await import('@/lib/db/schema');
   const { createAppointment } = await import('./core');
   const { checkBookable } = await import('@/lib/availability/booking');
   const { timeStringSchema } = await import('@/lib/api/validators/common');
 
+  await db.run(`CREATE TABLE users (
+    id text PRIMARY KEY NOT NULL, email text NOT NULL UNIQUE, password_hash text NOT NULL,
+    name text NOT NULL, phone text, role text NOT NULL, avatar text, date_of_birth text,
+    gender text, address text, notes text, title text, clinic_name text,
+    email_verified integer NOT NULL DEFAULT 0, email_verified_at text,
+    session_version integer NOT NULL DEFAULT 0,
+    created_at text NOT NULL DEFAULT (datetime('now')))`);
+  // Patients book with the clinic professional, resolved server-side from users
+  await db.insert(users).values({ id: 'pro1', email: 'pro1@t.com', passwordHash: 'x', name: 'Pro', role: 'professional' });
   await db.run(`CREATE TABLE availability (
     id text PRIMARY KEY NOT NULL, professional_id text NOT NULL,
     day_of_week integer, specific_date text,

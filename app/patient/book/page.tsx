@@ -15,12 +15,9 @@ import { BookingCalendar } from '@/components/patient-portal/booking-calendar'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-interface Professional {
-  id: string
+interface ClinicProfessionalInfo {
   name: string
   title: string | null
-  clinicName: string | null
-  avatar: string | null
 }
 
 interface TreatmentType {
@@ -56,15 +53,14 @@ export default function BookAppointmentPage() {
   const [userId, setUserId] = useState<string | null>(null)
   const [userName, setUserName] = useState('')
   const [booked, setBooked] = useState<{ date: Date; startTime: string; treatmentType: string } | null>(null)
-  const [professionals, setProfessionals] = useState<Professional[]>([])
+  const [professional, setProfessional] = useState<ClinicProfessionalInfo | null>(null)
   const [loadingSession, setLoadingSession] = useState(true)
 
   // Booking state
   const [step, setStep] = useState<Step>('treatment')
-  const [selectedProfessional, setSelectedProfessional] = useState<Professional | null>(null)
   const [selectedTreatment, setSelectedTreatment] = useState<TreatmentType | null>(null)
   const [treatmentTypes, setTreatmentTypes] = useState<TreatmentType[]>([])
-  const [loadingTreatments, setLoadingTreatments] = useState(false)
+  const [loadingTreatments, setLoadingTreatments] = useState(true)
 
   // Date & time state
   const [selectedDate, setSelectedDate] = useState<Date | undefined>()
@@ -74,18 +70,14 @@ export default function BookAppointmentPage() {
   const [booking, setBooking] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // ── Fetch session + professionals on mount ────────────────────────────────
+  // ── Fetch session (+ clinic professional display info) on mount ───────────
   useEffect(() => {
     fetch('/api/auth/me')
       .then((r) => r.json())
       .then((data) => {
         setUserId(data.user?.id ?? null)
         setUserName(data.user?.name ?? '')
-        setProfessionals(data.professionals ?? [])
-        // Auto-select if only one professional
-        if (data.professionals?.length === 1) {
-          setSelectedProfessional(data.professionals[0])
-        }
+        setProfessional(data.professional ?? null)
       })
       .catch(() => {
         setError('Error al cargar la sesión. Intentá de nuevo.')
@@ -93,22 +85,10 @@ export default function BookAppointmentPage() {
       .finally(() => setLoadingSession(false))
   }, [])
 
-  // ── Fetch treatment types when professional is selected ───────────────────
-  // Reset list/loading during render when the selected professional changes
-  const [treatmentsProfessional, setTreatmentsProfessional] = useState<Professional | null>(null)
-  if (selectedProfessional !== treatmentsProfessional) {
-    setTreatmentsProfessional(selectedProfessional)
-    if (selectedProfessional) {
-      setLoadingTreatments(true)
-      setTreatmentTypes([])
-    }
-  }
-
+  // ── Fetch treatment types on mount ────────────────────────────────────────
   // Network request only: state is updated in async callbacks
   const loadTreatments = useCallback(() => {
-    if (!selectedProfessional) return
-
-    fetch(`/api/treatment-types?professionalId=${selectedProfessional.id}`)
+    fetch('/api/treatment-types')
       .then((r) => r.json())
       .then((data) => {
         setTreatmentTypes(data.treatmentTypes ?? [])
@@ -117,24 +97,21 @@ export default function BookAppointmentPage() {
         setError('Error al cargar tratamientos.')
       })
       .finally(() => setLoadingTreatments(false))
-  }, [selectedProfessional])
+  }, [])
 
   // Refetch variant used by event handlers (marks loading first)
   const fetchTreatments = useCallback(() => {
-    if (!selectedProfessional) return
     setLoadingTreatments(true)
     setTreatmentTypes([])
     loadTreatments()
-  }, [selectedProfessional, loadTreatments])
+  }, [loadTreatments])
 
   useEffect(() => {
     loadTreatments()
   }, [loadTreatments])
 
-  // ── Refetch treatments when tab regains focus (e.g. professional toggled active/inactive) ──
+  // ── Refetch treatments when tab regains focus (e.g. treatment toggled active/inactive) ──
   useEffect(() => {
-    if (!selectedProfessional) return
-
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
         fetchTreatments()
@@ -152,7 +129,7 @@ export default function BookAppointmentPage() {
       document.removeEventListener('visibilitychange', handleVisibility)
       window.removeEventListener('focus', handleFocus)
     }
-  }, [fetchTreatments, selectedProfessional])
+  }, [fetchTreatments])
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -173,7 +150,7 @@ export default function BookAppointmentPage() {
   }
 
   const handleConfirm = async () => {
-    if (!userId || !selectedProfessional || !selectedTreatment || !selectedDate || !selectedTime) return
+    if (!userId || !selectedTreatment || !selectedDate || !selectedTime) return
 
     setBooking(true)
     setError(null)
@@ -186,7 +163,6 @@ export default function BookAppointmentPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           patientId: userId,
-          professionalId: selectedProfessional.id,
           treatmentType: selectedTreatment.name,
           treatmentTypeId: selectedTreatment.id,
           date: format(selectedDate, 'yyyy-MM-dd'),
@@ -278,67 +254,6 @@ export default function BookAppointmentPage() {
     )
   }
 
-  // ── Professional not available ────────────────────────────────────────────
-
-  if (professionals.length === 0) {
-    return (
-      <div className="space-y-8">
-        <Link href="/patient" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="size-4" />
-          Volver a mis turnos
-        </Link>
-        <Card>
-          <CardHeader>
-            <CardTitle>No hay profesionales disponibles</CardTitle>
-            <CardDescription>No hay profesionales disponibles para reservar en este momento.</CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    )
-  }
-
-  // ── Professional selection (multi-professional support) ───────────────────
-
-  if (!selectedProfessional) {
-    return (
-      <div className="space-y-8">
-        <Link href="/patient" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="size-4" />
-          Volver a mis turnos
-        </Link>
-
-        <div>
-          <h1 className="font-serif text-2xl font-semibold text-foreground lg:text-3xl leading-tight">
-            Reservar un Turno
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Seleccioná un profesional para reservar.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          {professionals.map((pro) => (
-            <Card
-              key={pro.id}
-              className="cursor-pointer transition-all hover:border-accent hover:shadow-sm"
-              onClick={() => setSelectedProfessional(pro)}
-            >
-              <CardHeader>
-                <CardTitle className="text-lg">{pro.name}</CardTitle>
-                {pro.title && (
-                  <CardDescription>{pro.title}</CardDescription>
-                )}
-                {pro.clinicName && (
-                  <p className="text-sm text-muted-foreground lg:text-xs">{pro.clinicName}</p>
-                )}
-              </CardHeader>
-            </Card>
-          ))}
-        </div>
-      </div>
-    )
-  }
-
   // ── Step indicator ────────────────────────────────────────────────────────
 
   const steps = [
@@ -410,10 +325,11 @@ export default function BookAppointmentPage() {
           {step === 'datetime' && 'Elija su fecha y hora más cómoda:'}
           {step === 'confirm' && 'Confirmar Turno'}
         </h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          Reservando con <span className="font-medium text-foreground">{selectedProfessional.name}</span>
-          {selectedProfessional.clinicName && <> &middot; {selectedProfessional.clinicName}</>}
-        </p>
+        {professional && (
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Reservando con <span className="font-medium text-foreground">{professional.name}</span>
+          </p>
+        )}
       </div>
 
       {/* Error banner */}
@@ -435,7 +351,7 @@ export default function BookAppointmentPage() {
               <CardHeader>
                 <CardTitle>No hay tratamientos disponibles</CardTitle>
                 <CardDescription>
-                  Este profesional todavía no configuró sus tratamientos.
+                  Todavía no hay tratamientos configurados.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -482,7 +398,6 @@ export default function BookAppointmentPage() {
       {step === 'datetime' && (
         <div className="space-y-6">
           <BookingCalendar
-            professionalId={selectedProfessional.id}
             onSlotSelect={handleSlotSelect}
             selectedDate={selectedDate}
             selectedTime={selectedTime}
@@ -527,15 +442,17 @@ export default function BookAppointmentPage() {
               </div>
 
               {/* Professional */}
-              <div className="rounded-lg bg-secondary/50 p-4">
-                <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-1 lg:text-xs">
-                  Profesional
-                </p>
-                <p className="font-semibold text-foreground">{selectedProfessional.name}</p>
-                {selectedProfessional.title && (
-                  <p className="text-sm text-muted-foreground">{selectedProfessional.title}</p>
-                )}
-              </div>
+              {professional && (
+                <div className="rounded-lg bg-secondary/50 p-4">
+                  <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground mb-1 lg:text-xs">
+                    Profesional
+                  </p>
+                  <p className="font-semibold text-foreground">{professional.name}</p>
+                  {professional.title && (
+                    <p className="text-sm text-muted-foreground">{professional.title}</p>
+                  )}
+                </div>
+              )}
 
               {/* Date & Time */}
               <div className="rounded-lg bg-secondary/50 p-4">

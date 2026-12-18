@@ -28,7 +28,6 @@ import { BOOKING_WINDOW_DAYS } from "@/lib/constants";
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface BookingCalendarProps {
-  professionalId: string;
   onSlotSelect: (date: Date, time: string) => void;
   selectedDate?: Date;
   selectedTime?: string;
@@ -52,7 +51,6 @@ const DAY_NAMES = ["LU", "MA", "MI", "JU", "VI", "SA", "DO"];
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function BookingCalendar({
-  professionalId,
   onSlotSelect,
   selectedDate,
   selectedTime,
@@ -119,7 +117,7 @@ export function BookingCalendar({
     (dateStr: string) => {
       const durationParam = duration ? `&duration=${duration}` : "";
       return fetch(
-        `/api/availability/slots?date=${dateStr}&professionalId=${professionalId}${durationParam}`,
+        `/api/availability/slots?date=${dateStr}${durationParam}`,
       )
         .then((res) => {
           if (!res.ok) throw new Error("Error al cargar disponibilidad");
@@ -143,7 +141,7 @@ export function BookingCalendar({
         })
         .finally(() => setLoading(false));
     },
-    [professionalId, duration],
+    [duration],
   );
 
   // Variant for event handlers (retry): marks loading first
@@ -157,7 +155,7 @@ export function BookingCalendar({
   );
 
   // Mark loading during render when a fetch is about to start for a new key
-  const fetchKey = `${activeDateStr}|${professionalId}|${duration ?? ""}`;
+  const fetchKey = `${activeDateStr}|${duration ?? ""}`;
   const [prevFetchKey, setPrevFetchKey] = useState<string | null>(null);
   if (prevFetchKey !== fetchKey) {
     setPrevFetchKey(fetchKey);

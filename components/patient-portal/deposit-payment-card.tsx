@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/dialog";
 import {
   DEFAULT_DEPOSIT_AMOUNT,
-  DEFAULT_PAYMENT_ACCOUNTS,
   DEFAULT_WHATSAPP_NUMBER,
   type PaymentAccount,
   buildWhatsAppUrl,
@@ -71,7 +70,9 @@ function CopyRow({ label, value }: { label: string; value: string }) {
 
 export function DepositPaymentCard({ patientName, appointment }: DepositPaymentCardProps) {
   const [amount, setAmount] = useState<number>(DEFAULT_DEPOSIT_AMOUNT);
-  const [accounts, setAccounts] = useState<readonly PaymentAccount[]>(DEFAULT_PAYMENT_ACCOUNTS);
+  const [accounts, setAccounts] = useState<readonly PaymentAccount[] | null>(null);
+  const [accountsStatus, setAccountsStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [reloadToken, setReloadToken] = useState(0);
   const [whatsappNumber, setWhatsappNumber] = useState<string>(DEFAULT_WHATSAPP_NUMBER);
 
   useEffect(() => {
@@ -90,17 +91,23 @@ export function DepositPaymentCard({ patientName, appointment }: DepositPaymentC
   useEffect(() => {
     let cancelled = false;
     fetch("/api/settings/payment")
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("payment settings unavailable"))))
       .then((data) => {
-        if (cancelled || !data) return;
-        if (Array.isArray(data.accounts) && data.accounts.length > 0) setAccounts(data.accounts);
+        if (cancelled) return;
+        if (!Array.isArray(data?.accounts) || data.accounts.length === 0) throw new Error("invalid payment settings");
+        setAccounts(data.accounts);
         if (typeof data.whatsappNumber === "string" && data.whatsappNumber) setWhatsappNumber(data.whatsappNumber);
+        setAccountsStatus("ready");
       })
-      .catch(() => {});
+      .catch(() => {
+        if (cancelled) return;
+        setAccounts(null);
+        setAccountsStatus("error");
+      });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadToken]);
 
   const whatsappUrl = buildWhatsAppUrl(
     buildAppointmentReceiptMessage({
@@ -122,18 +129,38 @@ export function DepositPaymentCard({ patientName, appointment }: DepositPaymentC
         </p>
       </div>
 
-      <div className="space-y-3">
-        {accounts.map((account, i) => (
-          <div key={`${account.entity}-${i}`} className="space-y-2">
-            <div className="rounded-lg bg-secondary/50 p-3">
-              <p className="text-xs text-muted-foreground">{account.entity} · Titular</p>
-              <p className="text-sm font-medium text-foreground">{account.holder}</p>
+      {accountsStatus === "loading" && (
+        <p className="rounded-lg bg-secondary/50 p-3 text-sm text-muted-foreground">Cargando datos de pago…</p>
+      )}
+
+      {accountsStatus === "error" && (
+        <div className="space-y-2 rounded-lg bg-secondary/50 p-3">
+          <p className="text-sm text-foreground">
+            No pudimos cargar los datos de pago. Escribinos por WhatsApp y te los pasamos.
+          </p>
+          <Button type="button" variant="outline" size="sm" onClick={() => {
+              setAccountsStatus("loading");
+              setReloadToken((n) => n + 1);
+            }}>
+            Reintentar
+          </Button>
+        </div>
+      )}
+
+      {accountsStatus === "ready" && accounts && (
+        <div className="space-y-3">
+          {accounts.map((account, i) => (
+            <div key={`${account.entity}-${i}`} className="space-y-2">
+              <div className="rounded-lg bg-secondary/50 p-3">
+                <p className="text-xs text-muted-foreground">{account.entity} · Titular</p>
+                <p className="text-sm font-medium text-foreground">{account.holder}</p>
+              </div>
+              {account.alias && <CopyRow label="Alias" value={account.alias} />}
+              {account.cbu && <CopyRow label="CBU/CVU" value={account.cbu} />}
             </div>
-            {account.alias && <CopyRow label="Alias" value={account.alias} />}
-            {account.cbu && <CopyRow label="CBU/CVU" value={account.cbu} />}
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <div className="space-y-2">
         <Button asChild className="w-full bg-brand-rose text-[#6B3B3B] hover:bg-brand-rose/90">

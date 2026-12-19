@@ -8,6 +8,7 @@ import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
 import { updateAppointmentSchema } from '@/lib/api/validators/appointments';
 import { checkBookable, checkLeadTime } from '@/lib/availability/booking';
+import { updateAppointmentIfStatus } from './guarded-update';
 import { badRequest, serverError, conflict, notFound, forbidden } from '@/lib/api/errors';
 
 // ─── Valid status transitions ────────────────────────────────────────────────
@@ -99,6 +100,12 @@ export async function PATCH(
     if ('response' in parsed) return parsed.response;
 
     const data = parsed.data;
+
+    // Nothing updatable after validation ({} or unknown-only keys). Checked
+    // before the DB fetch, so a missing appointment also yields 400 here.
+    if (Object.values(data).every((v) => v === undefined)) {
+      return badRequest('No hay cambios para aplicar');
+    }
 
     // ── Fetch existing appointment ──────────────────────────────────────────
     const [existing] = await db
@@ -229,9 +236,9 @@ export async function PATCH(
     }
 
     // ── Update ──────────────────────────────────────────────────────────────
-    const [result] = await db
-      .update(appointments)
-      .set({
+    // Conditional on the status read above, so a concurrent change can't
+    // apply an invalid transition.
+    const result = await updateAppointmentIfStatus(id, existing.status, {
         ...(data.status !== undefined && { status: data.status as typeof appointments.status.enumValues[number] }),
         ...(data.treatmentType !== undefined && {
           treatmentType: data.treatmentType,
@@ -243,9 +250,11 @@ export async function PATCH(
         ...(data.startTime !== undefined && { startTime: data.startTime }),
         ...(data.endTime !== undefined && { endTime: data.endTime }),
         ...(data.notes !== undefined && { notes: data.notes }),
-      })
-      .where(eq(appointments.id, id))
-      .returning();
+    });
+
+    if (!result) {
+      return conflict('El turno fue modificado por otra persona. Recargá e intentá de nuevo.');
+    }
 
     return NextResponse.json({ appointment: result });
   } catch (error) {

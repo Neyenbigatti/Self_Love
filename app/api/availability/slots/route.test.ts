@@ -55,6 +55,26 @@ async function main() {
   res = await get('');
   assert(res.status === 400, 'missing date still → 400');
 
+  console.log('\nlead time (patient only)');
+  const { clinicNow, meetsLeadTime } = await import('@/lib/availability/now');
+  const nowC = clinicNow();
+  const [ty, tm, td] = nowC.today.split('-').map(Number);
+  const yday = new Date(Date.UTC(ty, tm - 1, td - 1)).toISOString().slice(0, 10);
+  await as('pat');
+  res = await get(`?date=${yday}`);
+  json = await res.json();
+  assert(res.status === 200 && json.slots.length === 0, 'patient: past date → no slots');
+  res = await get(`?date=${nowC.today}`);
+  json = await res.json();
+  assert(
+    res.status === 200 && json.slots.every((s: { time: string }) => meetsLeadTime(nowC.today, s.time, clinicNow())),
+    'patient: today has no slots earlier than now+60min',
+  );
+  await as('pro');
+  res = await get(`?date=${yday}`);
+  json = await res.json();
+  assert(res.status === 200 && json.slots.length === 2, 'professional: past date still lists slots');
+
   console.log('\nprofessional unchanged');
   await as('pro');
   res = await get(`?date=${date}&professionalId=pat2`);

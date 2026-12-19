@@ -7,7 +7,7 @@ import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
 import { updateAppointmentSchema } from '@/lib/api/validators/appointments';
-import { checkBookable } from '@/lib/availability/booking';
+import { checkBookable, checkLeadTime } from '@/lib/availability/booking';
 import { badRequest, serverError, conflict, notFound, forbidden } from '@/lib/api/errors';
 
 // ─── Valid status transitions ────────────────────────────────────────────────
@@ -159,6 +159,19 @@ export async function PATCH(
       if (data.status === 'completed' && user.role !== 'professional') {
         return forbidden('Only professionals can mark appointments as completed');
       }
+    }
+
+    // ── Minimum lead time when a patient reschedules ────────────────────────
+    if (
+      user.role === 'patient' &&
+      (data.date || data.startTime || data.endTime) &&
+      data.status !== 'cancelled'
+    ) {
+      const tooSoon = checkLeadTime(
+        data.date ?? existing.date,
+        data.startTime ?? existing.startTime,
+      );
+      if (tooSoon) return badRequest(tooSoon);
     }
 
     // ── Re-check overlap if rescheduling ────────────────────────────────────

@@ -149,6 +149,22 @@ async function main() {
   res = await createAppointment(pro, { ...body(fullDay, '09:00', '09:30'), patientId: 'pat1' }, db);
   assert(res.status === 201 && (await res.json()).appointment.status === 'confirmed', 'professional can still book on own blocked day (confirmed)');
 
+  console.log('\nminimum 1h lead time (clinic timezone)');
+  // okDay 09:30 in Buenos Aires (UTC-3) = 12:30Z
+  const fixedNow = new Date(`${okDay}T12:30:00Z`);
+  const before = await count();
+  res = await createAppointment(patient, body(okDay, '09:00', '09:30'), db, fixedNow);
+  json = await res.json();
+  assert(res.status === 400 && json.error === 'Los turnos deben reservarse con al menos 1 hora de anticipación', 'patient past slot today → 400 + message');
+  res = await createAppointment(patient, body(okDay, '10:00', '10:30'), db, fixedNow);
+  assert(res.status === 400, 'patient now+30min → 400');
+  res = await createAppointment(patient, body(okDay, '10:00', '10:30'), db, new Date(`${okDay}T12:59:00Z`));
+  assert(res.status === 400, 'patient now+59min (10:00 vs 09:59) → 400');
+  assert((await count()) === before, 'no rows created by lead-time rejections');
+  res = await createAppointment(pro, { ...body(localDate(14), '09:00', '09:30'), patientId: 'pat1' }, db, new Date(`${localDate(14)}T12:30:00Z`));
+  assert(res.status === 201 && (await res.json()).appointment.status === 'confirmed', 'professional can still book a past slot');
+  assert((await count()) === before + 1, 'professional row created');
+
   console.log('\nauth preserved');
   res = await createAppointment(null, body(okDay, '09:00', '09:30'), db);
   assert(res.status === 401, 'no session → 401');

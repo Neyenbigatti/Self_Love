@@ -6,6 +6,7 @@ import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { badRequest, serverError } from '@/lib/api/errors';
 import { isRealCalendarDate } from '@/lib/api/validators/common';
+import { clinicNow, meetsLeadTime } from '@/lib/availability/now';
 import { computeSlots } from '@/lib/availability/slots';
 import { getClinicProfessional, clinicProfessionalMissing } from '@/lib/clinic/professional';
 
@@ -88,7 +89,13 @@ export async function GET(request: Request) {
       );
 
     // ── Steps 2–6: pure computation (full-day block, breaks, blocked, appointments) ──
-    const slots = computeSlots(entries, existingAppointments, date, slotDuration);
+    let slots = computeSlots(entries, existingAppointments, date, slotDuration);
+    // Patients can't book slots starting before now + 60 min (clinic timezone).
+    // The professional's own view is unchanged (they may override).
+    if (user.role === 'patient') {
+      const now = clinicNow();
+      slots = slots.filter((s) => meetsLeadTime(date, s.time, now));
+    }
 
     return NextResponse.json({ slots, date, professionalId });
   } catch (error) {

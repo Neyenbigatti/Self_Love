@@ -8,7 +8,7 @@ import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
 import { createAppointmentSchema } from '@/lib/api/validators/appointments';
 import { badRequest, conflict } from '@/lib/api/errors';
-import { checkBookable } from '@/lib/availability/booking';
+import { checkBookable, checkLeadTime } from '@/lib/availability/booking';
 import { getClinicProfessional, clinicProfessionalMissing } from '@/lib/clinic/professional';
 
 // Core of POST /api/appointments, with the session and db injected so it can
@@ -17,6 +17,7 @@ export async function createAppointment(
   session: SessionUser | null,
   body: unknown,
   db: typeof Db,
+  now: Date = new Date(),
 ): Promise<NextResponse> {
   const auth = requireRole(session, 'professional', 'patient');
   if (!('user' in auth)) return auth;
@@ -46,6 +47,12 @@ export async function createAppointment(
     if (!clinicProfessional) return clinicProfessionalMissing();
     patientId = user.id;
     professionalId = clinicProfessional.id;
+  }
+
+  // ── Minimum lead time (patients only; the professional may override) ─────
+  if (user.role === 'patient') {
+    const tooSoon = checkLeadTime(data.date, data.startTime, now);
+    if (tooSoon) return badRequest(tooSoon);
   }
 
   // ── Overlap check ───────────────────────────────────────────────────────

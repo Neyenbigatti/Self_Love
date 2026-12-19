@@ -3,8 +3,14 @@ import type { db as Db } from '@/lib/db';
 import { appointments, availability } from '@/lib/db/schema';
 import { isRealCalendarDate } from '@/lib/api/validators/common';
 import { computeSlots, timeToMinutes } from './slots';
+import { clinicNow, meetsLeadTime, MIN_LEAD_MESSAGE } from './now';
 
 export const SLOT_UNAVAILABLE_MESSAGE = 'El horario seleccionado no está disponible.';
+
+/** Patient lead-time guard: error message when the start is < now + 60 min (clinic timezone), else null. */
+export function checkLeadTime(date: string, startTime: string, now: Date = new Date()): string | null {
+  return meetsLeadTime(date, startTime, clinicNow(now)) ? null : MIN_LEAD_MESSAGE;
+}
 
 /**
  * Server-side booking guard: the requested start time must be an available

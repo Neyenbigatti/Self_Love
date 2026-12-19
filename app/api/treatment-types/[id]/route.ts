@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { treatmentTypes, appointments } from '@/lib/db/schema';
-import { eq, and, ne, inArray } from 'drizzle-orm';
+import { eq, and, inArray } from 'drizzle-orm';
 import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
 import { updateTreatmentSchema } from '@/lib/api/validators/treatments';
 import { treatmentNameExists } from '@/lib/api/treatment-names';
 import { serverError, notFound, forbidden, conflict } from '@/lib/api/errors';
+
+// Appointment statuses that block renaming/deleting a treatment type
+const ACTIVE_APPOINTMENT_STATUSES = ['pending', 'confirmed'] as const;
 
 // ─── PATCH /api/treatment-types/[id] ──────────────────────────────────────────
 // Professional only: update own treatment type
@@ -55,7 +58,7 @@ export async function PATCH(
         .where(
           and(
             eq(appointments.treatmentTypeId, id),
-            ne(appointments.status, 'cancelled'),
+            inArray(appointments.status, [...ACTIVE_APPOINTMENT_STATUSES]),
           ),
         )
         .limit(1);
@@ -122,7 +125,7 @@ export async function DELETE(
       .where(
         and(
           eq(appointments.treatmentTypeId, id),
-          inArray(appointments.status, ['pending', 'confirmed']),
+          inArray(appointments.status, [...ACTIVE_APPOINTMENT_STATUSES]),
         ),
       )
       .limit(1);

@@ -25,7 +25,7 @@ async function main() {
   const { eq } = await import('drizzle-orm');
   const { migrate } = await import('drizzle-orm/libsql/migrator');
   const { createToken } = await import('@/lib/auth');
-  const { DELETE } = await import('./route');
+  const { DELETE, PATCH } = await import('./route');
   await migrate(db, { migrationsFolder: join(process.cwd(), 'lib/db/migrations') });
 
   for (const [id, role] of [['pro', 'professional'], ['pat', 'patient']] as const) {
@@ -106,6 +106,38 @@ async function main() {
     assert(res.status === 200, `deleted → 200 (got ${res.status})`);
     assert((await typeCount(id)) === 0, 'row gone');
     assert((await apptCount(id)) === 2, 'appointments kept with treatmentType name');
+  }
+
+  const patch = (id: string, body: unknown) =>
+    PATCH(new Request(`http://localhost/api/treatment-types/${id}`, { method: 'PATCH', body: JSON.stringify(body) }), {
+      params: Promise.resolve({ id }),
+    });
+  const nameOf = async (id: string) => (await db.select().from(treatmentTypes).where(eq(treatmentTypes.id, id)))[0]?.name;
+  const RMSG = 'Cannot rename treatment type: there are active appointments referencing it';
+
+  for (const sts of [['completed'], ['completed', 'cancelled']] as const) {
+    console.log(`\nrename allowed with only ${sts.join('+')}`);
+    const id = await make([...sts]);
+    const res = await patch(id, { name: `Renamed ${id}` });
+    assert(res.status === 200, `rename → 200 (got ${res.status})`);
+    assert((await nameOf(id)) === `Renamed ${id}`, 'name changed');
+  }
+
+  for (const st of ['pending', 'confirmed'] as const) {
+    console.log(`\nrename blocked by ${st}`);
+    const id = await make(['completed', st]);
+    const before = await nameOf(id);
+    const res = await patch(id, { name: `Renamed ${id}` });
+    assert(res.status === 409, `${st} → 409 (got ${res.status})`);
+    assert((await res.json()).error === RMSG, `${st} message`);
+    assert((await nameOf(id)) === before, `${st}: name unchanged`);
+  }
+
+  console.log('\nnon-rename edit with active appointment');
+  {
+    const id = await make(['pending']);
+    const res = await patch(id, { duration: 45 });
+    assert(res.status === 200, `duration edit → 200 (got ${res.status})`);
   }
 
   console.error = origError;

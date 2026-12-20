@@ -21,6 +21,8 @@ eq(
   'wa.me url exact encoding',
 );
 eq(buildWhatsAppUrl('Hola', '5491155550000'), 'https://wa.me/5491155550000?text=Hola', 'wa.me url custom number');
+eq(buildWhatsAppUrl('', '5491155550000'), 'https://wa.me/5491155550000', 'wa.me url without message has no text param');
+eq(buildWhatsAppUrl('Hola Ana!', '5491155550000'), 'https://wa.me/5491155550000?text=Hola%20Ana!', 'wa.me url greeting');
 eq(DEFAULT_PAYMENT_ACCOUNTS.length, 2, 'two default accounts');
 eq(DEFAULT_PAYMENT_ACCOUNTS[0].alias, 'lu.tec.cosmetologa', 'default MP alias');
 eq(DEFAULT_PAYMENT_ACCOUNTS[1].cbu, '0140318103654458996487', 'default Provincia cbu');

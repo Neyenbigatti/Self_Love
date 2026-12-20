@@ -17,6 +17,8 @@ export interface DayAppointment {
   id?: string
   treatmentType?: string | null
   notes?: string | null
+  /** Only present when the requester is the professional */
+  patientPhone?: string | null
 }
 
 export interface DayCard {

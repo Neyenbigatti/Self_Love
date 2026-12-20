@@ -30,8 +30,9 @@ export function formatARS(amount: number): string {
   return `${sign}$${digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
 }
 
-/** wa.me link to the clinic with a prefilled, URL-encoded message. */
+/** wa.me link (default: the clinic) with an optional prefilled, URL-encoded message. */
 export function buildWhatsAppUrl(message: string, number: string = DEFAULT_WHATSAPP_NUMBER): string {
+  if (!message) return `https://wa.me/${number}`;
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 

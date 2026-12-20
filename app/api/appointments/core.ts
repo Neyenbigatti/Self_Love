@@ -3,13 +3,74 @@ import { eq, and, or, lte, gte, lt, gt, ne } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import type { SessionUser } from '@/lib/auth';
 import type { db as Db } from '@/lib/db';
-import { appointments } from '@/lib/db/schema';
+import { appointments, users } from '@/lib/db/schema';
+import { alias } from 'drizzle-orm/sqlite-core';
 import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
-import { createAppointmentSchema } from '@/lib/api/validators/appointments';
+import { createAppointmentSchema, queryAppointmentsSchema } from '@/lib/api/validators/appointments';
 import { badRequest, conflict } from '@/lib/api/errors';
 import { checkBookable, checkLeadTime } from '@/lib/availability/booking';
 import { getClinicProfessional, clinicProfessionalMissing } from '@/lib/clinic/professional';
+
+// Core of GET /api/appointments: role-scoped list with optional filters
+// (startDate, endDate, status). patientPhone is included ONLY for the professional.
+export async function listAppointments(
+  session: SessionUser | null,
+  searchParams: URLSearchParams,
+  db: typeof Db,
+): Promise<NextResponse> {
+  const auth = requireRole(session, 'professional', 'patient');
+  if (!('user' in auth)) return auth;
+  const { user } = auth;
+
+  const parsed = validate(queryAppointmentsSchema, Object.fromEntries(searchParams.entries()));
+  if ('response' in parsed) return parsed.response;
+  const { startDate, endDate, status } = parsed.data;
+
+  const filters: ReturnType<typeof and>[] = [];
+  if (user.role === 'professional') {
+    filters.push(eq(appointments.professionalId, user.id));
+  } else {
+    filters.push(eq(appointments.patientId, user.id));
+  }
+  if (startDate) filters.push(gte(appointments.date, startDate));
+  if (endDate) filters.push(lte(appointments.date, endDate));
+  // professionalId query param is ignored: results are scoped to the session
+  if (status) {
+    filters.push(eq(appointments.status, status as typeof appointments.status.enumValues[number]));
+  }
+
+  const professionalUser = alias(users, 'professional');
+  const columns = {
+    id: appointments.id,
+    patientId: appointments.patientId,
+    professionalId: appointments.professionalId,
+    treatmentType: appointments.treatmentType,
+    treatmentTypeId: appointments.treatmentTypeId,
+    date: appointments.date,
+    startTime: appointments.startTime,
+    endTime: appointments.endTime,
+    status: appointments.status,
+    notes: appointments.notes,
+    createdAt: appointments.createdAt,
+    patientName: users.name,
+    patientAvatar: users.avatar,
+    professionalName: professionalUser.name,
+  };
+
+  const base = user.role === 'professional'
+    ? db.select({ ...columns, patientPhone: users.phone })
+    : db.select(columns);
+
+  const rows = await base
+    .from(appointments)
+    .leftJoin(users, eq(appointments.patientId, users.id))
+    .leftJoin(professionalUser, eq(appointments.professionalId, professionalUser.id))
+    .where(and(...filters))
+    .orderBy(appointments.date, appointments.startTime);
+
+  return NextResponse.json({ appointments: rows });
+}
 
 // Core of POST /api/appointments, with the session and db injected so it can
 // be tested against a temporary DB.

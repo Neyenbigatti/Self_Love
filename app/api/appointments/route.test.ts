@@ -33,7 +33,7 @@ function localDate(offsetDays: number): string {
 async function main() {
   const { db } = await import('@/lib/db');
   const { availability, appointments, users } = await import('@/lib/db/schema');
-  const { createAppointment } = await import('./core');
+  const { createAppointment, listAppointments } = await import('./core');
   const { checkBookable } = await import('@/lib/availability/booking');
   const { timeStringSchema } = await import('@/lib/api/validators/common');
 
@@ -168,6 +168,31 @@ async function main() {
   console.log('\nauth preserved');
   res = await createAppointment(null, body(okDay, '09:00', '09:30'), db);
   assert(res.status === 401, 'no session → 401');
+
+  console.log('\nGET list: patient phone only for the professional');
+  await db.insert(users).values({ id: 'pat1', email: 'pat1@t.com', passwordHash: 'x', name: 'Ana Pérez', phone: '011 15 5555-0000', role: 'patient' });
+  await db.insert(users).values({ id: 'pat2', email: 'pat2@t.com', passwordHash: 'x', name: 'Otra', phone: '2473999999', role: 'patient' });
+  await db.insert(appointments).values({ id: 'other1', patientId: 'pat2', professionalId: 'pro1', treatmentType: 'X', date: localDate(20), startTime: '09:00', endTime: '09:30', status: 'confirmed' });
+  const qs = (s = '') => new URLSearchParams(s);
+  res = await listAppointments(pro, qs(), db);
+  json = await res.json();
+  const proRows = json.appointments as Array<Record<string, unknown>>;
+  const anaRow = proRows.find((r) => r.patientId === 'pat1');
+  const otherRow = proRows.find((r) => r.patientId === 'pat2');
+  assert(res.status === 200 && anaRow?.patientPhone === '011 15 5555-0000' && otherRow?.patientPhone === '2473999999', 'professional GET includes patientPhone');
+  assert(anaRow?.patientName === 'Ana Pérez' && anaRow?.status !== undefined && 'notes' in (anaRow ?? {}), 'professional rows keep existing fields');
+  res = await listAppointments(pro, qs('status=confirmed'), db);
+  assert((await res.json()).appointments.every((r: Record<string, unknown>) => r.status === 'confirmed' && 'patientPhone' in r), 'professional status filter still works with phone');
+  res = await listAppointments(patient, qs(), db);
+  json = await res.json();
+  const patRows = json.appointments as Array<Record<string, unknown>>;
+  assert(patRows.length > 0 && patRows.every((r) => r.patientId === 'pat1'), 'patient GET only own appointments');
+  assert(patRows.every((r) => !('patientPhone' in r)) && !JSON.stringify(json).includes('5555-0000') && !JSON.stringify(json).includes('2473999999'), 'patient GET exposes no phone');
+  assert(patRows.every((r) => typeof r.professionalName === 'string'), 'patient rows keep professionalName');
+  res = await listAppointments(null, qs(), db);
+  assert(res.status === 401, 'GET without session → 401');
+  res = await listAppointments(pro, qs('startDate=bad'), db);
+  assert(res.status === 400, 'GET invalid query → 400');
 
   console.log('\ndateStringSchema (B2)');
   const { dateStringSchema } = await import('@/lib/api/validators/common');

@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarDays, Clock, FileText, Hourglass, Stethoscope, User } from 'lucide-react'
+import { CalendarDays, Clock, FileText, Hourglass, MessageCircle, Phone, Stethoscope, User } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -53,6 +53,26 @@ export function AppointmentDetailDialog({ appointment, onOpenChange }: Appointme
             <div className="space-y-4">
               <Row icon={User} label="Paciente">
                 <span className="font-medium">{detail.patientName}</span>
+              </Row>
+              <Row icon={Phone} label="Teléfono">
+                {detail.patientPhone ? (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <span>{detail.patientPhone}</span>
+                    {detail.whatsappUrl && (
+                      <a
+                        href={detail.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                      >
+                        <MessageCircle className="size-3.5" aria-hidden />
+                        WhatsApp
+                      </a>
+                    )}
+                  </div>
+                ) : (
+                  <span className="text-muted-foreground">Sin teléfono</span>
+                )}
               </Row>
               {detail.treatment && <Row icon={Stethoscope} label="Tratamiento">{detail.treatment}</Row>}
               <Row icon={CalendarDays} label="Fecha">

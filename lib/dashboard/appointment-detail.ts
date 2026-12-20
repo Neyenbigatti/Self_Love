@@ -1,6 +1,8 @@
 import { format, parse } from 'date-fns'
 import { es } from 'date-fns/locale'
 import type { DayAppointment } from './day-cards'
+import { normalizeArPhoneForWhatsApp } from '@/lib/phone'
+import { buildWhatsAppUrl } from '@/lib/payment/config'
 
 export interface AppointmentDetail {
   patientName: string
@@ -13,6 +15,10 @@ export interface AppointmentDetail {
   status: string | null
   statusLabel: string | null
   notes: string | null
+  /** Phone as stored (trimmed), null when missing/blank */
+  patientPhone: string | null
+  /** wa.me link to the patient, null when no phone or it cannot be normalized */
+  whatsappUrl: string | null
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -46,6 +52,9 @@ export function formatDuration(start: string, end: string): string {
 }
 
 export function buildAppointmentDetail(apt: DayAppointment): AppointmentDetail {
+  const patientPhone = apt.patientPhone?.trim() || null
+  const waNumber = normalizeArPhoneForWhatsApp(patientPhone)
+  const firstName = apt.patientName.trim().split(/\s+/)[0]
   const date = parse(apt.date, 'yyyy-MM-dd', new Date())
   return {
     patientName: apt.patientName,
@@ -56,5 +65,7 @@ export function buildAppointmentDetail(apt: DayAppointment): AppointmentDetail {
     status: apt.status ?? null,
     statusLabel: statusLabel(apt.status),
     notes: apt.notes?.trim() || null,
+    patientPhone,
+    whatsappUrl: waNumber ? buildWhatsAppUrl(firstName ? `Hola ${firstName}!` : '', waNumber) : null,
   }
 }

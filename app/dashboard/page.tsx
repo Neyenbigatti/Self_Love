@@ -66,6 +66,7 @@ function buildWeeklySchedule(
     id?: string
     treatmentType?: string | null
     notes?: string | null
+    patientPhone?: string | null
   }>,
   now: Date,
 ): DaySchedule[] {
@@ -130,6 +131,7 @@ interface AppointmentRow {
   endTime: string
   status: string
   notes: string | null
+  patientPhone?: string | null
 }
 
 interface AppointmentsResponse {

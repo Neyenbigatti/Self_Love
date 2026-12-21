@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { parseISO } from 'date-fns'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useAuth } from '@/lib/auth-context'
 import { AppointmentCard } from '@/components/patient-portal/appointment-card'
 import { isUpcomingAppointment } from '@/lib/appointments/upcoming'
 import { DepositPaymentDialog } from '@/components/patient-portal/deposit-payment-card'
@@ -13,7 +14,8 @@ export default function PatientDashboardPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [patientName, setPatientName] = useState('')
+  const { user } = useAuth()
+  const patientName = user?.name ?? ''
   const [payingAppointment, setPayingAppointment] = useState<Appointment | null>(null)
 
   const loadAppointments = async () => {
@@ -41,10 +43,6 @@ export default function PatientDashboardPage() {
 
   useEffect(() => {
     loadAppointments()
-    fetch('/api/auth/me')
-      .then((r) => r.json())
-      .then((data) => setPatientName(data.user?.name ?? ''))
-      .catch(() => {})
   }, [])
 
   const handleCancelAppointment = async (id: string) => {

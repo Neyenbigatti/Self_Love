@@ -22,6 +22,12 @@ export interface AuthUser {
   clinicName?: string | null;
 }
 
+/** Clinic professional display info (only returned by /api/auth/me for patients) */
+export interface ClinicProfessionalInfo {
+  name: string;
+  title: string | null;
+}
+
 /** Enhanced auth error preserving API response details for UI handling */
 export class AuthError extends Error {
   status: number;
@@ -38,6 +44,10 @@ export class AuthError extends Error {
 interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
+  /** Clinic professional display info from /api/auth/me (patients only; null until loaded) */
+  professional: ClinicProfessionalInfo | null;
+  /** Re-fetches /api/auth/me and updates user + professional. Rejects on network/parse failure. */
+  refreshSession: () => Promise<void>;
   login: (email: string, password: string) => Promise<AuthUser>;
   register: (data: { name: string; email: string; password: string; phone?: string }) => Promise<void>;
   logout: () => Promise<void>;
@@ -49,6 +59,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [professional, setProfessional] = useState<ClinicProfessionalInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Restore session on mount
@@ -57,11 +68,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((r) => r.json())
       .then((data) => {
         if (data.user) setUser(data.user);
+        setProfessional(data.professional ?? null);
       })
       .catch(() => {
         // Server unavailable — stay logged out
       })
       .finally(() => setIsLoading(false));
+  }, []);
+
+  const refreshSession = useCallback(async (): Promise<void> => {
+    const res = await fetch('/api/auth/me');
+    const data = await res.json();
+    if (data.user) setUser(data.user);
+    setProfessional(data.professional ?? null);
   }, []);
 
   const login = useCallback(
@@ -107,10 +126,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     setUser(null);
+    setProfessional(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, professional, refreshSession, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

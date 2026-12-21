@@ -10,15 +10,11 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/lib/auth-context'
 import { DepositPaymentCard } from '@/components/patient-portal/deposit-payment-card'
 import { BookingCalendar } from '@/components/patient-portal/booking-calendar'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-
-interface ClinicProfessionalInfo {
-  name: string
-  title: string | null
-}
 
 interface TreatmentType {
   id: string
@@ -50,11 +46,12 @@ export default function BookAppointmentPage() {
   const router = useRouter()
 
   // Session data
-  const [userId, setUserId] = useState<string | null>(null)
-  const [userName, setUserName] = useState('')
+  const { user, isLoading: authLoading, professional, refreshSession } = useAuth()
+  const userId = user?.id ?? null
+  const userName = user?.name ?? ''
   const [booked, setBooked] = useState<{ date: Date; startTime: string; treatmentType: string } | null>(null)
-  const [professional, setProfessional] = useState<ClinicProfessionalInfo | null>(null)
-  const [loadingSession, setLoadingSession] = useState(true)
+  const [sessionRefreshed, setSessionRefreshed] = useState(false)
+  const loadingSession = authLoading || (!professional && !sessionRefreshed)
 
   // Booking state
   const [step, setStep] = useState<Step>('treatment')
@@ -72,18 +69,22 @@ export default function BookAppointmentPage() {
 
   // ── Fetch session (+ clinic professional display info) on mount ───────────
   useEffect(() => {
-    fetch('/api/auth/me')
-      .then((r) => r.json())
-      .then((data) => {
-        setUserId(data.user?.id ?? null)
-        setUserName(data.user?.name ?? '')
-        setProfessional(data.professional ?? null)
-      })
+    // The session user comes from AuthProvider. Professional info is already
+    // there after a page load; only refetch /me when it is missing (e.g. right
+    // after an in-app login, which does not return it).
+    if (authLoading || professional) return
+    let cancelled = false
+    refreshSession()
       .catch(() => {
-        setError('Error al cargar la sesión. Intentá de nuevo.')
+        if (!cancelled) setError('Error al cargar la sesión. Intentá de nuevo.')
       })
-      .finally(() => setLoadingSession(false))
-  }, [])
+      .finally(() => {
+        if (!cancelled) setSessionRefreshed(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [authLoading, professional, refreshSession])
 
   // ── Fetch treatment types on mount ────────────────────────────────────────
   // Network request only: state is updated in async callbacks

@@ -3,6 +3,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { statusLabel } from '@/lib/dashboard/appointment-detail'
 
 interface Appointment {
   id: string
@@ -90,11 +91,7 @@ export function AppointmentsTable({ appointments, title }: AppointmentsTableProp
                     )}
                   >
                     <span className={cn('h-1.5 w-1.5 rounded-full', status.dot)} />
-                    {appointment.status === 'confirmed' ? 'Confirmado'
-                      : appointment.status === 'pending' ? 'Pendiente'
-                      : appointment.status === 'completed' ? 'Completado'
-                      : appointment.status === 'cancelled' ? 'Cancelado'
-                      : appointment.status}
+                    {statusLabel(appointment.status) ?? appointment.status}
                   </span>
                 </div>
               </div>

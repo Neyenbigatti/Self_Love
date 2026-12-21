@@ -6,6 +6,7 @@ import { es } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { statusLabel } from '@/lib/dashboard/appointment-detail';
 import { Appointment } from '@/lib/types';
 
 interface WeekViewProps {
@@ -64,13 +65,6 @@ export function WeekView({
       default:
         return 'bg-secondary border-border';
     }
-  };
-
-  const statusLabels: Record<string, string> = {
-    confirmed: 'Confirmado',
-    pending: 'Pendiente',
-    cancelled: 'Cancelado',
-    completed: 'Completado',
   };
 
   const dayAppointments = getAppointmentsForDay(selectedDate)
@@ -165,7 +159,7 @@ export function WeekView({
                   </div>
                   <div className="font-medium break-words">{apt.patientName}</div>
                   <div className="opacity-80 break-words">{apt.treatmentType}</div>
-                  <div className="opacity-70">{statusLabels[apt.status] ?? apt.status}</div>
+                  <div className="opacity-70">{statusLabel(apt.status) ?? apt.status}</div>
                 </button>
               ))}
             </div>

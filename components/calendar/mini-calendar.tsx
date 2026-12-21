@@ -4,6 +4,7 @@ import { format, isSameDay, isToday, isSameMonth } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
+import { statusLabel } from '@/lib/dashboard/appointment-detail';
 import { Appointment } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -19,13 +20,6 @@ export function MiniCalendar({ selectedDate, onDateSelect, appointments }: MiniC
   const selectedDayAppointments = appointments.filter((apt) =>
     isSameDay(apt.date, selectedDate)
   );
-
-  const statusLabels: Record<string, string> = {
-    confirmed: 'Confirmado',
-    pending: 'Pendiente',
-    cancelled: 'Cancelado',
-    completed: 'Completado',
-  };
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -87,7 +81,7 @@ export function MiniCalendar({ selectedDate, onDateSelect, appointments }: MiniC
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-medium truncate">{apt.patientName}</p>
                       <Badge variant={getStatusBadgeVariant(apt.status)} className="text-[10px] px-1.5">
-                        {statusLabels[apt.status] || apt.status}
+                        {statusLabel(apt.status) || apt.status}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">{apt.treatmentType}</p>

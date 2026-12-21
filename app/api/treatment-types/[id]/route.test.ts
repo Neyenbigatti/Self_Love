@@ -113,7 +113,6 @@ async function main() {
       params: Promise.resolve({ id }),
     });
   const nameOf = async (id: string) => (await db.select().from(treatmentTypes).where(eq(treatmentTypes.id, id)))[0]?.name;
-  const RMSG = 'Cannot rename treatment type: there are active appointments referencing it';
 
   for (const sts of [['completed'], ['completed', 'cancelled']] as const) {
     console.log(`\nrename allowed with only ${sts.join('+')}`);
@@ -123,21 +122,84 @@ async function main() {
     assert((await nameOf(id)) === `Renamed ${id}`, 'name changed');
   }
 
-  for (const st of ['pending', 'confirmed'] as const) {
-    console.log(`\nrename blocked by ${st}`);
-    const id = await make(['completed', st]);
-    const before = await nameOf(id);
-    const res = await patch(id, { name: `Renamed ${id}` });
-    assert(res.status === 409, `${st} → 409 (got ${res.status})`);
-    assert((await res.json()).error === RMSG, `${st} message`);
-    assert((await nameOf(id)) === before, `${st}: name unchanged`);
-  }
-
   console.log('\nnon-rename edit with active appointment');
   {
     const id = await make(['pending']);
     const res = await patch(id, { duration: 45 });
     assert(res.status === 200, `duration edit → 200 (got ${res.status})`);
+  }
+
+  // ── Rename syncs appointment copies of the name (S1-S4) ──────────────────
+  const apptName = async (aid: string) =>
+    (await db.select().from(appointments).where(eq(appointments.id, aid)))[0]?.treatmentType;
+  const addAppt = (aid: string, name: string, typeId: string | null, status: 'pending' | 'confirmed' | 'cancelled' | 'completed') =>
+    db.insert(appointments).values({
+      id: aid, patientId: 'pat', professionalId: 'pro', treatmentType: name,
+      treatmentTypeId: typeId, date: '2030-01-02', startTime: '11:00', endTime: '11:30', status,
+    });
+
+  console.log('\nS1/S3 rename updates linked completed+cancelled only those');
+  {
+    const id = await make(['completed', 'cancelled']);
+    const other = await make(['completed']);
+    await addAppt('legacy1', `T${id.slice(2)}`, null, 'completed');
+    const res = await patch(id, { name: 'Brand New' });
+    assert(res.status === 200, `rename → 200 (got ${res.status})`);
+    assert((await res.json()).treatmentType.name === 'Brand New', 'response has new name');
+    assert((await apptName(`${id}-a0`)) === 'Brand New', 'completed appointment renamed');
+    assert((await apptName(`${id}-a1`)) === 'Brand New', 'cancelled appointment renamed');
+    assert((await apptName(`${other}-a0`)) === `T${other.slice(2)}`, 'other treatment appointment unchanged');
+    assert((await apptName('legacy1')) === `T${id.slice(2)}`, 'legacy null-treatmentTypeId row unchanged');
+  }
+
+  console.log('\nS5/S1 rename with pending+confirmed appointments is allowed and syncs all statuses');
+  {
+    const id = await make(['pending', 'confirmed', 'completed', 'cancelled']);
+    const res = await patch(id, { name: 'Renamed Active' });
+    assert(res.status === 200, `→ 200 (got ${res.status})`);
+    assert((await res.json()).treatmentType.name === 'Renamed Active', 'response has new name');
+    assert((await nameOf(id)) === 'Renamed Active', 'treatment renamed');
+    for (const i of [0, 1, 2, 3]) {
+      assert((await apptName(`${id}-a${i}`)) === 'Renamed Active', `appointment a${i} renamed`);
+    }
+  }
+
+  console.log('\nunique-name 409 unchanged');
+  {
+    const a = await make(['pending']);
+    const b = await make(['pending']);
+    const res = await patch(a, { name: `t${b.slice(2)}` });
+    assert(res.status === 409, `→ 409 (got ${res.status})`);
+    assert((await res.json()).error === 'Ya existe un tratamiento con este nombre', 'duplicate message');
+    assert((await nameOf(a)) === `T${a.slice(2)}`, 'name unchanged');
+    assert((await apptName(`${a}-a0`)) === `T${a.slice(2)}`, 'appointment unchanged');
+  }
+
+  console.log('\nS4 non-rename PATCH leaves appointments unchanged');
+  {
+    const id = await make(['completed']);
+    const old = `T${id.slice(2)}`;
+    const r1 = await patch(id, { duration: 50 });
+    assert(r1.status === 200, `duration → 200 (got ${r1.status})`);
+    assert((await apptName(`${id}-a0`)) === old, 'unchanged after other-field edit');
+    await db.update(appointments).set({ treatmentType: 'Stale' }).where(eq(appointments.id, `${id}-a0`));
+    const r2 = await patch(id, { name: old });
+    assert(r2.status === 200, `same name → 200 (got ${r2.status})`);
+    assert((await apptName(`${id}-a0`)) === 'Stale', 'unchanged after same-name PATCH');
+  }
+
+  console.log('\nS2 atomic: appointment update failure rolls back rename');
+  {
+    const { sql } = await import('drizzle-orm');
+    const id = await make(['completed']);
+    const old = `T${id.slice(2)}`;
+    await db.run(sql`CREATE TRIGGER fail_appt_update BEFORE UPDATE ON appointments BEGIN SELECT RAISE(ABORT, 'boom'); END`);
+    let status = 0;
+    try { status = (await patch(id, { name: 'Should Rollback' })).status; }
+    finally { await db.run(sql`DROP TRIGGER fail_appt_update`); }
+    assert(status === 500, `→ 500 (got ${status})`);
+    assert((await nameOf(id)) === old, 'treatment name rolled back');
+    assert((await apptName(`${id}-a0`)) === old, 'appointment unchanged');
   }
 
   console.error = origError;

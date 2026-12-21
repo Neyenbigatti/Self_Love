@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { appointments, users } from '@/lib/db/schema';
-import { eq, and, gte, lte, ne, sql } from 'drizzle-orm';
+import { eq, and, gte, lte, ne, sql, type SQL } from 'drizzle-orm';
 import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { serverError } from '@/lib/api/errors';
@@ -31,108 +31,51 @@ export async function GET() {
 
     const profId = user.id;
 
-    // ── Run all queries in parallel ─────────────────────────────────────────
-    const [
-      [{ count: todayCount }],
-      [{ count: todayCompleted }],
-      [{ count: weekConfirmed }],
-      [{ count: pendingCount }],
-      [{ count: totalPats }],
-      [{ count: newThisMonth }],
-      [{ count: lastWeekTodayCount }],
-      [{ count: lastWeekConfirmedCount }],
-      [{ count: patientsBeforeMonth }],
-    ] = await Promise.all([
-      // Today's non-cancelled appointments
+    // ── 2 queries in parallel (conditional aggregates, one round-trip each) ──
+    const sumIf = (cond: SQL) => sql<number>`coalesce(sum(case when ${cond} then 1 else 0 end), 0)`;
+
+    const [[apptRow], [patRow]] = await Promise.all([
       db
-        .select({ count: sql<number>`count(*)` })
-        .from(appointments)
-        .where(
-          and(
-            eq(appointments.professionalId, profId),
-            eq(appointments.date, today),
-            ne(appointments.status, 'cancelled'),
+        .select({
+          todayCount: sumIf(and(eq(appointments.date, today), ne(appointments.status, 'cancelled'))!),
+          todayCompleted: sumIf(and(eq(appointments.date, today), eq(appointments.status, 'completed'))!),
+          weekConfirmed: sumIf(
+            and(gte(appointments.date, weekStart), lte(appointments.date, weekEnd), eq(appointments.status, 'confirmed'))!,
           ),
-        ),
-
-      // Today's completed
-      db
-        .select({ count: sql<number>`count(*)` })
-        .from(appointments)
-        .where(
-          and(
-            eq(appointments.professionalId, profId),
-            eq(appointments.date, today),
-            eq(appointments.status, 'completed'),
+          pendingCount: sumIf(eq(appointments.status, 'pending')),
+          lastWeekTodayCount: sumIf(
+            and(eq(appointments.date, sameDayLastWeek), ne(appointments.status, 'cancelled'))!,
           ),
-        ),
-
-      // This week's confirmed
-      db
-        .select({ count: sql<number>`count(*)` })
-        .from(appointments)
-        .where(
-          and(
-            eq(appointments.professionalId, profId),
-            gte(appointments.date, weekStart),
-            lte(appointments.date, weekEnd),
-            eq(appointments.status, 'confirmed'),
+          lastWeekConfirmedCount: sumIf(
+            and(
+              gte(appointments.date, lastWeekStart),
+              lte(appointments.date, lastWeekEnd),
+              eq(appointments.status, 'confirmed'),
+            )!,
           ),
-        ),
-
-      // All pending
-      db
-        .select({ count: sql<number>`count(*)` })
+        })
         .from(appointments)
-        .where(
-          and(eq(appointments.professionalId, profId), eq(appointments.status, 'pending')),
-        ),
+        .where(eq(appointments.professionalId, profId)),
 
-      // Total patients
       db
-        .select({ count: sql<number>`count(*)` })
+        .select({
+          totalPats: sql<number>`count(*)`,
+          newThisMonth: sumIf(gte(users.createdAt, monthStart)),
+          patientsBeforeMonth: sumIf(lte(users.createdAt, monthStart)),
+        })
         .from(users)
         .where(eq(users.role, 'patient')),
-
-      // New patients this month
-      db
-        .select({ count: sql<number>`count(*)` })
-        .from(users)
-        .where(
-          and(eq(users.role, 'patient'), gte(users.createdAt, monthStart)),
-        ),
-
-      // Same day last week (for trend)
-      db
-        .select({ count: sql<number>`count(*)` })
-        .from(appointments)
-        .where(
-          and(
-            eq(appointments.professionalId, profId),
-            eq(appointments.date, sameDayLastWeek),
-            ne(appointments.status, 'cancelled'),
-          ),
-        ),
-
-      // Last week confirmed (for trend)
-      db
-        .select({ count: sql<number>`count(*)` })
-        .from(appointments)
-        .where(
-          and(
-            eq(appointments.professionalId, profId),
-            gte(appointments.date, lastWeekStart),
-            lte(appointments.date, lastWeekEnd),
-            eq(appointments.status, 'confirmed'),
-          ),
-        ),
-
-      // Patients before this month (for trend)
-      db
-        .select({ count: sql<number>`count(*)` })
-        .from(users)
-        .where(and(eq(users.role, 'patient'), lte(users.createdAt, monthStart))),
     ]);
+
+    const todayCount = Number(apptRow.todayCount);
+    const todayCompleted = Number(apptRow.todayCompleted);
+    const weekConfirmed = Number(apptRow.weekConfirmed);
+    const pendingCount = Number(apptRow.pendingCount);
+    const lastWeekTodayCount = Number(apptRow.lastWeekTodayCount);
+    const lastWeekConfirmedCount = Number(apptRow.lastWeekConfirmedCount);
+    const totalPats = Number(patRow.totalPats);
+    const newThisMonth = Number(patRow.newThisMonth);
+    const patientsBeforeMonth = Number(patRow.patientsBeforeMonth);
 
     // ── Compute trend percentages ───────────────────────────────────────────
     const calcTrend = (current: number, previous: number): number => {
@@ -149,9 +92,9 @@ export async function GET() {
         totalPatients: totalPats,
         newPatientsThisMonth: newThisMonth,
         trends: {
-          appointmentsToday: calcTrend(Number(todayCount), Number(lastWeekTodayCount)),
-          confirmedThisWeek: calcTrend(Number(weekConfirmed), Number(lastWeekConfirmedCount)),
-          totalPatients: calcTrend(Number(totalPats), Number(patientsBeforeMonth)),
+          appointmentsToday: calcTrend(todayCount, lastWeekTodayCount),
+          confirmedThisWeek: calcTrend(weekConfirmed, lastWeekConfirmedCount),
+          totalPatients: calcTrend(totalPats, patientsBeforeMonth),
         },
       },
     });

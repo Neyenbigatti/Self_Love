@@ -17,6 +17,7 @@ import {
   useDashboardModules,
   type DashboardModuleId,
 } from '@/hooks/use-dashboard-modules'
+import { useAuth } from '@/lib/auth-context'
 import type { AppointmentTableItem } from './types'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -179,7 +180,8 @@ export default function DashboardPage() {
     RecentPatientsResponse['patients']
   >([])
   const [weeklyScheduleData, setWeeklyScheduleData] = useState<DaySchedule[]>([])
-  const [professionalName, setProfessionalName] = useState<string>('')
+  const { user } = useAuth()
+  const professionalName = (user?.name?.split(' ')[0] ?? '').replace(/\.+$/, '')
 
   // ── Fetch all dashboard data ──────────────────────────────────────────────
   const fetchDashboard = useCallback(async () => {
@@ -192,7 +194,6 @@ export default function DashboardPage() {
 
       // Fetch all data slices in parallel
       const [
-        meRes,
         statsRes,
         upcomingRes,
         pendingRes,
@@ -200,7 +201,6 @@ export default function DashboardPage() {
         availRes,
         weekApptsRes,
       ] = await Promise.all([
-        fetch('/api/auth/me'),
         fetch('/api/dashboard/stats'),
         fetch(`/api/appointments?startDate=${weekStart}&endDate=${weekEnd}&status=confirmed`),
         fetch('/api/appointments?status=pending'),
@@ -211,14 +211,13 @@ export default function DashboardPage() {
 
       // Check for errors
       const allOk = [
-        meRes, statsRes, upcomingRes, pendingRes, recentRes, availRes, weekApptsRes,
+        statsRes, upcomingRes, pendingRes, recentRes, availRes, weekApptsRes,
       ].every((r) => r.ok)
 
       if (!allOk) {
         throw new Error('Error al cargar los datos del panel')
       }
 
-      const meData = await meRes.json()
       const statsData: StatsResponse = await statsRes.json()
       const upcomingData: AppointmentsResponse = await upcomingRes.json()
       const pendingData: AppointmentsResponse = await pendingRes.json()
@@ -226,7 +225,6 @@ export default function DashboardPage() {
       const availData: AvailabilityResponse = await availRes.json()
       const weekApptsData: AppointmentsResponse = await weekApptsRes.json()
 
-      setProfessionalName((meData.user?.name?.split(' ')[0] ?? '').replace(/\.+$/, ''))
       setStats(statsData.stats)
       setUpcoming(upcomingData.appointments)
       setPending(pendingData.appointments)

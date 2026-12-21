@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { sqliteTable, text, integer, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, uniqueIndex, index } from 'drizzle-orm/sqlite-core';
 
 // ─── Exploration Templates ─────────────────────────────────────────────────────
 // Reusable config-driven templates for physical exploration data collection.
@@ -46,7 +46,9 @@ export const clinicalNotes = sqliteTable('clinical_notes', {
   updatedAt: text('updated_at')
     .notNull()
     .default(sql`(datetime('now'))`),
-});
+}, (table) => ({
+  patientIdx: index('clinical_notes_patient_idx').on(table.patientId),
+}));
 
 export type ClinicalNote = typeof clinicalNotes.$inferSelect;
 export type NewClinicalNote = typeof clinicalNotes.$inferInsert;
@@ -82,7 +84,9 @@ export const users = sqliteTable('users', {
   createdAt: text('created_at')
     .notNull()
     .default(sql`(datetime('now'))`),
-});
+}, (table) => ({
+  roleIdx: index('users_role_idx').on(table.role),
+}));
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
@@ -109,7 +113,10 @@ export const appointments = sqliteTable('appointments', {
   createdAt: text('created_at')
     .notNull()
     .default(sql`(datetime('now'))`),
-});
+}, (table) => ({
+  professionalDateIdx: index('appointments_professional_date_idx').on(table.professionalId, table.date),
+  patientIdx: index('appointments_patient_idx').on(table.patientId),
+}));
 
 export type Appointment = typeof appointments.$inferSelect;
 export type NewAppointment = typeof appointments.$inferInsert;
@@ -138,7 +145,9 @@ export const availability = sqliteTable('availability', {
     .default('regular'),
 
   label: text('label'), // e.g. "Lunch", "Team Meeting"
-});
+}, (table) => ({
+  professionalIdx: index('availability_professional_idx').on(table.professionalId),
+}));
 
 export type Availability = typeof availability.$inferSelect;
 export type NewAvailability = typeof availability.$inferInsert;
@@ -187,7 +196,9 @@ export const explorations = sqliteTable('explorations', {
   updatedAt: text('updated_at')
     .notNull()
     .default(sql`(datetime('now'))`),
-});
+}, (table) => ({
+  patientIdx: index('explorations_patient_idx').on(table.patientId),
+}));
 
 export type Exploration = typeof explorations.$inferSelect;
 export type NewExploration = typeof explorations.$inferInsert;

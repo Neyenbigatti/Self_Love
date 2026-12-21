@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { statusLabel } from '@/lib/dashboard/appointment-detail';
 import { Appointment } from '@/lib/types';
+import { computeHourRange } from '@/lib/calendar/hour-range';
 
 interface WeekViewProps {
   appointments: Appointment[];
@@ -18,10 +19,6 @@ interface WeekViewProps {
   onAppointmentClick: (appointment: Appointment) => void;
 }
 
-const timeSlots = [
-  '08:00', '09:00', '10:00', '11:00', '12:00', 
-  '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'
-];
 
 export function WeekView({
   appointments,
@@ -34,13 +31,21 @@ export function WeekView({
   const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
+  const { startHour: gridStartHour, endHour: gridEndHour } = computeHourRange(
+    appointments.filter((apt) => weekDays.some((day) => isSameDay(apt.date, day))),
+  );
+  const timeSlots = Array.from(
+    { length: gridEndHour - gridStartHour },
+    (_, i) => `${String(gridStartHour + i).padStart(2, '0')}:00`,
+  );
+
   const getAppointmentsForDay = (date: Date) => {
     return appointments.filter((apt) => isSameDay(apt.date, date));
   };
 
   const getAppointmentPosition = (startTime: string) => {
     const [hours, minutes] = startTime.split(':').map(Number);
-    const startHour = 8;
+    const startHour = gridStartHour;
     const hourHeight = 60;
     return ((hours - startHour) * hourHeight) + (minutes / 60 * hourHeight);
   };

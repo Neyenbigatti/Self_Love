@@ -59,17 +59,7 @@ export async function checkBookable(
       ),
     );
 
-  // The whole [start, end) interval must sit inside one regular interval.
-  const start = timeToMinutes(q.startTime);
-  const end = timeToMinutes(q.endTime);
-  const fits = entries.some(
-    (e) =>
-      e.type === 'regular' &&
-      timeToMinutes(e.startTime) <= start &&
-      end <= timeToMinutes(e.endTime),
-  );
-  if (!fits) return SLOT_UNAVAILABLE_MESSAGE;
-
+  // The tramo rule (last slot of a tramo may overflow closing) lives in computeSlots.
   const slots = computeSlots(entries, busy, q.date, duration);
   const slot = slots.find((s) => s.time === q.startTime);
   return slot?.available ? null : SLOT_UNAVAILABLE_MESSAGE;

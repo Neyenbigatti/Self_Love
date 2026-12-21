@@ -30,6 +30,43 @@ export function isFullDayBlock(e: SlotEntry): boolean {
   return e.type === 'blocked' && e.startTime <= '00:00' && e.endTime >= '23:59';
 }
 
+const fmt = (t: number) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+
+/**
+ * Single source of truth for the tramo rule, used by computeSlots and checkBookable.
+ * Tramos = regular intervals with contiguous/overlapping rows merged. Start times are
+ * 30-min slots generated per regular row. The last generated slot of a tramo may run
+ * past the tramo end; every other slot must end at or before it.
+ * (Overlaps with breaks/blocks/appointments are checked separately.)
+ */
+export function regularSlotStarts(regular: SlotEntry[]): { starts: number[]; fits: (start: number, end: number) => boolean } {
+  const startSet = new Set<number>();
+  for (const e of regular) {
+    for (let t = timeToMinutes(e.startTime); t < timeToMinutes(e.endTime); t += 30) startSet.add(t);
+  }
+  const ranges = regular
+    .map((e) => [timeToMinutes(e.startTime), timeToMinutes(e.endTime)] as [number, number])
+    .filter(([s, e]) => e > s)
+    .sort((a, b) => a[0] - b[0]);
+  const tramos: { start: number; end: number; lastSlot: number }[] = [];
+  for (const [s, e] of ranges) {
+    const prev = tramos[tramos.length - 1];
+    if (prev && s <= prev.end) prev.end = Math.max(prev.end, e);
+    else tramos.push({ start: s, end: e, lastSlot: s });
+  }
+  for (const tr of tramos) {
+    for (const t of startSet) if (t >= tr.start && t < tr.end && t > tr.lastSlot) tr.lastSlot = t;
+  }
+  const starts = [...startSet].sort((a, b) => a - b);
+  const fits = (start: number, end: number) => {
+    if (!startSet.has(start)) return false;
+    const tr = tramos.find((x) => start >= x.start && start < x.end);
+    if (!tr) return false;
+    return start === tr.lastSlot || end <= tr.end;
+  };
+  return { starts, fits };
+}
+
 export function computeSlots(
   entries: SlotEntry[],
   appointmentRanges: BusyRange[],
@@ -52,20 +89,13 @@ export function computeSlots(
     (timeToMinutes(e.startTime) <= firstStart && timeToMinutes(e.endTime) >= lastEnd);
   if (blocked.some((e) => e.specificDate === date && coversDay(e))) return [];
 
-  const times: string[] = [];
-  for (const entry of regular) {
-    const start = timeToMinutes(entry.startTime);
-    const end = timeToMinutes(entry.endTime);
-    for (let t = start; t < end; t += 30) {
-      times.push(`${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`);
-    }
-  }
-  times.sort((a, b) => a.localeCompare(b));
+  const { starts, fits } = regularSlotStarts(regular);
 
-  return times.map((time) => {
-    const slotStart = timeToMinutes(time);
+  return starts.map((slotStart) => {
+    const time = fmt(slotStart);
     const slotEnd = slotStart + slotDuration;
     const busy =
+      !fits(slotStart, slotEnd) ||
       breaks.some((b) => slotsOverlap(slotStart, slotEnd, b.startTime, b.endTime)) ||
       blocked.some((b) => slotsOverlap(slotStart, slotEnd, b.startTime, b.endTime)) ||
       appointmentRanges.some((a) => slotsOverlap(slotStart, slotEnd, a.startTime, a.endTime));

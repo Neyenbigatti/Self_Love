@@ -113,9 +113,9 @@ async function main() {
   assert((await count()) === 0, 'no rows created by rejected requests');
 
   console.log('\nend must fit inside regular hours (B1)');
-  res = await createAppointment(patient, body(okDay, '11:30', '12:30'), db);
+  res = await createAppointment(patient, body(okDay, '11:00', '12:30'), db);
   json = await res.json();
-  assert(res.status === 409 && json.error === 'El horario seleccionado no está disponible.', 'end past regular hours → 409 + message');
+  assert(res.status === 409 && json.error === 'El horario seleccionado no está disponible.', 'non-last slot ending past regular hours → 409 + message');
   res = await createAppointment(patient, body(breakDay, '09:30', '10:30'), db);
   assert(res.status === 409, 'interval spanning a break → 409');
   res = await createAppointment(patient, body(partial, '09:30', '10:30'), db);
@@ -207,7 +207,8 @@ async function main() {
   assert((await q(fullDay, '09:00', '09:30')) === 'El horario seleccionado no está disponible.', 'full-day block → message');
   assert((await q(partial, '10:30', '11:00')) !== null, 'partial block → message');
   assert((await q(okDay, '10:00', '10:30')) === null, 'free slot → null');
-  assert((await q(okDay, '11:30', '12:30')) !== null, 'PATCH-equivalent: end past regular hours → message');
+  assert((await q(okDay, '11:00', '12:30')) !== null, 'PATCH-equivalent: non-last slot ending past regular hours → message');
+  assert((await q(breakDay, '11:30', '12:30')) === null, 'last slot of tramo may run past closing → null');
   assert((await q(okDay, '09:00', '10:00')) === null, 'one-hour interval inside regular hours → null');
   assert((await q('2026-12-32', '09:00', '09:30')) !== null, 'non-existent date → message');
   assert((await q('2099-13-01', '09:00', '09:30')) !== null, '2099-13-01 → message');

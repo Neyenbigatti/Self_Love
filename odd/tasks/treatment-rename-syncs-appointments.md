@@ -12,7 +12,7 @@ Branch `fix/treatment-rename-syncs-appointments` (from main 6477ae0). Appointmen
 
 ## Tasks
 
-- T1 — S1-S5 — gentle-ai-worker (test-first in `app/api/treatment-types/[id]/route.test.ts`) — commit: pending
+- T1 — S1-S5 — gentle-ai-worker (test-first in `app/api/treatment-types/[id]/route.test.ts`) — commit: 312b567 (verify PASS S1-S5; native review approved, lineage review-3e2cb05c5ca04054)
 
 ## Log
 

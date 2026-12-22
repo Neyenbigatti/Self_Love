@@ -111,14 +111,7 @@ export function TreatmentForm({
         const data = await res.json().catch(() => ({}));
 
         if (res.status === 409) {
-          // Check if it's a rename conflict or duplicate name
-          if (isEditing && data.error?.includes("rename")) {
-            setError(
-              "No se puede renombrar: el tratamiento tiene turnos activos",
-            );
-          } else {
-            setError("Ya existe un tratamiento con este nombre");
-          }
+          setError(data.error || "Ya existe un tratamiento con este nombre");
           setLoading(false);
           return;
         }

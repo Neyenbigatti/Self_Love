@@ -47,19 +47,21 @@ The system MUST allow professionals to create a treatment type with `name` (requ
 
 ### Requirement: Edit Treatment
 
-The system MUST allow editing all fields. Rename MUST be blocked when active appointments reference the treatment.
+The system MUST allow editing all fields. Renaming MUST always be allowed (subject to unique name), and every appointment linked by `treatmentTypeId` MUST take the new name.
 
 #### Scenario: Edit fields successfully
 
-- GIVEN a treatment type with no active appointments
+- GIVEN a treatment type
 - WHEN a professional changes name, category, price, description, or sortOrder
 - THEN all changes MUST be persisted
 
-#### Scenario: Rename blocked with active appointments
+#### Scenario: Rename syncs linked appointments
 
-- GIVEN a treatment type has active appointments referencing it
-- WHEN a professional attempts to rename it
-- THEN the UI MUST show an error preventing the rename
+- GIVEN a treatment type has appointments linked by `treatmentTypeId`, in any status (pending, confirmed, cancelled, completed)
+- WHEN a professional renames it to a name not used by another of their treatments
+- THEN the rename MUST be allowed
+- AND every linked appointment MUST take the new name in the same transaction
+- AND appointments with a null `treatmentTypeId` MUST NOT be updated
 
 ### Requirement: Toggle Active/Inactive
 

@@ -9,7 +9,7 @@ import { updateTreatmentSchema } from '@/lib/api/validators/treatments';
 import { treatmentNameExists } from '@/lib/api/treatment-names';
 import { serverError, notFound, forbidden, conflict } from '@/lib/api/errors';
 
-// Appointment statuses that block renaming/deleting a treatment type
+// Appointment statuses that block deleting a treatment type
 const ACTIVE_APPOINTMENT_STATUSES = ['pending', 'confirmed'] as const;
 
 // ─── PATCH /api/treatment-types/[id] ──────────────────────────────────────────
@@ -50,27 +50,12 @@ export async function PATCH(
       return conflict('Ya existe un tratamiento con este nombre');
     }
 
-    // ── Rename guard: block if name changes and active appointments exist ────
-    if (data.name !== undefined && data.name !== existing.name) {
-      const [active] = await db
-        .select({ id: appointments.id })
-        .from(appointments)
-        .where(
-          and(
-            eq(appointments.treatmentTypeId, id),
-            inArray(appointments.status, [...ACTIVE_APPOINTMENT_STATUSES]),
-          ),
-        )
-        .limit(1);
+    const renamed = data.name !== undefined && data.name !== existing.name;
 
-      if (active) {
-        return conflict(
-          'Cannot rename treatment type: there are active appointments referencing it',
-        );
-      }
-    }
-
-    const [result] = await db
+    // Rename + appointment name copies are stored atomically (all statuses,
+    // only rows linked by treatmentTypeId).
+    const result = await db.transaction(async (tx) => {
+      const [row] = await tx
       .update(treatmentTypes)
       .set({
         ...(data.name !== undefined && { name: data.name }),
@@ -83,6 +68,15 @@ export async function PATCH(
       })
       .where(eq(treatmentTypes.id, id))
       .returning();
+
+      if (renamed) {
+        await tx
+          .update(appointments)
+          .set({ treatmentType: data.name as string })
+          .where(eq(appointments.treatmentTypeId, id));
+      }
+      return row;
+    });
 
     return NextResponse.json({ treatmentType: result });
   } catch (error) {

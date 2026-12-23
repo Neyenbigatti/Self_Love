@@ -1,9 +1,8 @@
 'use client';
 
-import { format, isSameDay, isToday, isSameMonth } from 'date-fns';
+import { format, isSameDay, isToday } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Calendar } from '@/components/ui/calendar';
-import { cn } from '@/lib/utils';
 import { statusLabel } from '@/lib/dashboard/appointment-detail';
 import { Appointment } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';

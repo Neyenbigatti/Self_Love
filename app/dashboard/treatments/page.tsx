@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { TreatmentGroup } from "@/app/dashboard/treatments/components/treatment-group";
 import { TreatmentForm } from "@/app/dashboard/treatments/components/treatment-form";
+import { countActiveAppointments } from "@/lib/treatments/delete-block";
 import { TreatmentDeleteDialog } from "@/app/dashboard/treatments/components/treatment-delete-dialog";
 import type { TreatmentType } from "@/lib/db/schema";
 
@@ -26,6 +27,7 @@ export default function TreatmentsPage() {
   const [deleteTarget, setDeleteTarget] = useState<{
     treatment: TreatmentType;
     appointmentCount: number;
+    activeAppointmentCount: number;
   } | null>(null);
 
   // ── Fetch treatments from API ──────────────────────────────────────────────
@@ -290,16 +292,27 @@ export default function TreatmentsPage() {
         const res = await fetch("/api/appointments");
         if (!res.ok) throw new Error();
         const data = await res.json();
-        const appointments: { treatmentTypeId: string }[] =
+        const appointments: { treatmentTypeId: string; status: string }[] =
           data.appointments ?? [];
         const count = appointments.filter(
           (a) => a.treatmentTypeId === treatment.id,
         ).length;
 
-        setDeleteTarget({ treatment, appointmentCount: count });
+        setDeleteTarget({
+          treatment,
+          appointmentCount: count,
+          activeAppointmentCount: countActiveAppointments(
+            appointments,
+            treatment.id,
+          ),
+        });
       } catch {
         // If we can't check, allow delete anyway but show confirm
-        setDeleteTarget({ treatment, appointmentCount: 0 });
+        setDeleteTarget({
+          treatment,
+          appointmentCount: 0,
+          activeAppointmentCount: 0,
+        });
       }
     },
     [],
@@ -459,6 +472,7 @@ export default function TreatmentsPage() {
         }}
         treatmentName={deleteTarget?.treatment.name ?? ""}
         appointmentCount={deleteTarget?.appointmentCount ?? 0}
+        activeAppointmentCount={deleteTarget?.activeAppointmentCount ?? 0}
         onConfirm={handleDeleteConfirm}
       />
     </div>

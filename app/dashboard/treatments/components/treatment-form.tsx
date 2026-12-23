@@ -5,6 +5,7 @@ import {
   treatmentFormErrorMessage,
   TREATMENT_SAVE_FALLBACK,
 } from "@/lib/treatments/form-error";
+import { durationError } from "@/lib/treatments/duration";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -72,10 +73,7 @@ export function TreatmentForm({
   // ── Validation ─────────────────────────────────────────────────────────────
   const validate = (): string | null => {
     if (!name.trim()) return "El nombre es obligatorio";
-    if (!duration || isNaN(Number(duration)) || Number(duration) <= 0) {
-      return "La duración debe ser un número positivo";
-    }
-    return null;
+    return durationError(duration);
   };
 
   // ── Submit ─────────────────────────────────────────────────────────────────
@@ -145,7 +143,7 @@ export function TreatmentForm({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
           {/* Error banner */}
           {error && (
             <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
@@ -175,7 +173,6 @@ export function TreatmentForm({
             <Input
               id="duration"
               type="number"
-              min={5}
               step={5}
               value={duration}
               onChange={(e) => setDuration(e.target.value)}

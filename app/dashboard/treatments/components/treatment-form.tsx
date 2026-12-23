@@ -1,6 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import {
+  treatmentFormErrorMessage,
+  TREATMENT_SAVE_FALLBACK,
+} from "@/lib/treatments/form-error";
+import { durationError } from "@/lib/treatments/duration";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,10 +73,7 @@ export function TreatmentForm({
   // ── Validation ─────────────────────────────────────────────────────────────
   const validate = (): string | null => {
     if (!name.trim()) return "El nombre es obligatorio";
-    if (!duration || isNaN(Number(duration)) || Number(duration) <= 0) {
-      return "La duración debe ser un número positivo";
-    }
-    return null;
+    return durationError(duration);
   };
 
   // ── Submit ─────────────────────────────────────────────────────────────────
@@ -110,26 +112,17 @@ export function TreatmentForm({
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
 
-        if (res.status === 409) {
-          setError(data.error || "Ya existe un tratamiento con este nombre");
-          setLoading(false);
-          return;
-        }
-
-        throw new Error(
-          data.error ||
-            (isEditing
-              ? "Error al actualizar el tratamiento"
-              : "Error al crear el tratamiento"),
-        );
+        setError(treatmentFormErrorMessage(res.status, data));
+        setLoading(false);
+        return;
       }
 
       onSaved();
       onOpenChange(false);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Algo salió mal",
-      );
+      // Network/unexpected failure: never show raw error text
+      console.error("[treatment-form] save failed:", err);
+      setError(TREATMENT_SAVE_FALLBACK);
     } finally {
       setLoading(false);
     }
@@ -150,7 +143,7 @@ export function TreatmentForm({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
           {/* Error banner */}
           {error && (
             <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
@@ -180,7 +173,6 @@ export function TreatmentForm({
             <Input
               id="duration"
               type="number"
-              min={5}
               step={5}
               value={duration}
               onChange={(e) => setDuration(e.target.value)}

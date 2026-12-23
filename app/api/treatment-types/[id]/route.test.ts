@@ -58,7 +58,7 @@ async function main() {
     });
   const typeCount = async (id: string) => (await db.select().from(treatmentTypes).where(eq(treatmentTypes.id, id))).length;
   const apptCount = async (id: string) => (await db.select().from(appointments).where(eq(appointments.treatmentTypeId, id))).length;
-  const MSG = 'Cannot delete treatment type: there are active appointments referencing it';
+  const MSG = 'No se puede eliminar el tratamiento: tiene turnos activos asociados';
 
   console.log('\nauth');
   {

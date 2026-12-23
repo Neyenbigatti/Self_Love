@@ -10,6 +10,7 @@ import { WeeklySchedule, type DaySchedule, type ScheduleSlot } from '@/component
 import { RecentPatients } from '@/components/dashboard/recent-patients'
 import { getWeekDays, getWeekRange } from '@/lib/dashboard/week-range'
 import { buildDayCards } from '@/lib/dashboard/day-cards'
+import { filterConfirmed } from '@/lib/dashboard/confirmed-appointments'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Switch } from '@/components/ui/switch'
@@ -195,14 +196,12 @@ export default function DashboardPage() {
       // Fetch all data slices in parallel
       const [
         statsRes,
-        upcomingRes,
         pendingRes,
         recentRes,
         availRes,
         weekApptsRes,
       ] = await Promise.all([
         fetch('/api/dashboard/stats'),
-        fetch(`/api/appointments?startDate=${weekStart}&endDate=${weekEnd}&status=confirmed`),
         fetch('/api/appointments?status=pending'),
         fetch('/api/patients/recent'),
         fetch('/api/availability'),
@@ -211,7 +210,7 @@ export default function DashboardPage() {
 
       // Check for errors
       const allOk = [
-        statsRes, upcomingRes, pendingRes, recentRes, availRes, weekApptsRes,
+        statsRes, pendingRes, recentRes, availRes, weekApptsRes,
       ].every((r) => r.ok)
 
       if (!allOk) {
@@ -219,14 +218,14 @@ export default function DashboardPage() {
       }
 
       const statsData: StatsResponse = await statsRes.json()
-      const upcomingData: AppointmentsResponse = await upcomingRes.json()
       const pendingData: AppointmentsResponse = await pendingRes.json()
       const recentData: RecentPatientsResponse = await recentRes.json()
       const availData: AvailabilityResponse = await availRes.json()
       const weekApptsData: AppointmentsResponse = await weekApptsRes.json()
 
       setStats(statsData.stats)
-      setUpcoming(upcomingData.appointments)
+      // Confirmed subset derived from the single week request (no second fetch)
+      setUpcoming(filterConfirmed(weekApptsData.appointments))
       setPending(pendingData.appointments)
       setRecentPatientsData(recentData.patients)
 

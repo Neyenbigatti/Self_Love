@@ -1,6 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import {
+  treatmentFormErrorMessage,
+  TREATMENT_SAVE_FALLBACK,
+} from "@/lib/treatments/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -110,26 +114,17 @@ export function TreatmentForm({
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
 
-        if (res.status === 409) {
-          setError(data.error || "Ya existe un tratamiento con este nombre");
-          setLoading(false);
-          return;
-        }
-
-        throw new Error(
-          data.error ||
-            (isEditing
-              ? "Error al actualizar el tratamiento"
-              : "Error al crear el tratamiento"),
-        );
+        setError(treatmentFormErrorMessage(res.status, data));
+        setLoading(false);
+        return;
       }
 
       onSaved();
       onOpenChange(false);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Algo salió mal",
-      );
+      // Network/unexpected failure: never show raw error text
+      console.error("[treatment-form] save failed:", err);
+      setError(TREATMENT_SAVE_FALLBACK);
     } finally {
       setLoading(false);
     }

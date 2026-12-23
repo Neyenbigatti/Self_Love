@@ -269,8 +269,8 @@ async function main() {
   await okEq(TR.createTreatmentSchema, { ...tr, isActive: undefined }, { ...tr, isActive: true }, 'treatment isActive undefined default');
   await errEq(TR.createTreatmentSchema, { ...tr, isActive: null }, 'Expected boolean, received null', 'treatment isActive null');
   await errEq(TR.createTreatmentSchema, { ...tr, name: '' }, 'El nombre es obligatorio', 'treatment name');
-  await errEq(TR.createTreatmentSchema, { ...tr, duration: 0 }, 'Duration must be positive', 'treatment duration 0');
-  await errEq(TR.createTreatmentSchema, { ...tr, duration: -5 }, 'Duration must be positive', 'treatment duration neg');
+  await errEq(TR.createTreatmentSchema, { ...tr, duration: 0 }, 'La duración debe ser un número positivo', 'treatment duration 0');
+  await errEq(TR.createTreatmentSchema, { ...tr, duration: -5 }, 'La duración debe ser un número positivo', 'treatment duration neg');
   await errEq(TR.createTreatmentSchema, { ...tr, duration: 1.5 }, 'Expected integer, received float', 'treatment duration float');
   await errEq(TR.createTreatmentSchema, { ...tr, duration: '30' }, 'Expected number, received string', 'treatment duration string');
   await errEq(TR.createTreatmentSchema, { name: 'x' }, 'Required', 'treatment duration missing');
@@ -356,7 +356,7 @@ async function main() {
   await errEq(AV.updateAvailabilitySchema, { dayOfWeek: NINF }, I + ', Number must be greater than or equal to 0', 'dayOfWeek -Inf');
   await errEq(AV.replaceDaySchema, { dayOfWeek: INF, intervals: [] }, I + ', Number must be less than or equal to 6', 'replaceDay +Inf');
   await errEq(TR.createTreatmentSchema, { ...tr, duration: INF }, I, 'duration +Inf');
-  await errEq(TR.createTreatmentSchema, { ...tr, duration: NINF }, I + ', Duration must be positive', 'duration -Inf');
+  await errEq(TR.createTreatmentSchema, { ...tr, duration: NINF }, I + ', La duración debe ser un número positivo', 'duration -Inf');
   await errEq(TR.updateTreatmentSchema, { duration: NINF }, I + ', Number must be greater than 0', 'update duration -Inf');
   await errEq(TR.createTreatmentSchema, { ...tr, price: INF }, I, 'price +Inf');
   await errEq(TR.createTreatmentSchema, { ...tr, price: NINF }, I + ', Number must be greater than or equal to 0', 'price -Inf');
@@ -373,7 +373,7 @@ async function main() {
     ['create availability dayOfWeek', AV.createAvailabilitySchema, (v) => ({ ...av, dayOfWeek: v }), GE0],
     ['update availability dayOfWeek', AV.updateAvailabilitySchema, (v) => ({ dayOfWeek: v }), GE0],
     ['replaceDay dayOfWeek', AV.replaceDaySchema, (v) => ({ dayOfWeek: v, intervals: [] }), GE0],
-    ['create duration', TR.createTreatmentSchema, (v) => ({ ...tr, duration: v }), 'Duration must be positive'],
+    ['create duration', TR.createTreatmentSchema, (v) => ({ ...tr, duration: v }), 'La duración debe ser un número positivo'],
     ['update duration', TR.updateTreatmentSchema, (v) => ({ duration: v }), 'Number must be greater than 0'],
     ['create price', TR.createTreatmentSchema, (v) => ({ ...tr, price: v }), GE0],
     ['update price', TR.updateTreatmentSchema, (v) => ({ price: v }), GE0],

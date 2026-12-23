@@ -3,7 +3,7 @@ import './zod-messages';
 
 export const createTreatmentSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio'),
-  duration: z.number().int().positive('Duration must be positive'),
+  duration: z.number().int().positive('La duración debe ser un número positivo'),
   description: z.string().optional(),
   price: z.number().int().nonnegative().optional(),
   isActive: z.boolean().optional().default(true),

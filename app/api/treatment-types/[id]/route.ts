@@ -126,7 +126,7 @@ export async function DELETE(
 
     if (activeAppointment) {
       return conflict(
-        'Cannot delete treatment type: there are active appointments referencing it',
+        'No se puede eliminar el tratamiento: tiene turnos activos asociados',
       );
     }
 

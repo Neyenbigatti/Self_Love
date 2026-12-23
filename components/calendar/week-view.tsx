@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { format, addDays, subDays, startOfWeek, isSameDay, isToday } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';

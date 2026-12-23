@@ -8,6 +8,7 @@ import {
   useCallback,
   type ReactNode,
 } from 'react';
+import { interpretMeResponse, type MeResult } from '@/lib/auth/me-response';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -57,31 +58,43 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+async function fetchMe(): Promise<MeResult> {
+  const res = await fetch('/api/auth/me');
+  const body = await res.json().catch(() => null);
+  return interpretMeResponse(res.ok, res.status, body);
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [professional, setProfessional] = useState<ClinicProfessionalInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const applyMe = useCallback((result: MeResult) => {
+    if (result.kind === 'session') {
+      setUser(result.user);
+      setProfessional(result.professional);
+    } else if (result.kind === 'anonymous') {
+      setUser(null);
+      setProfessional(null);
+    }
+    // 'error': keep current state
+  }, []);
+
   // Restore session on mount
   useEffect(() => {
-    fetch('/api/auth/me')
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.user) setUser(data.user);
-        setProfessional(data.professional ?? null);
-      })
+    fetchMe()
+      .then(applyMe)
       .catch(() => {
         // Server unavailable — stay logged out
       })
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [applyMe]);
 
   const refreshSession = useCallback(async (): Promise<void> => {
-    const res = await fetch('/api/auth/me');
-    const data = await res.json();
-    if (data.user) setUser(data.user);
-    setProfessional(data.professional ?? null);
-  }, []);
+    const result = await fetchMe();
+    if (result.kind === 'error') throw new Error('No se pudo actualizar la sesión');
+    applyMe(result);
+  }, [applyMe]);
 
   const login = useCallback(
     async (email: string, password: string): Promise<AuthUser> => {

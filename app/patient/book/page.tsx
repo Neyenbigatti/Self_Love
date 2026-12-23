@@ -51,7 +51,7 @@ export default function BookAppointmentPage() {
   const userName = user?.name ?? ''
   const [booked, setBooked] = useState<{ date: Date; startTime: string; treatmentType: string } | null>(null)
   const [sessionRefreshed, setSessionRefreshed] = useState(false)
-  const loadingSession = authLoading || (!professional && !sessionRefreshed)
+  const loadingSession = authLoading || (!!userId && !professional && !sessionRefreshed)
 
   // Booking state
   const [step, setStep] = useState<Step>('treatment')
@@ -72,7 +72,7 @@ export default function BookAppointmentPage() {
     // The session user comes from AuthProvider. Professional info is already
     // there after a page load; only refetch /me when it is missing (e.g. right
     // after an in-app login, which does not return it).
-    if (authLoading || professional) return
+    if (authLoading || professional || !userId) return
     let cancelled = false
     refreshSession()
       .catch(() => {
@@ -84,7 +84,7 @@ export default function BookAppointmentPage() {
     return () => {
       cancelled = true
     }
-  }, [authLoading, professional, refreshSession])
+  }, [authLoading, professional, userId, refreshSession])
 
   // ── Fetch treatment types on mount ────────────────────────────────────────
   // Network request only: state is updated in async callbacks

@@ -74,7 +74,7 @@ export async function getSession(): Promise<SessionUser | null> {
 /**
  * Validate a raw session token: signature/expiry, user exists, and the token's
  * `sv` claim (missing = 0) equals the user's current sessionVersion.
- * This is where session revocation is enforced (middleware is signature-only).
+ * This is where session revocation is enforced (proxy.ts is signature-only).
  */
 export async function getSessionFromToken(
   token: string,

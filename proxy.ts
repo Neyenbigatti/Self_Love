@@ -16,10 +16,10 @@ async function verifyToken(
   }
 }
 
-// NOTE: signature/expiry/role only (Edge runtime, no DB access). Session
+// NOTE: signature/expiry/role only (Node.js runtime, no DB access). Session
 // revocation (users.sessionVersion vs the `sv` claim) is enforced in
 // getSession() (lib/auth/session.ts), which every API route uses.
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const token = request.cookies.get('session')?.value;
   const payload = token ? await verifyToken(token) : null;
   const { pathname } = request.nextUrl;
@@ -48,7 +48,7 @@ export async function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Static files and Next.js internals are excluded from middleware
+// Static files and Next.js internals are excluded from the proxy
 export const config = {
   matcher: [
     '/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|placeholder-).*)',

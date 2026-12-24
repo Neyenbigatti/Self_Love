@@ -25,7 +25,7 @@ async function main() {
   const { users } = await import('@/lib/db/schema');
   const { migrate } = await import('drizzle-orm/libsql/migrator');
   const { createToken } = await import('@/lib/auth');
-  const { eq } = await import('drizzle-orm');
+  const { eq, sql } = await import('drizzle-orm');
   const { GET } = await import('./route');
   await migrate(db, { migrationsFolder: join(process.cwd(), 'lib/db/migrations') });
 
@@ -47,6 +47,20 @@ async function main() {
     const json = await res.json();
     assert(res.status === 200 && json.user === null, 'anonymous → 200 with user null (existing behavior)');
     assert(json.professional === null && !('professionals' in json), 'anonymous: professional null, no professionals');
+  }
+
+  console.log('\ninvalid token / user not found');
+  currentCookie = 'not-a-jwt';
+  {
+    const res = await GET();
+    const json = await res.json();
+    assert(res.status === 200 && json.user === null && json.professional === null, 'invalid token → 200 user null');
+  }
+  currentCookie = await createToken({ sub: 'ghost', role: 'patient', sessionVersion: 0 });
+  {
+    const res = await GET();
+    const json = await res.json();
+    assert(res.status === 200 && json.user === null, 'user not found → 200 user null');
   }
 
   console.log('\npatient');
@@ -77,6 +91,22 @@ async function main() {
     const res = await GET();
     const json = await res.json();
     assert(res.status === 200 && json.professional === null, 'patient with no clinic professional → professional null');
+  }
+
+  console.log('\nDB failure');
+  await as('pat');
+  await db.run(sql`ALTER TABLE users RENAME TO users_broken`);
+  const origError = console.error;
+  console.error = () => {};
+  try {
+    const res = await GET();
+    const text = await res.text();
+    assert(res.status === 500, 'DB failure → 500');
+    assert(JSON.parse(text).error === 'Error interno del servidor', 'DB failure → Spanish generic error JSON');
+    assert(!/users|SQL|no such table/i.test(text), 'DB failure does not leak raw error message');
+  } finally {
+    console.error = origError;
+    await db.run(sql`ALTER TABLE users_broken RENAME TO users`);
   }
 }
 

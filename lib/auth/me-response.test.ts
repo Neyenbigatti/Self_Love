@@ -35,5 +35,20 @@ assert(r.kind === 'error', 'null body -> error');
 r = interpretMeResponse(true, 200, { user: { foo: 1 } });
 assert(r.kind === 'error', 'malformed user -> error');
 
+r = interpretMeResponse(false, 403, { error: 'forbidden' });
+assert(r.kind === 'error', '403 -> error (not anonymous)');
+
+r = interpretMeResponse(true, 200, { user: { id: '' } });
+assert(r.kind === 'error', 'empty user id -> error');
+
+r = interpretMeResponse(true, 200, undefined);
+assert(r.kind === 'error', 'undefined body -> error');
+
+r = interpretMeResponse(false, 500, { error: 'Error interno del servidor' });
+assert(r.kind === 'error', '500 -> error, not logged out');
+
+r = interpretMeResponse(false, 500, null);
+assert(r.kind === 'error', '500 with unparseable body -> error');
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

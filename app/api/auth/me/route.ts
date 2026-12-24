@@ -28,6 +28,7 @@ export async function GET() {
     });
   } catch (error) {
     console.error('Session restore error:', error);
-    return NextResponse.json({ user: null, emailVerified: false, professional: null });
+    // Unexpected failure (e.g. DB): NOT "logged out". The client keeps its session on 5xx.
+    return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });
   }
 }

@@ -24,8 +24,8 @@ async function main() {
     return s;
   };
 
-  assert(c.formatSlotLine('2025-12-30', '10:00') === 'martes 30/12 a las 10:00', 'format weekday dd/mm');
-  assert(c.formatSlotLine('2026-12-30', '09:05') === 'miércoles 30/12 a las 09:05', 'weekday 2026');
+  assert(c.formatSlotLine('2025-12-30', '10:00') === 'Martes 30/12 · 10:00 hs', 'format weekday dd/mm');
+  assert(c.formatSlotLine('2026-12-30', '09:05') === 'Miércoles 30/12 · 09:05 hs', 'weekday 2026');
   assert(c.formatSlotLine('2026-02-30', '10:00') === null, 'invalid date');
   assert(c.formatSlotLine('2026-13-01', '10:00') === null, 'invalid month');
   assert(c.formatSlotLine('2025-12-30', '24:00') === null, 'invalid time 24:00');
@@ -33,7 +33,11 @@ async function main() {
   assert(c.formatSlotLine('2025-12-30', '10:60') === null, 'invalid minutes');
 
   const good = c.resolveBookingContext(href('t1', '2025-12-30', '10:00'), c.readBookingSelection(saved(), now));
-  assert(good?.turnoLine === 'Turno: Limpieza facial · martes 30/12 a las 10:00', 'exact line: ' + good?.turnoLine);
+  assert(
+    good?.summary?.name === 'Limpieza facial' && good.summary.slotLine === 'Martes 30/12 · 10:00 hs',
+    'exact summary: ' + JSON.stringify(good),
+  );
+  assert(c.formatSlotLine('2026-12-28', '08:00') === 'Lunes 28/12 · 08:00 hs', 'lunes 2026-12-28');
 
   // no context
   assert(c.resolveBookingContext(null, null) === null, 'null redirect');
@@ -43,14 +47,14 @@ async function main() {
 
   // generic banner (no Turno line)
   const stored = c.readBookingSelection(saved(), now);
-  assert(c.resolveBookingContext(href('t1', '2026-02-30', '10:00'), stored)?.turnoLine === null, 'invalid date');
-  assert(c.resolveBookingContext(href('t1', '2025-12-30', '25:00'), stored)?.turnoLine === null, 'invalid time');
-  assert(c.resolveBookingContext(href('t1', '2025-12-30', '10:00'), null)?.turnoLine === null, 'missing treatment name');
-  assert(c.resolveBookingContext(href('t2', '2025-12-30', '10:00'), stored)?.turnoLine === null, 'treatment mismatch');
-  assert(c.resolveBookingContext(href('t1', '2025-12-31', '10:00'), stored)?.turnoLine === null, 'date mismatch');
-  assert(c.resolveBookingContext(href('t1', '2025-12-30', '11:00'), stored)?.turnoLine === null, 'time mismatch');
+  assert(c.resolveBookingContext(href('t1', '2026-02-30', '10:00'), stored)?.summary === null, 'invalid date');
+  assert(c.resolveBookingContext(href('t1', '2025-12-30', '25:00'), stored)?.summary === null, 'invalid time');
+  assert(c.resolveBookingContext(href('t1', '2025-12-30', '10:00'), null)?.summary === null, 'missing treatment name');
+  assert(c.resolveBookingContext(href('t2', '2025-12-30', '10:00'), stored)?.summary === null, 'treatment mismatch');
+  assert(c.resolveBookingContext(href('t1', '2025-12-31', '10:00'), stored)?.summary === null, 'date mismatch');
+  assert(c.resolveBookingContext(href('t1', '2025-12-30', '11:00'), stored)?.summary === null, 'time mismatch');
   assert(c.resolveBookingContext('/patient/book', stored) !== null, 'bare book path → generic banner');
-  assert(c.resolveBookingContext('/patient/book', stored)?.turnoLine === null, 'bare → no line');
+  assert(c.resolveBookingContext('/patient/book', stored)?.summary === null, 'bare → no line');
 
   // expiry / garbage storage
   assert(c.readBookingSelection(saved(), now + c.BOOKING_SELECTION_TTL_MS) === null, 'expired');

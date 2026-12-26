@@ -21,13 +21,13 @@ export interface BookingSelection {
 }
 
 export interface BookingContext {
-  /** "Turno: …" line, or null when any piece is missing/invalid/mismatched. */
-  turnoLine: string | null;
+  /** Verified treatment name + "Lunes 28/12 · 08:00 hs", or null when any piece is missing/invalid/mismatched. */
+  summary: { name: string; slotLine: string } | null;
 }
 
 const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
-/** "martes 30/12 a las 10:00" from a calendar date (no UTC shifting) and HH:mm; null if invalid. */
+/** "Martes 30/12 · 10:00 hs" from a calendar date (no UTC shifting) and HH:mm; null if invalid. */
 export function formatSlotLine(date: unknown, time: unknown): string | null {
   if (typeof date !== 'string' || typeof time !== 'string') return null;
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
@@ -36,7 +36,8 @@ export function formatSlotLine(date: unknown, time: unknown): string | null {
   const [y, mo, da] = [Number(d[1]), Number(d[2]), Number(d[3])];
   const dt = new Date(Date.UTC(y, mo - 1, da));
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== da) return null;
-  return `${WEEKDAYS[dt.getUTCDay()]} ${d[3]}/${d[2]} a las ${time}`;
+  const wd = WEEKDAYS[dt.getUTCDay()];
+  return `${wd.charAt(0).toUpperCase()}${wd.slice(1)} ${d[3]}/${d[2]} · ${time} hs`;
 }
 
 /** Persists the picker's own selection (valid date/time only). Returns whether it was stored. */
@@ -70,7 +71,7 @@ export function readBookingSelection(storage: StorageLike | null, now: number): 
 
 /**
  * Banner context for a ?redirect= value. null → no banner (not a booking flow).
- * Otherwise a banner, with a "Turno:" line only when the stored selection matches the URL.
+ * Otherwise a banner, with a summary only when the stored selection matches the URL.
  */
 export function resolveBookingContext(redirect: unknown, stored: BookingSelection | null): BookingContext | null {
   const safe = safeRedirectPath(redirect, 'patient');
@@ -87,7 +88,7 @@ export function resolveBookingContext(redirect: unknown, stored: BookingSelectio
     stored.date !== q.get('date') ||
     stored.time !== q.get('time')
   ) {
-    return { turnoLine: null };
+    return { summary: null };
   }
-  return { turnoLine: `Turno: ${stored.name} · ${line}` };
+  return { summary: { name: stored.name, slotLine: line } };
 }

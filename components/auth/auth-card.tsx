@@ -141,12 +141,7 @@ export function AuthCard({ initialToken, verification }: AuthCardProps) {
             </div>
           )}
           {bookingContext && (mode === "login" || mode === "register") && (
-            <BookingContextBanner
-              context={bookingContext}
-              mode={mode}
-              onSwitchToLogin={() => setMode("login")}
-              onSwitchToRegister={() => setMode("register")}
-            />
+            <BookingContextBanner context={bookingContext} />
           )}
           {mode === "login" && (
             <LoginForm

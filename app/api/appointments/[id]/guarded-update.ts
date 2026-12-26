@@ -9,21 +9,37 @@ export type AppointmentChanges = Partial<
   >
 >;
 
+export type AppointmentExpected = Pick<
+  typeof appointments.$inferSelect,
+  'status' | 'date' | 'startTime' | 'endTime'
+>;
+
 /**
- * Applies `changes` only if the appointment still has `expectedStatus`
- * (WHERE id = ? AND status = ?), so a concurrent status change between the
- * route's read and this write cannot slip an invalid transition through.
- * Returns the updated row, or null when no row matched (nothing written).
+ * Optimistic guarded write: applies `changes` only if the appointment still has
+ * the status, date, startTime and endTime the route read
+ * (WHERE id = ? AND status = ? AND date = ? AND start_time = ? AND end_time = ?),
+ * so a concurrent status change or reschedule between the route's read and
+ * this write cannot slip through or be overwritten.
+ * Returns the updated row, or null when no row matched (nothing written):
+ * the row was changed or deleted; callers distinguish by re-checking existence.
  */
 export async function updateAppointmentIfStatus(
   id: string,
-  expectedStatus: typeof appointments.$inferSelect.status,
+  expected: AppointmentExpected,
   changes: AppointmentChanges,
 ) {
   const [row] = await db
     .update(appointments)
     .set(changes)
-    .where(and(eq(appointments.id, id), eq(appointments.status, expectedStatus)))
+    .where(
+      and(
+        eq(appointments.id, id),
+        eq(appointments.status, expected.status),
+        eq(appointments.date, expected.date),
+        eq(appointments.startTime, expected.startTime),
+        eq(appointments.endTime, expected.endTime),
+      ),
+    )
     .returning();
   return row ?? null;
 }

@@ -238,7 +238,7 @@ export async function PATCH(
     // ── Update ──────────────────────────────────────────────────────────────
     // Conditional on the status read above, so a concurrent change can't
     // apply an invalid transition.
-    const result = await updateAppointmentIfStatus(id, existing.status, {
+    const result = await updateAppointmentIfStatus(id, existing, {
         ...(data.status !== undefined && { status: data.status as typeof appointments.status.enumValues[number] }),
         ...(data.treatmentType !== undefined && {
           treatmentType: data.treatmentType,
@@ -253,6 +253,12 @@ export async function PATCH(
     });
 
     if (!result) {
+      const [stillThere] = await db
+        .select({ id: appointments.id })
+        .from(appointments)
+        .where(eq(appointments.id, id))
+        .limit(1);
+      if (!stillThere) return notFound('Turno no encontrado');
       return conflict('El turno fue modificado por otra persona. Recargá e intentá de nuevo.');
     }
 

@@ -1,7 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import Image from "next/image"
+import { useSearchParams } from "next/navigation"
+import { BookingContextBanner } from "./booking-context-banner"
+import { resolveBookingContext, readBookingSelection } from "@/lib/booking/context"
+import { browserStorage } from "@/lib/booking/pending"
 import { LoginForm } from "./login-form"
 import { RegisterForm } from "./register-form"
 import { ForgotPasswordForm } from "./forgot-password-form"
@@ -38,7 +42,18 @@ function verifyErrorMessage(reason: string): string {
     : VERIFY_ERROR_DEFAULT
 }
 
+const noopSubscribe = () => () => {}
+// Primitive snapshot (JSON string) so useSyncExternalStore stays stable; "" on the server.
+const selectionSnapshot = () => JSON.stringify(readBookingSelection(browserStorage(), Date.now()))
+const serverSnapshot = () => "null"
+
 export function AuthCard({ initialToken, verification }: AuthCardProps) {
+  const searchParams = useSearchParams()
+  const storedJson = useSyncExternalStore(noopSubscribe, selectionSnapshot, serverSnapshot)
+  const bookingContext = resolveBookingContext(
+    searchParams.get("redirect"),
+    JSON.parse(storedJson),
+  )
   const [mode, setMode] = useState<"login" | "register" | "forgot" | "reset">(
     initialToken ? "reset" : "login",
   )
@@ -124,6 +139,14 @@ export function AuthCard({ initialToken, verification }: AuthCardProps) {
                 para pedir un nuevo enlace de verificación.
               </p>
             </div>
+          )}
+          {bookingContext && (mode === "login" || mode === "register") && (
+            <BookingContextBanner
+              context={bookingContext}
+              mode={mode}
+              onSwitchToLogin={() => setMode("login")}
+              onSwitchToRegister={() => setMode("register")}
+            />
           )}
           {mode === "login" && (
             <LoginForm

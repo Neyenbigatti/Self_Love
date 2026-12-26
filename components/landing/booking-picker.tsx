@@ -12,6 +12,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { saveBookingSelection } from '@/lib/booking/context'
+import { browserStorage } from '@/lib/booking/pending'
 import {
   buildBookHref,
   pickerEmptyMessage,
@@ -200,7 +202,14 @@ export function BookingPicker({ treatments }: BookingPickerProps) {
           size="lg"
           className="h-12 w-full bg-brand-sage-btn text-base font-semibold text-white hover:bg-brand-sage-btn/90"
         >
-          <Link href={buildBookHref(selection)} aria-describedby={`${uid}-help`}>
+          <Link
+            href={buildBookHref(selection)}
+            aria-describedby={`${uid}-help`}
+            onClick={() => {
+              // Remember the patient's own pick so /login can show exactly what they chose.
+              if (treatment) saveBookingSelection(browserStorage(), { ...selection, name: treatment.name }, Date.now())
+            }}
+          >
             Reservar
           </Link>
         </Button>

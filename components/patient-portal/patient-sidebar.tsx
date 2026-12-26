@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { LOGOUT_REDIRECT } from "@/lib/auth/logout-redirect";
 import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/utils";
 import {
@@ -42,7 +43,7 @@ export function PatientSidebar({ isOpen = false, onClose }: PatientSidebarProps)
 
   const handleLogout = async () => {
     await logout();
-    router.replace("/login");
+    router.replace(LOGOUT_REDIRECT);
   };
 
   return (

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/lib/auth-context'
 import { useRouter } from 'next/navigation'
+import { getProtectedRedirect } from '@/lib/auth/protected-redirect'
 import { PatientSidebar } from '@/components/patient-portal/patient-sidebar'
 import { PatientTopbar } from '@/components/patient-portal/patient-topbar'
 import { WhatsAppFab } from '@/components/patient-portal/whatsapp-fab'
@@ -12,16 +13,20 @@ export default function PatientLayout({
 }: {
   children: React.ReactNode
 }) {
-  const { user, isLoading } = useAuth()
+  const { user, isLoading, isLoggingOut } = useAuth()
   const router = useRouter()
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   // Redirect non-patient users away
   useEffect(() => {
-    if (!isLoading && (!user || user.role !== 'patient')) {
-      router.replace('/login')
-    }
-  }, [user, isLoading, router])
+    const target = getProtectedRedirect({
+      isLoading,
+      isLoggingOut,
+      userRole: user?.role ?? null,
+      requiredRole: 'patient',
+    })
+    if (target) router.replace(target)
+  }, [user, isLoading, isLoggingOut, router])
 
   if (isLoading || !user || user.role !== 'patient') {
     return (

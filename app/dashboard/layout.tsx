@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { Sidebar } from '@/components/dashboard/sidebar'
 import { Header } from '@/components/dashboard/header'
 import { Toaster } from '@/components/ui/sonner'
+import { getProtectedRedirect } from '@/lib/auth/protected-redirect'
+import { LOGOUT_REDIRECT } from '@/lib/auth/logout-redirect'
 import { cn } from '@/lib/utils'
 
 export default function DashboardLayout({
@@ -13,17 +15,21 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  const { user, isLoading, logout } = useAuth()
+  const { user, isLoading, isLoggingOut, logout } = useAuth()
   const router = useRouter()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   // Redirect non-professional users away
   useEffect(() => {
-    if (!isLoading && (!user || user.role !== 'professional')) {
-      router.replace('/login')
-    }
-  }, [user, isLoading, router])
+    const target = getProtectedRedirect({
+      isLoading,
+      isLoggingOut,
+      userRole: user?.role ?? null,
+      requiredRole: 'professional',
+    })
+    if (target) router.replace(target)
+  }, [user, isLoading, isLoggingOut, router])
 
   if (isLoading || !user || user.role !== 'professional') {
     return (
@@ -74,7 +80,7 @@ export default function DashboardLayout({
           onMenuClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           onLogout={async () => {
             await logout()
-            router.replace('/login')
+            router.replace(LOGOUT_REDIRECT)
           }}
         />
         <main className="flex-1 overflow-y-auto p-4 lg:p-6">

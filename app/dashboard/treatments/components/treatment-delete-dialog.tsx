@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import {
-  ACTIVE_APPOINTMENTS_MESSAGE,
+  deleteBlockMessage,
   isActiveAppointmentsError,
 } from "@/lib/treatments/delete-block";
 import { Loader2 } from "lucide-react";
@@ -23,8 +23,7 @@ interface TreatmentDeleteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   treatmentName: string;
-  appointmentCount: number;
-  /** Pending/confirmed appointments; when > 0 deletion is blocked up-front. */
+  /** Pending/confirmed appointments only; when > 0 deletion is blocked up-front. */
   activeAppointmentCount?: number;
   onConfirm: () => Promise<void>;
 }
@@ -35,20 +34,20 @@ export function TreatmentDeleteDialog({
   open,
   onOpenChange,
   treatmentName,
-  appointmentCount,
   activeAppointmentCount = 0,
   onConfirm,
 }: TreatmentDeleteDialogProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [blockedByServer, setBlockedByServer] = useState(false);
-  const blocked = activeAppointmentCount > 0 || blockedByServer;
+  const [serverBlockMessage, setServerBlockMessage] = useState<string | null>(null);
+  const blockMessage = deleteBlockMessage(activeAppointmentCount, serverBlockMessage);
+  const blocked = blockMessage !== null;
 
   const handleOpenChange = (next: boolean) => {
     if (!next) {
       // avoid showing stale state on reopen
       setError(null);
-      setBlockedByServer(false);
+      setServerBlockMessage(null);
     }
     onOpenChange(next);
   };
@@ -66,8 +65,7 @@ export function TreatmentDeleteDialog({
         err instanceof Error ? err.message : "Algo salió mal";
       // Catch 409 "active appointments" errors
       if (isActiveAppointmentsError(message)) {
-        setBlockedByServer(true);
-        setError(ACTIVE_APPOINTMENTS_MESSAGE);
+        setServerBlockMessage(message);
       } else {
         setError(message);
       }
@@ -84,26 +82,15 @@ export function TreatmentDeleteDialog({
             Eliminar &ldquo;{treatmentName}&rdquo;
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {appointmentCount > 0 ? (
-              <>
-                Este tratamiento tiene <strong>{appointmentCount}</strong> turno
-                {appointmentCount !== 1 ? "s" : ""} asociado
-                {appointmentCount !== 1 ? "s" : ""}. Los turnos existentes no
-                se modificarán, pero el tratamiento dejará de estar disponible
-                para nuevas reservas.
-              </>
-            ) : (
-              <>
-                ¿Estás seguro de que querés eliminar este tratamiento? Esta
-                acción no se puede deshacer.
-              </>
-            )}
+            {blocked
+              ? "Los turnos activos deben completarse o cancelarse antes de eliminar el tratamiento."
+              : "¿Estás seguro de que querés eliminar este tratamiento? Esta acción no se puede deshacer."}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        {(error || blocked) && (
+        {(blockMessage ?? error) && (
           <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive mx-6">
-            {error ?? ACTIVE_APPOINTMENTS_MESSAGE}
+            {blockMessage ?? error}
           </div>
         )}
 
@@ -115,9 +102,7 @@ export function TreatmentDeleteDialog({
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
             {loading && <Loader2 className="mr-2 size-4 animate-spin" />}
-            {appointmentCount > 0
-              ? "Eliminar de todas formas"
-              : "Eliminar"}
+            Eliminar
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

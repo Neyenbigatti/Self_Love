@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { interpretMeResponse, type MeResult } from '@/lib/auth/me-response';
+import { restoreSessionWithRetry } from '@/lib/auth/restore-session';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -80,14 +81,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // 'error': keep current state
   }, []);
 
-  // Restore session on mount
+  // Restore session on mount. Transient failures (5xx / network) are retried with
+  // bounded backoff while isLoading stays true; if all attempts fail we stop loading
+  // with user=null (session cookie is kept, so a reload can still restore it).
   useEffect(() => {
-    fetchMe()
-      .then(applyMe)
-      .catch(() => {
-        // Server unavailable — stay logged out
-      })
-      .finally(() => setIsLoading(false));
+    let cancelled = false;
+    restoreSessionWithRetry(fetchMe, { isCancelled: () => cancelled }).then((result) => {
+      if (cancelled || !result) return;
+      applyMe(result);
+      setIsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [applyMe]);
 
   const refreshSession = useCallback(async (): Promise<void> => {

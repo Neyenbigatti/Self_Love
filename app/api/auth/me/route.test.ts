@@ -95,10 +95,12 @@ async function main() {
 
   console.log('\nDB failure');
   await as('pat');
-  await db.run(sql`ALTER TABLE users RENAME TO users_broken`);
   const origError = console.error;
-  console.error = () => {};
+  let renamed = false;
   try {
+    await db.run(sql`ALTER TABLE users RENAME TO users_broken`);
+    renamed = true;
+    console.error = () => {};
     const res = await GET();
     const text = await res.text();
     assert(res.status === 500, 'DB failure → 500');
@@ -106,7 +108,7 @@ async function main() {
     assert(!/users|SQL|no such table/i.test(text), 'DB failure does not leak raw error message');
   } finally {
     console.error = origError;
-    await db.run(sql`ALTER TABLE users_broken RENAME TO users`);
+    if (renamed) await db.run(sql`ALTER TABLE users_broken RENAME TO users`);
   }
 }
 

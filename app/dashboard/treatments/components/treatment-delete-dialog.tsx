@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   ACTIVE_APPOINTMENTS_MESSAGE,
+  activeAppointmentsLabel,
   isActiveAppointmentsError,
 } from "@/lib/treatments/delete-block";
 import { Loader2 } from "lucide-react";
@@ -23,8 +24,7 @@ interface TreatmentDeleteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   treatmentName: string;
-  appointmentCount: number;
-  /** Pending/confirmed appointments; when > 0 deletion is blocked up-front. */
+  /** Pending/confirmed appointments only; when > 0 deletion is blocked up-front. */
   activeAppointmentCount?: number;
   onConfirm: () => Promise<void>;
 }
@@ -35,7 +35,6 @@ export function TreatmentDeleteDialog({
   open,
   onOpenChange,
   treatmentName,
-  appointmentCount,
   activeAppointmentCount = 0,
   onConfirm,
 }: TreatmentDeleteDialogProps) {
@@ -43,6 +42,7 @@ export function TreatmentDeleteDialog({
   const [error, setError] = useState<string | null>(null);
   const [blockedByServer, setBlockedByServer] = useState(false);
   const blocked = activeAppointmentCount > 0 || blockedByServer;
+  const activeLabel = activeAppointmentsLabel(activeAppointmentCount);
 
   const handleOpenChange = (next: boolean) => {
     if (!next) {
@@ -84,13 +84,11 @@ export function TreatmentDeleteDialog({
             Eliminar &ldquo;{treatmentName}&rdquo;
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {appointmentCount > 0 ? (
+            {activeLabel ? (
               <>
-                Este tratamiento tiene <strong>{appointmentCount}</strong> turno
-                {appointmentCount !== 1 ? "s" : ""} asociado
-                {appointmentCount !== 1 ? "s" : ""}. Los turnos existentes no
-                se modificarán, pero el tratamiento dejará de estar disponible
-                para nuevas reservas.
+                Este tratamiento tiene <strong>{activeLabel}</strong>. Los
+                turnos existentes no se modificarán, pero el tratamiento dejará
+                de estar disponible para nuevas reservas.
               </>
             ) : (
               <>
@@ -115,7 +113,7 @@ export function TreatmentDeleteDialog({
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
             {loading && <Loader2 className="mr-2 size-4 animate-spin" />}
-            {appointmentCount > 0
+            {activeLabel
               ? "Eliminar de todas formas"
               : "Eliminar"}
           </AlertDialogAction>

@@ -26,7 +26,6 @@ export default function TreatmentsPage() {
   // ── Delete dialog state ────────────────────────────────────────────────────
   const [deleteTarget, setDeleteTarget] = useState<{
     treatment: TreatmentType;
-    appointmentCount: number;
     activeAppointmentCount: number;
   } | null>(null);
 
@@ -294,13 +293,8 @@ export default function TreatmentsPage() {
         const data = await res.json();
         const appointments: { treatmentTypeId: string; status: string }[] =
           data.appointments ?? [];
-        const count = appointments.filter(
-          (a) => a.treatmentTypeId === treatment.id,
-        ).length;
-
         setDeleteTarget({
           treatment,
-          appointmentCount: count,
           activeAppointmentCount: countActiveAppointments(
             appointments,
             treatment.id,
@@ -310,7 +304,6 @@ export default function TreatmentsPage() {
         // If we can't check, allow delete anyway but show confirm
         setDeleteTarget({
           treatment,
-          appointmentCount: 0,
           activeAppointmentCount: 0,
         });
       }
@@ -471,7 +464,6 @@ export default function TreatmentsPage() {
           if (!open) setDeleteTarget(null);
         }}
         treatmentName={deleteTarget?.treatment.name ?? ""}
-        appointmentCount={deleteTarget?.appointmentCount ?? 0}
         activeAppointmentCount={deleteTarget?.activeAppointmentCount ?? 0}
         onConfirm={handleDeleteConfirm}
       />

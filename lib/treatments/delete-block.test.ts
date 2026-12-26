@@ -24,3 +24,16 @@ eq(ACTIVE_APPOINTMENTS_MESSAGE, 'No se puede eliminar: tiene turnos activos', 'm
 eq(isActiveAppointmentsError('No se puede eliminar el tratamiento: tiene turnos activos asociados'), true, 'server 409 message');
 eq(isActiveAppointmentsError('Algo salió mal'), false, 'other message');
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
+
+// ── Active-count label (S2/S3) ──
+import { activeAppointmentsLabel, ACTIVE_APPOINTMENT_STATUSES } from './delete-block';
+eq(activeAppointmentsLabel(0), null, 'label: 0 active -> null (zero branch)');
+eq(activeAppointmentsLabel(1), '1 turno activo asociado', 'label: singular');
+eq(activeAppointmentsLabel(2), '2 turnos activos asociados', 'label: plural');
+const onlyDone = [
+  { treatmentTypeId: 'c', status: 'completed' },
+  { treatmentTypeId: 'c', status: 'cancelled' },
+];
+eq(activeAppointmentsLabel(countActiveAppointments(onlyDone, 'c')), null, 'label: only completed/cancelled -> zero branch');
+eq(ACTIVE_APPOINTMENT_STATUSES.join(','), 'pending,confirmed', 'shared statuses constant');
+if (failed) process.exit(1);

@@ -7,6 +7,16 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // Private areas must never be indexed (client layouts cannot export metadata).
+  async headers() {
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
+    return [
+      { source: '/dashboard', headers: noindex },
+      { source: '/dashboard/:path*', headers: noindex },
+      { source: '/patient', headers: noindex },
+      { source: '/patient/:path*', headers: noindex },
+    ]
+  },
   async redirects() {
     return [
       {

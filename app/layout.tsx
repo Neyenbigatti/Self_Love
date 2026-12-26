@@ -3,6 +3,8 @@ import { Inter, Playfair_Display } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { AuthProvider } from '@/lib/auth-context'
 import { ThemeProvider } from '@/components/theme-provider'
+import { siteOrigin } from '@/lib/seo/origin'
+import { SITE_DESCRIPTION, SITE_LOGO_PATH, SITE_NAME, SITE_TITLE } from '@/lib/seo/site'
 import './globals.css'
 
 const inter = Inter({ 
@@ -16,9 +18,24 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: 'Cosmetología Lu',
-  description: 'Tratamientos y cuidado estético profesional',
-  generator: 'v0.app',
+  metadataBase: new URL(siteOrigin()),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    locale: 'es_AR',
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: '/',
+    images: [{ url: SITE_LOGO_PATH, width: 290, height: 418, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: 'summary',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [SITE_LOGO_PATH],
+  },
   icons: {
     icon: [
       {
@@ -40,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es" className="bg-background" suppressHydrationWarning>
+    <html lang="es-AR" className="bg-background" suppressHydrationWarning>
       <body className={`${inter.variable} ${playfair.variable} font-sans antialiased`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <AuthProvider>

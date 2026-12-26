@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
 import { db } from '@/lib/db'
+import { buildSalonJsonLd, serializeJsonLd } from '@/lib/seo/json-ld'
+import { siteOrigin } from '@/lib/seo/origin'
 import { getSession } from '@/lib/auth/session'
 import { getPublicTreatments, type PublicTreatment } from '@/lib/landing/catalog'
 import { formatDuration, priceLabel } from '@/lib/landing/format'
@@ -12,6 +15,10 @@ import {
   LocationContact,
   TreatmentCatalog,
 } from '@/components/landing/landing-sections'
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+}
 
 // Public landing: server-rendered, no auth gating. A valid session only changes
 // the header link ("Mi cuenta" vs "Ingresar").
@@ -43,8 +50,17 @@ export default async function LandingPage() {
     summary: `${formatDuration(t.durationMinutes)} · ${priceLabel(t.priceCents)}`,
   }))
 
+  const jsonLd = buildSalonJsonLd({
+    baseUrl: siteOrigin(),
+    treatments: treatments.map((t) => ({ name: t.name, priceCents: t.priceCents })),
+  })
+
   return (
     <>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+    />
     <div className="min-h-screen bg-brand-warm-bg text-foreground motion-reduce:[&_*]:animate-none! motion-reduce:[&_*]:transition-none!">
       <a
         href="#main"

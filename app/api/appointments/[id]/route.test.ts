@@ -131,14 +131,107 @@ async function main() {
     const id = await make('pending');
     // Another actor cancels between the route's read and write.
     await db.update(appointments).set({ status: 'cancelled' }).where(eq(appointments.id, id));
-    const r = await updateAppointmentIfStatus(id, 'pending', { status: 'confirmed', notes: 'zzz' });
+    const cur = await row(id);
+    const r = await updateAppointmentIfStatus(id, { ...cur, status: 'pending' }, { status: 'confirmed', notes: 'zzz' });
     assert(r === null, 'returns null when status changed');
     const after = await row(id);
     assert(after.status === 'cancelled' && after.notes === 'orig', 'row unchanged');
 
     const id2 = await make('pending');
-    const ok = await updateAppointmentIfStatus(id2, 'pending', { status: 'confirmed' });
+    const ok = await updateAppointmentIfStatus(id2, await row(id2), { status: 'confirmed' });
     assert(ok?.status === 'confirmed', 'applies when status matches');
+  }
+
+  // Route-level races: mutate the row right before the route's guarded write.
+  console.log('\nroute-level races (409/404)');
+  {
+    const MSG = 'El turno fue modificado por otra persona. Recargá e intentá de nuevo.';
+    const origUpdate = db.update.bind(db);
+    const raceOnce = (mutate: () => Promise<unknown>) => {
+      // Proxy the builder chain; run `mutate` right before the query executes.
+      const wrap = (o: any): any =>
+        new Proxy(o, {
+          get(t, p) {
+            if (p === 'then') {
+              return (a: any, b: any) => mutate().then(() => t.then(a, b));
+            }
+            const v = t[p];
+            return typeof v === 'function' ? (...x: unknown[]) => wrap(v.apply(t, x)) : v;
+          },
+        });
+      (db as any).update = (...args: unknown[]) => {
+        (db as any).update = origUpdate;
+        return wrap((origUpdate as any)(...args));
+      };
+    };
+
+    const future = (d: number) => clinicNow(new Date(Date.now() + d * 86400000)).today;
+    await as('pro');
+    // status changed
+    {
+      const id = await make('pending');
+      raceOnce(async () => { await db.update(appointments).set({ status: 'cancelled' }).where(eq(appointments.id, id)); });
+      const res = await patch(id, { status: 'confirmed', notes: 'zzz' });
+      assert(res.status === 409 && (await res.json()).error === MSG, `status race → 409 (got ${res.status})`);
+      const r = await row(id);
+      assert(r.status === 'cancelled' && r.notes === 'orig', 'row not overwritten');
+    }
+    // date/time changed (concurrent reschedule, status unchanged)
+    {
+      const id = await make('pending');
+      raceOnce(async () => { await db.update(appointments).set({ date: '2030-02-02', startTime: '20:00', endTime: '20:30' }).where(eq(appointments.id, id)); });
+      const res = await patch(id, { date: future(10), startTime: '10:00', endTime: '10:30' });
+      assert(res.status === 409 && (await res.json()).error === MSG, `reschedule race → 409 (got ${res.status})`);
+      const r = await row(id);
+      assert(r.date === '2030-02-02' && r.startTime === '20:00' && r.endTime === '20:30', 'row keeps concurrent schedule');
+    }
+    // deleted
+    {
+      const id = await make('pending');
+      raceOnce(async () => { await db.delete(appointments).where(eq(appointments.id, id)); });
+      const res = await patch(id, { notes: 'zzz' });
+      assert(res.status === 404 && (await res.json()).error === 'Turno no encontrado', `deleted race → 404 (got ${res.status})`);
+      assert((await row(id)) === undefined, 'row stays absent');
+    }
+    // happy-path reschedule
+    {
+      const id = await make('pending');
+      const res = await patch(id, { date: future(12), startTime: '11:00', endTime: '11:30' });
+      assert(res.status === 200, `reschedule → 200 (got ${res.status})`);
+      const r = await row(id);
+      assert(r.date === future(12) && r.startTime === '11:00', 'rescheduled');
+    }
+    // overlap on reschedule → Spanish 409, row unchanged
+    {
+      const id = await make('pending');
+      const before = await row(id);
+      const res = await patch(id, { date: future(12), startTime: '11:00', endTime: '11:30' });
+      assert(res.status === 409, `overlap → 409 (got ${res.status})`);
+      assert((await res.json()).error === 'El horario seleccionado no está disponible.', 'overlap message in Spanish');
+      assert(JSON.stringify(await row(id)) === JSON.stringify(before), 'row unchanged on overlap');
+    }
+    // patient reschedule success + race through the guard
+    await as('pat');
+    const { availability } = await import('@/lib/db/schema');
+    await db.insert(availability).values({
+      id: 'av-race', professionalId: 'pro', specificDate: future(12),
+      startTime: '09:00', endTime: '18:00', isAvailable: true, type: 'regular',
+    });
+    {
+      const id = await make('pending');
+      const res = await patch(id, { date: future(12), startTime: '14:00', endTime: '14:30' });
+      assert(res.status === 200, `patient reschedule → 200 (got ${res.status})`);
+      const r = await row(id);
+      assert(r.date === future(12) && r.startTime === '14:00' && r.endTime === '14:30', 'patient reschedule stored');
+    }
+    {
+      const id = await make('pending');
+      raceOnce(async () => { await db.update(appointments).set({ date: '2030-02-02', startTime: '20:00', endTime: '20:30' }).where(eq(appointments.id, id)); });
+      const res = await patch(id, { date: future(12), startTime: '15:00', endTime: '15:30' });
+      assert(res.status === 409 && (await res.json()).error === MSG, `patient reschedule race → 409 (got ${res.status})`);
+      const r = await row(id);
+      assert(r.date === '2030-02-02' && r.startTime === '20:00' && r.endTime === '20:30', 'patient race keeps concurrent schedule');
+    }
   }
 
   console.error = origError;

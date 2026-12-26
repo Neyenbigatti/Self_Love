@@ -202,6 +202,44 @@ async function main() {
     assert((await apptName(`${id}-a0`)) === old, 'appointment unchanged');
   }
 
+  // ── Race: conflicting row appears after the pre-check passes ─────────────
+  const DUP = 'Ya existe un tratamiento con este nombre';
+  const origTransaction = db.transaction.bind(db);
+  const raceTransaction = (mutate: () => Promise<unknown>) => {
+    (db as any).transaction = async (...args: unknown[]) => {
+      (db as any).transaction = origTransaction;
+      await mutate();
+      return (origTransaction as any)(...args);
+    };
+  };
+
+  console.log('\nrace: PATCH rename loses to concurrent insert → 409, rolled back');
+  {
+    const id = await make(['pending', 'completed']);
+    const old = `T${id.slice(2)}`;
+    raceTransaction(async () => {
+      await db.insert(treatmentTypes).values({ id: 'racer1', professionalId: 'pro', name: 'Raced Name', duration: 30 } as never);
+    });
+    const res = await patch(id, { name: 'Raced Name', duration: 99 });
+    assert(res.status === 409, `→ 409 (got ${res.status})`);
+    assert((await res.json()).error === DUP, 'duplicate message');
+    assert((await nameOf(id)) === old, 'treatment name unchanged');
+    const t = (await db.select().from(treatmentTypes).where(eq(treatmentTypes.id, id)))[0];
+    assert(t.duration === 30, 'treatment duration unchanged');
+    assert((await apptName(`${id}-a0`)) === old && (await apptName(`${id}-a1`)) === old, 'appointment names unchanged');
+  }
+
+  console.log('\nrace: non-unique DB error in PATCH still → 500');
+  {
+    const { sql } = await import('drizzle-orm');
+    const id = await make([]);
+    await db.run(sql`CREATE TRIGGER fail_tt_update BEFORE UPDATE ON treatment_types BEGIN SELECT RAISE(ABORT, 'boom'); END`);
+    let status = 0;
+    try { status = (await patch(id, { name: 'Other Name' })).status; }
+    finally { await db.run(sql`DROP TRIGGER fail_tt_update`); }
+    assert(status === 500, `→ 500 (got ${status})`);
+  }
+
   console.error = origError;
   finish();
 }

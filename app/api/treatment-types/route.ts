@@ -9,6 +9,7 @@ import { createTreatmentSchema } from '@/lib/api/validators/treatments';
 import { conflict, serverError } from '@/lib/api/errors';
 import { treatmentNameExists } from '@/lib/api/treatment-names';
 import { getClinicProfessional, clinicProfessionalMissing } from '@/lib/clinic/professional';
+import { isTreatmentNameUniqueViolation } from '@/lib/treatments/unique-name-error';
 import { randomUUID } from 'crypto';
 
 // ─── GET /api/treatment-types ─────────────────────────────────────────────────
@@ -105,6 +106,10 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ treatmentType }, { status: 201 });
   } catch (error) {
+    // Lost a race past the pre-check (unique_prof_name).
+    if (isTreatmentNameUniqueViolation(error)) {
+      return conflict('Ya existe un tratamiento con este nombre');
+    }
     console.error('[treatment-types] POST error:', error);
     return serverError(error);
   }

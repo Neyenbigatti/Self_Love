@@ -7,6 +7,7 @@ import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
 import { updateTreatmentSchema } from '@/lib/api/validators/treatments';
 import { treatmentNameExists } from '@/lib/api/treatment-names';
+import { isTreatmentNameUniqueViolation } from '@/lib/treatments/unique-name-error';
 import { serverError, notFound, forbidden, conflict } from '@/lib/api/errors';
 
 // Appointment statuses that block deleting a treatment type
@@ -80,6 +81,10 @@ export async function PATCH(
 
     return NextResponse.json({ treatmentType: result });
   } catch (error) {
+    // Lost a race past the pre-check: the transaction already rolled back.
+    if (isTreatmentNameUniqueViolation(error)) {
+      return conflict('Ya existe un tratamiento con este nombre');
+    }
     console.error('[treatment-types] PATCH error:', error);
     return serverError(error);
   }

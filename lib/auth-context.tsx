@@ -8,6 +8,8 @@ import {
   useCallback,
   type ReactNode,
 } from 'react';
+import { usePathname } from 'next/navigation';
+import { shouldResetLoggingOut } from '@/lib/auth/protected-redirect';
 import { interpretMeResponse, type MeResult } from '@/lib/auth/me-response';
 import { restoreSessionWithRetry } from '@/lib/auth/restore-session';
 
@@ -53,6 +55,8 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<AuthUser>;
   register: (data: { name: string; email: string; password: string; phone?: string }) => Promise<void>;
   logout: () => Promise<void>;
+  /** True from logout start until next login; layouts must not redirect to /login meanwhile. */
+  isLoggingOut: boolean;
 }
 
 // ─── Context ──────────────────────────────────────────────────────────────────
@@ -69,6 +73,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [professional, setProfessional] = useState<ClinicProfessionalInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const pathname = usePathname();
+
+  // Clear the logging-out flag once the user has left the protected areas,
+  // so later anonymous visits to /dashboard or /patient redirect to /login.
+  useEffect(() => {
+    if (isLoggingOut && shouldResetLoggingOut(pathname)) setIsLoggingOut(false);
+  }, [isLoggingOut, pathname]);
 
   const applyMe = useCallback((result: MeResult) => {
     if (result.kind === 'session') {
@@ -116,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new AuthError(data.error || 'Error al iniciar sesión', res.status, data.email);
       }
 
+      setIsLoggingOut(false);
       setUser(data.user);
       return data.user;
     },
@@ -144,12 +158,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
+    setIsLoggingOut(true);
     setUser(null);
     setProfessional(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, professional, refreshSession, login, register, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, professional, refreshSession, login, register, logout, isLoggingOut }}>
       {children}
     </AuthContext.Provider>
   );

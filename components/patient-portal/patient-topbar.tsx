@@ -6,6 +6,7 @@ import { Bell, Menu, X, LogOut, User, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LOGOUT_REDIRECT } from "@/lib/auth/logout-redirect";
 import { useAuth } from "@/lib/auth-context";
 import {
   DropdownMenu,
@@ -48,7 +49,7 @@ export function PatientTopbar({ onMenuToggle, isMenuOpen }: PatientTopbarProps) 
 
   const handleLogout = async () => {
     await logout();
-    router.replace("/login");
+    router.replace(LOGOUT_REDIRECT);
   };
 
   return (

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { LOGOUT_REDIRECT } from "@/lib/auth/logout-redirect";
 import { useAuth } from "@/lib/auth-context";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -34,7 +35,7 @@ export function PatientNavbar() {
 
   const handleLogout = async () => {
     await logout();
-    router.replace("/login");
+    router.replace(LOGOUT_REDIRECT);
   };
 
   return (

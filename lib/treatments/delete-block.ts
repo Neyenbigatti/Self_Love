@@ -1,5 +1,3 @@
-export const ACTIVE_APPOINTMENTS_MESSAGE = 'No se puede eliminar: tiene turnos activos';
-
 // Same statuses the server uses to block deletion (DELETE /api/treatment-types/[id]).
 export const ACTIVE_APPOINTMENT_STATUSES = ['pending', 'confirmed'] as const;
 const ACTIVE_STATUSES = new Set<string>(ACTIVE_APPOINTMENT_STATUSES);
@@ -14,11 +12,17 @@ export function countActiveAppointments(
   ).length;
 }
 
-/** "N turno(s) activo(s) asociado(s)"; null when none (dialog shows the zero branch). */
-export function activeAppointmentsLabel(activeCount: number): string | null {
-  if (activeCount <= 0) return null;
-  const p = activeCount === 1 ? '' : 's';
-  return `${activeCount} turno${p} activo${p} asociado${p}`;
+/**
+ * Block message shown in the delete dialog. A known client count (> 0) wins and
+ * is pluralised; otherwise a server 409 message is passed through untouched
+ * (no invented count); null when nothing blocks deletion.
+ */
+export function deleteBlockMessage(activeCount: number, serverMessage?: string | null): string | null {
+  if (activeCount > 0) {
+    const p = activeCount === 1 ? '' : 's';
+    return `No se puede eliminar: tiene ${activeCount} turno${p} activo${p}`;
+  }
+  return serverMessage ?? null;
 }
 
 /** True when an error message is the server's "active appointments" 409. */

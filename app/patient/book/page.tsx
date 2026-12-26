@@ -247,7 +247,7 @@ export default function BookAppointmentPage() {
           </CardHeader>
           <CardContent>
             <Button asChild>
-              <Link href="/">Ir a Iniciar Sesión</Link>
+              <Link href="/login?redirect=/patient/book">Ir a Iniciar Sesión</Link>
             </Button>
           </CardContent>
         </Card>

@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
   // Dashboard → professional only
   if (pathname.startsWith('/dashboard')) {
     if (!payload || payload.role !== 'professional') {
-      const loginUrl = new URL('/', request.url);
+      const loginUrl = new URL('/login', request.url);
       loginUrl.searchParams.set('redirect', pathname);
       return NextResponse.redirect(loginUrl);
     }
@@ -41,7 +41,7 @@ export async function proxy(request: NextRequest) {
   // Patient portal → patient only (prepared for Phase 4)
   if (pathname.startsWith('/patient')) {
     if (!payload || payload.role !== 'patient') {
-      return NextResponse.redirect(new URL('/', request.url));
+      return NextResponse.redirect(new URL('/login', request.url));
     }
   }
 

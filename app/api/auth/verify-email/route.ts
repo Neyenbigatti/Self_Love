@@ -8,15 +8,15 @@ import { env } from '@/lib/env';
 /**
  * This endpoint is opened directly from the verification email, so it must
  * never answer with raw JSON: every outcome redirects to the login page
- * ("/") with a query flag that the login UI turns into a friendly message.
+ * ("/login") with a query flag that the login UI turns into a friendly message.
  *
- *   /?verified=1                 → email verified just now
- *   /?verified=already           → token already used, account already verified
- *   /?verify_error=<reason>      → missing | invalid | used | expired | server
+ *   /login?verified=1                 → email verified just now
+ *   /login?verified=already           → token already used, account already verified
+ *   /login?verify_error=<reason>      → missing | invalid | used | expired | server
  */
 function redirectToLogin(params: Record<string, string>) {
   // `new URL(path, base)` avoids double slashes whether APP_URL has a trailing slash or not.
-  const url = new URL('/', env.APP_URL);
+  const url = new URL('/login', env.APP_URL);
   for (const [key, value] of Object.entries(params)) {
     url.searchParams.set(key, value);
   }

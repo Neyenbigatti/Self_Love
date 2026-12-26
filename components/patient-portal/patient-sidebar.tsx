@@ -42,7 +42,7 @@ export function PatientSidebar({ isOpen = false, onClose }: PatientSidebarProps)
 
   const handleLogout = async () => {
     await logout();
-    router.replace("/");
+    router.replace("/login");
   };
 
   return (

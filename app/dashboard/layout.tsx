@@ -21,7 +21,7 @@ export default function DashboardLayout({
   // Redirect non-professional users away
   useEffect(() => {
     if (!isLoading && (!user || user.role !== 'professional')) {
-      router.replace('/')
+      router.replace('/login')
     }
   }, [user, isLoading, router])
 
@@ -74,7 +74,7 @@ export default function DashboardLayout({
           onMenuClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           onLogout={async () => {
             await logout()
-            router.replace('/')
+            router.replace('/login')
           }}
         />
         <main className="flex-1 overflow-y-auto p-4 lg:p-6">

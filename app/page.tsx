@@ -1,70 +1,74 @@
-'use client'
+import { db } from '@/lib/db'
+import { getSession } from '@/lib/auth/session'
+import { getPublicTreatments, type PublicTreatment } from '@/lib/landing/catalog'
+import { formatDuration, priceLabel } from '@/lib/landing/format'
+import { WhatsAppFab } from '@/components/patient-portal/whatsapp-fab'
+import { BookingPicker } from '@/components/landing/booking-picker'
+import { LandingHeader, type LandingAccount } from '@/components/landing/landing-header'
+import {
+  AboutLu,
+  HeroIntro,
+  LandingFooter,
+  LocationContact,
+  TreatmentCatalog,
+} from '@/components/landing/landing-sections'
 
-import { Suspense, useEffect } from 'react'
-import { useAuth } from '@/lib/auth-context'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { AuthCard, type VerificationNotice } from "@/components/auth/auth-card"
-
-// Outcome flags set by the /api/auth/verify-email redirect
-function useVerificationNotice(): VerificationNotice | undefined {
-  const params = useSearchParams()
-  const verified = params.get('verified')
-  if (verified === '1' || verified === 'already') {
-    return { type: 'success', alreadyVerified: verified === 'already' }
+// Public landing: server-rendered, no auth gating. A valid session only changes
+// the header link ("Mi cuenta" vs "Ingresar").
+async function loadAccount(): Promise<LandingAccount> {
+  try {
+    const session = await getSession()
+    if (!session) return null
+    return { href: session.role === 'professional' ? '/dashboard' : '/patient' }
+  } catch {
+    return null
   }
-  const reason = params.get('verify_error')
-  if (reason) return { type: 'error', reason }
-  return undefined
 }
 
-export default function AuthPage() {
+async function loadTreatments(): Promise<PublicTreatment[]> {
+  try {
+    return await getPublicTreatments(db)
+  } catch (error) {
+    console.error('Landing: could not load treatments', error)
+    return []
+  }
+}
+
+export default async function LandingPage() {
+  const [account, treatments] = await Promise.all([loadAccount(), loadTreatments()])
+
+  const pickerTreatments = treatments.map((t) => ({
+    id: t.id,
+    name: t.name,
+    summary: `${formatDuration(t.durationMinutes)} · ${priceLabel(t.priceCents)}`,
+  }))
+
   return (
-    <Suspense fallback={null}>
-      <AuthPageContent />
-    </Suspense>
-  )
-}
-
-function AuthPageContent() {
-  const { user, isLoading } = useAuth()
-  const router = useRouter()
-  const verification = useVerificationNotice()
-
-  // Redirect authenticated users to their respective portals
-  useEffect(() => {
-    if (!isLoading && user) {
-      if (user.role === 'professional') {
-        router.replace('/dashboard')
-      } else if (user.role === 'patient') {
-        router.replace('/patient')
-      }
-    }
-  }, [user, isLoading, router])
-
-  // Show loading while checking session (avoids flash)
-  if (isLoading) {
-    return (
-      <main className="min-h-screen bg-background flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div className="animate-pulse text-muted-foreground text-sm">Cargando...</div>
+    <>
+    <div className="min-h-screen bg-brand-warm-bg text-foreground motion-reduce:[&_*]:animate-none! motion-reduce:[&_*]:transition-none!">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[60] focus:rounded-lg focus:bg-card focus:px-3.5 focus:py-2.5"
+      >
+        Saltar al contenido
+      </a>
+      <LandingHeader account={account} />
+      <main id="main">
+        <section aria-labelledby="hero-title" className="bg-brand-sage-light pb-14 pt-10 max-md:pb-10 max-md:pt-6">
+          <div className="mx-auto grid max-w-[1200px] items-start gap-12 px-5 md:grid-cols-[0.85fr_1.15fr]">
+            <HeroIntro />
+            {/* T3: pass `days` (free slots) to make the picker live */}
+            <BookingPicker treatments={pickerTreatments} />
+          </div>
+        </section>
+        <TreatmentCatalog treatments={treatments} />
+        <AboutLu />
+        <LocationContact />
       </main>
-    )
-  }
-
-  // If user is loaded and is professional, will redirect via useEffect
-  if (user) return null
-
-  return (
-    <main className="min-h-screen bg-background flex items-center justify-center p-4 sm:p-6 lg:p-8">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-accent/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-primary/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
-      </div>
-
-      {/* Content */}
-      <div className="relative w-full">
-        <AuthCard verification={verification} />
-      </div>
-    </main>
+      <LandingFooter />
+    </div>
+    {/* Outside the reduced-motion scope: the FAB stays exactly as in source (S7) */}
+    <WhatsAppFab />
+    </>
   )
 }

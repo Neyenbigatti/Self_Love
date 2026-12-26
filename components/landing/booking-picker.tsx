@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -12,7 +12,15 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
-import { BOOK_LOGIN_HREF } from './constants'
+import {
+  buildBookHref,
+  pickerEmptyMessage,
+  toPickerDays,
+  type PickerDay,
+  type PublicSlotsDay,
+} from '@/lib/landing/picker'
+
+export type { PickerDay }
 
 export interface PickerTreatment {
   id: string
@@ -21,38 +29,48 @@ export interface PickerTreatment {
   summary: string
 }
 
-/**
- * Seam for T3: free slots grouped by day. When `days` is undefined/empty the
- * picker shows the placeholder; T3 passes real data (free slots only).
- */
-export interface PickerDay {
-  /** ISO date (yyyy-mm-dd) */
-  date: string
-  /** short label, e.g. "Lun" */
-  weekday: string
-  /** short label, e.g. "4 ene" */
-  dayLabel: string
-  /** long accessible label, e.g. "Lunes 4 de enero" */
-  longLabel: string
-  times: string[]
-}
-
 interface BookingPickerProps {
   treatments: PickerTreatment[]
-  days?: PickerDay[]
 }
 
-export function BookingPicker({ treatments, days }: BookingPickerProps) {
+type SlotsResult = { key: string; status: 'ready' | 'error'; days: PickerDay[] }
+
+export function BookingPicker({ treatments }: BookingPickerProps) {
   const uid = useId()
   const [treatmentId, setTreatmentId] = useState<string | undefined>(treatments[0]?.id)
   const [dayIdx, setDayIdx] = useState<number | null>(null)
   const [time, setTime] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const [result, setResult] = useState<SlotsResult | null>(null)
 
-  const hasSlots = !!days && days.length > 0
-  const day = dayIdx !== null && days ? days[dayIdx] : null
-  const ready = !hasSlots || (!!day && !!time && !!treatmentId)
-  const blocked = hasSlots && !ready
+  // Free slots for the chosen treatment (public endpoint: free times only).
+  const requestKey = treatmentId ? `${treatmentId}:${attempt}` : null
+  useEffect(() => {
+    if (!treatmentId || !requestKey) return
+    const controller = new AbortController()
+    fetch(`/api/public/slots?treatmentId=${encodeURIComponent(treatmentId)}`, {
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`status ${res.status}`)
+        const data = (await res.json()) as { days?: PublicSlotsDay[] }
+        setResult({ key: requestKey, status: 'ready', days: toPickerDays(data.days ?? []) })
+      })
+      .catch((err) => {
+        if (controller.signal.aborted || err?.name === 'AbortError') return
+        setResult({ key: requestKey, status: 'error', days: [] })
+      })
+    return () => controller.abort()
+  }, [treatmentId, requestKey])
+
+  const current = result && result.key === requestKey ? result : null
+  const status: 'loading' | 'ready' | 'error' = !treatmentId ? 'ready' : (current?.status ?? 'loading')
+  const days = current?.days ?? []
+  const hasSlots = status === 'ready' && days.length > 0
+  const day = dayIdx !== null ? (days[dayIdx] ?? null) : null
   const treatment = treatments.find((t) => t.id === treatmentId)
+  const selection =
+    hasSlots && day && time && treatmentId ? { treatmentId, date: day.date, time } : null
 
   return (
     <form
@@ -67,7 +85,14 @@ export function BookingPicker({ treatments, days }: BookingPickerProps) {
       <div className="grid gap-1.5">
         <Label htmlFor={`${uid}-treatment`}>1. Tratamiento</Label>
         {treatments.length > 0 ? (
-          <Select value={treatmentId} onValueChange={setTreatmentId}>
+          <Select
+            value={treatmentId}
+            onValueChange={(v) => {
+              setTreatmentId(v)
+              setDayIdx(null)
+              setTime(null)
+            }}
+          >
             <SelectTrigger id={`${uid}-treatment`} className="h-12 w-full">
               <SelectValue placeholder="Elegí un tratamiento" />
             </SelectTrigger>
@@ -92,6 +117,7 @@ export function BookingPicker({ treatments, days }: BookingPickerProps) {
         </span>
         {hasSlots ? (
           <>
+            <p className="text-sm text-muted-foreground">Solo se muestran horarios libres.</p>
             <div className="grid grid-cols-4 gap-2">
               {days!.map((d, i) => (
                 <button
@@ -140,39 +166,55 @@ export function BookingPicker({ treatments, days }: BookingPickerProps) {
               )}
             </div>
           </>
-        ) : (
-          <p className="rounded-lg border border-dashed border-brand-sage-dark bg-brand-sage-light p-4 text-sm text-foreground">
-            Estamos preparando la agenda en línea. Por ahora, ingresá o registrate para ver
-            los horarios libres y reservar.
+        ) : status === 'loading' ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            Buscando horarios libres…
           </p>
+        ) : status === 'error' ? (
+          <div role="alert" className="grid gap-2 rounded-lg border border-dashed border-brand-sage-dark bg-brand-sage-light p-4 text-sm">
+            <p>No pudimos cargar los horarios. Probá de nuevo en unos minutos.</p>
+            <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => setAttempt((n) => n + 1)}>
+              Reintentar
+            </Button>
+          </div>
+        ) : treatmentId ? (
+          <p className="rounded-lg border border-dashed border-brand-sage-dark bg-brand-sage-light p-4 text-sm text-foreground">
+            {pickerEmptyMessage}
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">Elegí un tratamiento para ver los horarios libres.</p>
         )}
       </div>
 
       <p aria-live="polite" className="min-h-6 font-semibold">
         {hasSlots
-          ? ready
+          ? selection
             ? `${treatment?.name ?? ''} — ${day?.longLabel}, ${time} h`
             : 'Elegí un día y un horario.'
           : ''}
       </p>
 
-      <Button
-        asChild
-        size="lg"
-        className={cn(
-          'h-12 w-full bg-brand-sage-btn text-base font-semibold text-white hover:bg-brand-sage-btn/90',
-          blocked && 'pointer-events-none opacity-60',
-        )}
-      >
-        <Link
-          href={BOOK_LOGIN_HREF}
-          aria-disabled={blocked ? true : undefined}
-          tabIndex={blocked ? -1 : undefined}
-          aria-describedby={`${uid}-help`}
+      {selection ? (
+        <Button
+          asChild
+          size="lg"
+          className="h-12 w-full bg-brand-sage-btn text-base font-semibold text-white hover:bg-brand-sage-btn/90"
         >
-          {hasSlots ? 'Reservar este horario' : 'Reservar'}
-        </Link>
-      </Button>
+          <Link href={buildBookHref(selection)} aria-describedby={`${uid}-help`}>
+            Reservar
+          </Link>
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          size="lg"
+          disabled
+          aria-describedby={`${uid}-help`}
+          className="h-12 w-full bg-brand-sage-btn text-base font-semibold text-white"
+        >
+          Reservar
+        </Button>
+      )}
       <p id={`${uid}-help`} className="text-sm text-muted-foreground">
         Te pedimos ingresar o registrarte recién al confirmar.
       </p>

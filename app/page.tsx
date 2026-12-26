@@ -57,7 +57,7 @@ export default async function LandingPage() {
         <section aria-labelledby="hero-title" className="bg-brand-sage-light pb-14 pt-10 max-md:pb-10 max-md:pt-6">
           <div className="mx-auto grid max-w-[1200px] items-start gap-12 px-5 md:grid-cols-[0.85fr_1.15fr]">
             <HeroIntro />
-            {/* T3: pass `days` (free slots) to make the picker live */}
+            {/* Picker loads free slots from /api/public/slots */}
             <BookingPicker treatments={pickerTreatments} />
           </div>
         </section>

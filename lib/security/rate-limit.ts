@@ -29,6 +29,8 @@ export const RATE_LIMITS = {
   forgotPasswordIp: { limit: 10, windowMs: HOUR },
   forgotPasswordEmail: { limit: 3, windowMs: HOUR },
   resendVerificationIp: { limit: 10, windowMs: HOUR },
+  /** Public free-slots lookup (landing picker): every call from an IP. */
+  publicSlotsIp: { limit: 60, windowMs: 10 * MINUTE },
 } as const;
 
 /** Probability of running an expired-row purge on a given check. */

@@ -274,14 +274,15 @@ async function main() {
   await errEq(TR.createTreatmentSchema, { ...tr, duration: 1.5 }, 'Expected integer, received float', 'treatment duration float');
   await errEq(TR.createTreatmentSchema, { ...tr, duration: '30' }, 'Expected number, received string', 'treatment duration string');
   await errEq(TR.createTreatmentSchema, { name: 'x' }, 'Required', 'treatment duration missing');
-  await errEq(TR.createTreatmentSchema, { ...tr, price: -1 }, 'Number must be greater than or equal to 0', 'treatment price neg');
+  await errEq(TR.createTreatmentSchema, { ...tr, price: -1 }, 'El precio no puede ser negativo', 'treatment price neg');
   await errEq(TR.createTreatmentSchema, { ...tr, price: 1.5 }, 'Expected integer, received float', 'treatment price float');
   await errEq(TR.createTreatmentSchema, { ...tr, sortOrder: -1 }, 'Number must be greater than or equal to 0', 'treatment sortOrder neg');
   await okEq(TR.updateTreatmentSchema, {}, {}, 'treatment update empty (no defaults)');
   await okEq(TR.updateTreatmentSchema, { name: 'x', duration: 5, isActive: false, price: 3, z: 1 }, { name: 'x', duration: 5, isActive: false, price: 3 }, 'treatment update');
-  await errEq(TR.updateTreatmentSchema, { duration: 0 }, 'Number must be greater than 0', 'treatment update duration 0');
-  await errEq(TR.updateTreatmentSchema, { name: '' }, 'String must contain at least 1 character(s)', 'treatment update name');
-  await errEq(TR.updateTreatmentSchema, { price: -1 }, 'Number must be greater than or equal to 0', 'treatment update price');
+  await errEq(TR.updateTreatmentSchema, { duration: 0 }, 'La duración debe ser un número positivo', 'treatment update duration 0');
+  await errEq(TR.updateTreatmentSchema, { duration: -5 }, 'La duración debe ser un número positivo', 'treatment update duration neg');
+  await errEq(TR.updateTreatmentSchema, { name: '' }, 'El nombre es obligatorio', 'treatment update name');
+  await errEq(TR.updateTreatmentSchema, { price: -1 }, 'El precio no puede ser negativo', 'treatment update price');
 
   // ── regression: wrong-type inputs must produce only the zod 3 type error ──
   const kinds: [unknown, string][] = [[null, 'null'], [5, 'number'], [[], 'array'], [{}, 'object'], [true, 'boolean']];
@@ -357,9 +358,9 @@ async function main() {
   await errEq(AV.replaceDaySchema, { dayOfWeek: INF, intervals: [] }, I + ', Number must be less than or equal to 6', 'replaceDay +Inf');
   await errEq(TR.createTreatmentSchema, { ...tr, duration: INF }, I, 'duration +Inf');
   await errEq(TR.createTreatmentSchema, { ...tr, duration: NINF }, I + ', La duración debe ser un número positivo', 'duration -Inf');
-  await errEq(TR.updateTreatmentSchema, { duration: NINF }, I + ', Number must be greater than 0', 'update duration -Inf');
+  await errEq(TR.updateTreatmentSchema, { duration: NINF }, I + ', La duración debe ser un número positivo', 'update duration -Inf');
   await errEq(TR.createTreatmentSchema, { ...tr, price: INF }, I, 'price +Inf');
-  await errEq(TR.createTreatmentSchema, { ...tr, price: NINF }, I + ', Number must be greater than or equal to 0', 'price -Inf');
+  await errEq(TR.createTreatmentSchema, { ...tr, price: NINF }, I + ', El precio no puede ser negativo', 'price -Inf');
   await errEq(TR.createTreatmentSchema, { ...tr, sortOrder: NINF }, I + ', Number must be greater than or equal to 0', 'sortOrder -Inf');
   await errEq(TR.createTreatmentSchema, { ...tr, sortOrder: INF }, I, 'sortOrder +Inf');
   await errEq(EX.photoSchema, { ...photo, fileSize: INF }, I, 'fileSize +Inf');
@@ -374,9 +375,9 @@ async function main() {
     ['update availability dayOfWeek', AV.updateAvailabilitySchema, (v) => ({ dayOfWeek: v }), GE0],
     ['replaceDay dayOfWeek', AV.replaceDaySchema, (v) => ({ dayOfWeek: v, intervals: [] }), GE0],
     ['create duration', TR.createTreatmentSchema, (v) => ({ ...tr, duration: v }), 'La duración debe ser un número positivo'],
-    ['update duration', TR.updateTreatmentSchema, (v) => ({ duration: v }), 'Number must be greater than 0'],
-    ['create price', TR.createTreatmentSchema, (v) => ({ ...tr, price: v }), GE0],
-    ['update price', TR.updateTreatmentSchema, (v) => ({ price: v }), GE0],
+    ['update duration', TR.updateTreatmentSchema, (v) => ({ duration: v }), 'La duración debe ser un número positivo'],
+    ['create price', TR.createTreatmentSchema, (v) => ({ ...tr, price: v }), 'El precio no puede ser negativo'],
+    ['update price', TR.updateTreatmentSchema, (v) => ({ price: v }), 'El precio no puede ser negativo'],
     ['create sortOrder', TR.createTreatmentSchema, (v) => ({ ...tr, sortOrder: v }), GE0],
     ['update sortOrder', TR.updateTreatmentSchema, (v) => ({ sortOrder: v }), GE0],
     ['photo fileSize', EX.photoSchema, (v) => ({ ...photo, fileSize: v }), 'Number must be greater than 0'],
@@ -401,8 +402,8 @@ async function main() {
   // range errors win: only what zod 3 showed
   await errEq(AV.updateAvailabilitySchema, { dayOfWeek: 1e21 }, 'Number must be less than or equal to 6', 'dayOfWeek 1e21');
   await errEq(AV.updateAvailabilitySchema, { dayOfWeek: -1e21 }, 'Number must be greater than or equal to 0', 'dayOfWeek -1e21');
-  await errEq(TR.updateTreatmentSchema, { duration: -1e21 }, 'Number must be greater than 0', 'duration -1e21');
-  await errEq(TR.createTreatmentSchema, { ...tr, price: -(2 ** 53) }, 'Number must be greater than or equal to 0', 'price -2^53');
+  await errEq(TR.updateTreatmentSchema, { duration: -1e21 }, 'La duración debe ser un número positivo', 'duration -1e21');
+  await errEq(TR.createTreatmentSchema, { ...tr, price: -(2 ** 53) }, 'El precio no puede ser negativo', 'price -2^53');
 
   // ── raw safeParse shape used by other callers (issues[].path / message) ──
   const rr = A.createAppointmentSchema.safeParse({ ...apt, endTime: '09:00' });

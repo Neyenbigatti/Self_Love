@@ -1,9 +1,11 @@
 'use client'
 
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { useAuth } from '@/lib/auth-context'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { AuthCard, type VerificationNotice } from "@/components/auth/auth-card"
+import { resolveRedirect } from '@/lib/auth/safe-redirect'
+import { browserStorage, consumePendingRedirect } from '@/lib/booking/pending'
 
 // Outcome flags set by the /api/auth/verify-email redirect
 function useVerificationNotice(): VerificationNotice | undefined {
@@ -28,18 +30,23 @@ export default function AuthPage() {
 function AuthPageContent() {
   const { user, isLoading } = useAuth()
   const router = useRouter()
+  const params = useSearchParams()
   const verification = useVerificationNotice()
 
-  // Redirect authenticated users to their respective portals
+  // Redirect authenticated users to their portal, honoring a safe ?redirect=
+  // (same-origin path allowed for the role) or a pending booking saved before
+  // the register → verify email → login round-trip.
+  // Only for visitors who arrive already logged in: a login done in this page
+  // is routed by LoginForm itself (both consuming the pending entry would race).
+  const sawAnonymous = useRef(false)
   useEffect(() => {
-    if (!isLoading && user) {
-      if (user.role === 'professional') {
-        router.replace('/dashboard')
-      } else if (user.role === 'patient') {
-        router.replace('/patient')
-      }
+    if (!isLoading && !user) sawAnonymous.current = true
+    if (!isLoading && user && !sawAnonymous.current) {
+      const explicit = params.get('redirect')
+      const pending = consumePendingRedirect(browserStorage(), user.role, Date.now())
+      router.replace(resolveRedirect(explicit ?? pending, user.role))
     }
-  }, [user, isLoading, router])
+  }, [user, isLoading, router, params])
 
   // Show loading while checking session (avoids flash)
   if (isLoading) {

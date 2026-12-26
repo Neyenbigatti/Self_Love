@@ -2,7 +2,9 @@
   
 import { useState, useEffect, useCallback } from "react"
 import { useAuth, AuthError } from "@/lib/auth-context"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
+import { resolveRedirect } from "@/lib/auth/safe-redirect"
+import { browserStorage, consumePendingRedirect } from "@/lib/booking/pending"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/auth/password-input"
@@ -23,6 +25,7 @@ interface FormErrors {
 export function LoginForm({ onSwitchToRegister, onSwitchToForgot }: LoginFormProps) {
   const { login } = useAuth()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [rememberMe, setRememberMe] = useState(false)
@@ -95,7 +98,10 @@ export function LoginForm({ onSwitchToRegister, onSwitchToForgot }: LoginFormPro
     setIsLoading(true)
     try {
       const user = await login(email, password)
-      router.push(user.role === 'professional' ? '/dashboard' : '/patient')
+      // Explicit ?redirect= wins; otherwise a pending booking saved at register time.
+      // The pending entry is always consumed (cleared) after a successful login.
+      const pending = consumePendingRedirect(browserStorage(), user.role, Date.now())
+      router.push(resolveRedirect(searchParams.get('redirect') ?? pending, user.role))
     } catch (err) {
       if (err instanceof AuthError && err.status === 403 && err.email) {
         setUnverifiedEmail(err.email);

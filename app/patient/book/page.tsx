@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -13,6 +13,13 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/lib/auth-context'
 import { DepositPaymentCard } from '@/components/patient-portal/deposit-payment-card'
 import { BookingCalendar } from '@/components/patient-portal/booking-calendar'
+import {
+  parseBookingQuery,
+  findTreatment,
+  isSlotFree,
+  SLOT_TAKEN_MESSAGE,
+  type BookingSelection,
+} from '@/lib/booking/preselect'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -36,6 +43,27 @@ function addMinutes(time: string, minutes: number): string {
 function formatPrice(cents: number | null): string {
   if (cents === null || cents === 0) return ''
   return `$${(cents / 100).toFixed(2)}`
+}
+
+/**
+ * Re-checks a slot against the existing availability API.
+ * true = still free, false = taken/unlisted, null = could not check
+ * (the booking POST keeps its own server-side validation either way).
+ */
+async function checkSlotFree(date: string, time: string, duration: number): Promise<boolean | null> {
+  try {
+    const res = await fetch(`/api/availability/slots?date=${date}&duration=${duration}`)
+    if (!res.ok) return null
+    const data = await res.json()
+    return isSlotFree(data.slots, time)
+  } catch {
+    return null
+  }
+}
+
+function parseLocalDate(date: string): Date {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(y, m - 1, d)
 }
 
 type Step = 'treatment' | 'datetime' | 'confirm'
@@ -66,6 +94,11 @@ export default function BookAppointmentPage() {
   // Booking submission
   const [booking, setBooking] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [slotNotice, setSlotNotice] = useState<string | null>(null)
+  const [checkingSlot, setCheckingSlot] = useState(false)
+
+  // Slot chosen on the landing (?treatmentId&date&time); read once, applied once.
+  const preselectRef = useRef<{ read: boolean; value: BookingSelection | null }>({ read: false, value: null })
 
   // ── Fetch session (+ clinic professional display info) on mount ───────────
   useEffect(() => {
@@ -92,7 +125,35 @@ export default function BookAppointmentPage() {
     fetch('/api/treatment-types')
       .then((r) => r.json())
       .then((data) => {
-        setTreatmentTypes(data.treatmentTypes ?? [])
+        const list: TreatmentType[] = data.treatmentTypes ?? []
+        setTreatmentTypes(list)
+
+        // Apply the preselection once; invalid/unknown params are ignored.
+        const pre = preselectRef.current
+        if (!pre.read) {
+          pre.read = true
+          pre.value = parseBookingQuery(new URLSearchParams(window.location.search))
+          const treatment = pre.value ? findTreatment(list, pre.value.treatmentId) : undefined
+          if (pre.value && treatment) {
+            const { date, time } = pre.value
+            setSelectedTreatment(treatment)
+            setSelectedDate(parseLocalDate(date))
+            setSelectedTime(time)
+            setStep('datetime')
+            // Re-check before the user confirms; only a free slot moves on.
+            setCheckingSlot(true)
+            checkSlotFree(date, time, treatment.duration)
+              .then((free) => {
+                if (free === true) {
+                  setStep('confirm')
+                } else if (free === false) {
+                  setSelectedTime(undefined)
+                  setSlotNotice(SLOT_TAKEN_MESSAGE)
+                }
+              })
+              .finally(() => setCheckingSlot(false))
+          }
+        }
       })
       .catch(() => {
         setError('Error al cargar tratamientos.')
@@ -142,12 +203,24 @@ export default function BookAppointmentPage() {
   const handleSlotSelect = (date: Date, time: string) => {
     setSelectedDate(date)
     setSelectedTime(time)
+    setSlotNotice(null)
   }
 
-  const handleProceedToConfirm = () => {
-    if (selectedDate && selectedTime) {
-      setStep('confirm')
-    }
+  // Taken slot: tell the user and let them pick another one.
+  const rejectSlot = () => {
+    setSelectedTime(undefined)
+    setSlotNotice(SLOT_TAKEN_MESSAGE)
+    setStep('datetime')
+  }
+
+  const handleProceedToConfirm = async () => {
+    if (!selectedDate || !selectedTime || !selectedTreatment) return
+    setCheckingSlot(true)
+    setSlotNotice(null)
+    const free = await checkSlotFree(format(selectedDate, 'yyyy-MM-dd'), selectedTime, selectedTreatment.duration)
+    setCheckingSlot(false)
+    if (free === false) rejectSlot()
+    else setStep('confirm')
   }
 
   const handleConfirm = async () => {
@@ -155,6 +228,14 @@ export default function BookAppointmentPage() {
 
     setBooking(true)
     setError(null)
+
+    // Re-check right before fixing the reservation (server validation still applies).
+    const free = await checkSlotFree(format(selectedDate, 'yyyy-MM-dd'), selectedTime, selectedTreatment.duration)
+    if (free === false) {
+      setBooking(false)
+      rejectSlot()
+      return
+    }
 
     const endTime = addMinutes(selectedTime, selectedTreatment.duration)
 
@@ -189,6 +270,7 @@ export default function BookAppointmentPage() {
 
   const handleBack = () => {
     setError(null)
+    setSlotNotice(null)
     if (step === 'datetime') {
       setSelectedDate(undefined)
       setSelectedTime(undefined)
@@ -340,6 +422,12 @@ export default function BookAppointmentPage() {
         </div>
       )}
 
+      {slotNotice && (
+        <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/30 dark:text-amber-300">
+          {slotNotice}
+        </div>
+      )}
+
       {/* ── Step 1: Treatment Selection ────────────────────────────────────── */}
       {step === 'treatment' && (
         <>
@@ -410,10 +498,10 @@ export default function BookAppointmentPage() {
             <Button
               size="lg"
               className="w-full sm:w-auto"
-              disabled={!selectedTreatment || !selectedDate || !selectedTime}
+              disabled={!selectedTreatment || !selectedDate || !selectedTime || checkingSlot}
               onClick={handleProceedToConfirm}
             >
-              Continuar a Confirmar
+              {checkingSlot ? 'Verificando horario...' : 'Continuar a Confirmar'}
               <Check className="ml-2 size-4" />
             </Button>
           </div>

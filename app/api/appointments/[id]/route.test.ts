@@ -201,6 +201,15 @@ async function main() {
       const r = await row(id);
       assert(r.date === future(12) && r.startTime === '11:00', 'rescheduled');
     }
+    // overlap on reschedule → Spanish 409, row unchanged
+    {
+      const id = await make('pending');
+      const before = await row(id);
+      const res = await patch(id, { date: future(12), startTime: '11:00', endTime: '11:30' });
+      assert(res.status === 409, `overlap → 409 (got ${res.status})`);
+      assert((await res.json()).error === 'El horario seleccionado no está disponible.', 'overlap message in Spanish');
+      assert(JSON.stringify(await row(id)) === JSON.stringify(before), 'row unchanged on overlap');
+    }
     // patient reschedule success + race through the guard
     await as('pat');
     const { availability } = await import('@/lib/db/schema');

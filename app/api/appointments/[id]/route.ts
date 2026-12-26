@@ -7,7 +7,7 @@ import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
 import { updateAppointmentSchema } from '@/lib/api/validators/appointments';
-import { checkBookable, checkLeadTime } from '@/lib/availability/booking';
+import { checkBookable, checkLeadTime, SLOT_UNAVAILABLE_MESSAGE } from '@/lib/availability/booking';
 import { updateAppointmentIfStatus } from './guarded-update';
 import { badRequest, serverError, conflict, notFound, forbidden } from '@/lib/api/errors';
 
@@ -215,7 +215,7 @@ export async function PATCH(
         .limit(1);
 
       if (overlap) {
-        return conflict('Updated time slot overlaps with an existing appointment');
+        return conflict(SLOT_UNAVAILABLE_MESSAGE);
       }
     }
 

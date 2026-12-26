@@ -76,7 +76,7 @@ export function BookingPicker({ treatments }: BookingPickerProps) {
     <form
       aria-labelledby={`${uid}-title`}
       onSubmit={(e) => e.preventDefault()}
-      className="grid gap-5 rounded-2xl border border-brand-sage-dark bg-card p-6"
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 rounded-2xl border border-brand-sage-dark bg-card p-6"
     >
       <h2 id={`${uid}-title`} className="font-serif text-xl font-bold">
         Reservá tu turno
@@ -93,10 +93,10 @@ export function BookingPicker({ treatments }: BookingPickerProps) {
               setTime(null)
             }}
           >
-            <SelectTrigger id={`${uid}-treatment`} className="h-12 w-full">
+            <SelectTrigger id={`${uid}-treatment`} className="h-auto min-h-12 w-full min-w-0 py-2 text-left whitespace-normal *:data-[slot=select-value]:line-clamp-none">
               <SelectValue placeholder="Elegí un tratamiento" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="max-w-(--radix-select-content-available-width)">
               {treatments.map((t) => (
                 <SelectItem key={t.id} value={t.id}>
                   {t.name} · {t.summary}
@@ -186,7 +186,7 @@ export function BookingPicker({ treatments }: BookingPickerProps) {
         )}
       </div>
 
-      <p aria-live="polite" className="min-h-6 font-semibold">
+      <p aria-live="polite" className="min-h-6 font-semibold [overflow-wrap:anywhere]">
         {hasSlots
           ? selection
             ? `${treatment?.name ?? ''} — ${day?.longLabel}, ${time} h`

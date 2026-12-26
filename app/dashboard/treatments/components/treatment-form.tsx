@@ -6,6 +6,7 @@ import {
   TREATMENT_SAVE_FALLBACK,
 } from "@/lib/treatments/form-error";
 import { durationError } from "@/lib/treatments/duration";
+import { priceError } from "@/lib/treatments/price";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -73,7 +74,7 @@ export function TreatmentForm({
   // ── Validation ─────────────────────────────────────────────────────────────
   const validate = (): string | null => {
     if (!name.trim()) return "El nombre es obligatorio";
-    return durationError(duration);
+    return durationError(duration) ?? priceError(price);
   };
 
   // ── Submit ─────────────────────────────────────────────────────────────────

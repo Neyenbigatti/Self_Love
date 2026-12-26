@@ -21,7 +21,6 @@ export function conflict(message: string) {
 }
 
 export function serverError(error: unknown) {
-  const message = error instanceof Error ? error.message : 'Internal server error';
   console.error('[api] Server error:', error);
-  return NextResponse.json({ error: message }, { status: 500 });
+  return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });
 }

@@ -48,7 +48,7 @@ export function PatientTopbar({ onMenuToggle, isMenuOpen }: PatientTopbarProps) 
 
   const handleLogout = async () => {
     await logout();
-    router.replace("/");
+    router.replace("/login");
   };
 
   return (

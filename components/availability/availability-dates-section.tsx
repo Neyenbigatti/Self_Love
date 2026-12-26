@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { BOOKING_WINDOW_DAYS } from "@/lib/constants";
+import { clinicNow } from "@/lib/availability/now";
 import {
   expandDateRange,
   exceptionKinds,
@@ -74,8 +75,8 @@ export function AvailabilityDatesSection({
   const [clearing, setClearing] = useState<string | null>(null);
 
   const today = useMemo(() => {
-    const t = new Date();
-    return new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    // Clinic-timezone "today" (the browser may be elsewhere), as a local-midnight Date.
+    return parseDateString(clinicNow().today);
   }, []);
   const todayStr = toDateString(today);
   const windowEnd = useMemo(() => {

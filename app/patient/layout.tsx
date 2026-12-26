@@ -19,7 +19,7 @@ export default function PatientLayout({
   // Redirect non-patient users away
   useEffect(() => {
     if (!isLoading && (!user || user.role !== 'patient')) {
-      router.replace('/')
+      router.replace('/login')
     }
   }, [user, isLoading, router])
 

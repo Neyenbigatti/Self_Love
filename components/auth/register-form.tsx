@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/auth/password-input"
 import { Label } from "@/components/ui/label"
+import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
+import { browserStorage, savePendingRedirect } from "@/lib/booking/pending"
 import { normalizePhone, PHONE_REQUIRED_MESSAGE, PHONE_INVALID_MESSAGE } from "@/lib/validation/phone"
 
 interface RegisterFormProps {
@@ -57,6 +59,7 @@ function Field({
 }
 
 export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
+  const searchParams = useSearchParams()
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -132,6 +135,10 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       if (!res.ok) {
         throw new Error(json.error || 'Error al registrarse')
       }
+
+      // Keep the chosen booking across verify-email → login (validated, 24 h expiry)
+      const redirect = searchParams.get('redirect')
+      if (redirect) savePendingRedirect(browserStorage(), redirect, Date.now())
 
       // Show success — user needs to check email
       setIsSuccess(true)

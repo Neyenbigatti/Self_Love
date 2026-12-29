@@ -11,6 +11,7 @@ export async function sendVerificationEmail(
   email: string,
   userName: string,
   rawToken: string,
+  redirect?: string | null,
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const resend = getResendClient();
@@ -19,8 +20,8 @@ export async function sendVerificationEmail(
       from: env.RESEND_FROM,
       to: email,
       subject: 'Verificá tu email — Cosmetología Lu',
-      html: verificationEmailHtml(userName, rawToken),
-      text: verificationEmailText(userName, rawToken),
+      html: verificationEmailHtml(userName, rawToken, redirect),
+      text: verificationEmailText(userName, rawToken, redirect),
     });
 
     if (response.error) {

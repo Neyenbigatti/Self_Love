@@ -1,4 +1,5 @@
 import { env } from '@/lib/env';
+import { buildVerifyUrl } from '@/lib/booking/verify-redirect';
 
 /**
  * Generate an inline HTML email for email verification.
@@ -6,8 +7,10 @@ import { env } from '@/lib/env';
 export function verificationEmailHtml(
   userName: string,
   rawToken: string,
+  redirect?: string | null,
 ): string {
-  const verifyUrl = `${env.APP_URL}/api/auth/verify-email?token=${rawToken}`;
+  // HTML-escaped ("&" → "&amp;") so the query string is valid inside the attribute / text.
+  const verifyUrl = escapeHtml(buildVerifyUrl(env.APP_URL, rawToken, redirect));
 
   return `
 <!DOCTYPE html>
@@ -57,8 +60,9 @@ export function verificationEmailHtml(
 export function verificationEmailText(
   userName: string,
   rawToken: string,
+  redirect?: string | null,
 ): string {
-  const verifyUrl = `${env.APP_URL}/api/auth/verify-email?token=${rawToken}`;
+  const verifyUrl = buildVerifyUrl(env.APP_URL, rawToken, redirect);
 
   return [
     'Verificá tu email',

@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { ConsultPriceLink } from './consult-price-link'
-import { saveBookingSelection } from '@/lib/booking/context'
+import { BOOKING_PICKER_ID, saveBookingSelection } from '@/lib/booking/context'
 import { browserStorage } from '@/lib/booking/pending'
 import {
   buildBookHref,
@@ -79,9 +79,10 @@ export function BookingPicker({ treatments }: BookingPickerProps) {
 
   return (
     <form
+      id={BOOKING_PICKER_ID}
       aria-labelledby={`${uid}-title`}
       onSubmit={(e) => e.preventDefault()}
-      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 rounded-2xl border border-brand-sage-dark bg-card p-6"
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 scroll-mt-24 rounded-2xl border border-brand-sage-dark bg-card p-6"
     >
       <h2 id={`${uid}-title`} className="font-serif text-xl font-bold">
         Reservá tu turno

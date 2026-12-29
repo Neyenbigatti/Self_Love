@@ -13,6 +13,10 @@ import type { StorageLike } from '@/lib/booking/pending';
 export const BOOKING_SELECTION_KEY = 'selflove:booking-selection';
 export const BOOKING_SELECTION_TTL_MS = 24 * 60 * 60 * 1000;
 
+/** Anchor id of the landing booking picker; shared by the picker and the banner link. */
+export const BOOKING_PICKER_ID = 'reservar';
+export const BOOKING_PICKER_HREF = `/#${BOOKING_PICKER_ID}`;
+
 export interface BookingSelection {
   treatmentId: string;
   name: string;

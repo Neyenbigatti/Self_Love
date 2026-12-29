@@ -2,14 +2,13 @@
 
 import Link from "next/link"
 import { CalendarDays } from "lucide-react"
-import type { BookingContext } from "@/lib/booking/context"
+import { BOOKING_PICKER_HREF, type BookingContext } from "@/lib/booking/context"
 
 interface BookingContextBannerProps {
   context: BookingContext
 }
 
-// The landing booking picker has no section id; link to the landing root.
-const PICKER_HREF = "/"
+const PICKER_HREF = BOOKING_PICKER_HREF
 
 const linkClass =
   "shrink-0 rounded-sm text-xs font-medium text-primary underline underline-offset-2 outline-none cursor-pointer transition-colors hover:text-primary/70 hover:decoration-2 active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none focus-visible:ring-[3px] focus-visible:ring-ring/50"

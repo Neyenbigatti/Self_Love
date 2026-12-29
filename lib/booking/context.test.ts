@@ -24,6 +24,8 @@ async function main() {
     return s;
   };
 
+  assert(c.BOOKING_PICKER_ID === 'reservar', 'picker id');
+  assert(c.BOOKING_PICKER_HREF === '/#reservar', 'picker href');
   assert(c.formatSlotLine('2025-12-30', '10:00') === 'Martes 30/12 · 10:00 hs', 'format weekday dd/mm');
   assert(c.formatSlotLine('2026-12-30', '09:05') === 'Miércoles 30/12 · 09:05 hs', 'weekday 2026');
   assert(c.formatSlotLine('2026-02-30', '10:00') === null, 'invalid date');

@@ -279,7 +279,7 @@ export function BookingCalendar({
                   onClick={() => handleDayClick(day)}
                   disabled={disabled || !inMonth}
                   className={cn(
-                    "relative h-9 w-full rounded-lg text-sm transition-colors",
+                    "relative h-9 w-full rounded-lg text-sm transition-[background-color,box-shadow,transform] duration-150 active:scale-95 motion-reduce:transform-none motion-reduce:transition-none",
                     // Days from prev/next month — barely visible
                     !inMonth && "text-muted-foreground/20",
                     // Disabled days (past or beyond max) — tachado + opacidad
@@ -298,7 +298,7 @@ export function BookingCalendar({
                     !disabled &&
                       inMonth &&
                       !active &&
-                      "cursor-pointer hover:bg-secondary",
+                      "cursor-pointer hover:bg-accent/30 hover:ring-1 hover:ring-accent/60",
                     // Default text for in-month non-active days
                     !active &&
                       !todayHighlight &&
@@ -397,10 +397,10 @@ export function BookingCalendar({
                       type="button"
                       onClick={() => onSlotSelect(activeDate, slot.time)}
                       className={cn(
-                        "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-all",
+                        "flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-[background-color,color,box-shadow,transform] duration-150 hover:-translate-y-px hover:shadow-sm active:translate-y-0 active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                         isSlotSelected
                           ? "bg-accent text-accent-foreground ring-1 ring-accent"
-                          : "bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground",
+                          : "bg-secondary/50 text-muted-foreground hover:bg-accent/30 hover:text-foreground hover:ring-1 hover:ring-accent/60",
                       )}
                     >
                       {isSlotSelected && <Check className="size-3.5 shrink-0" />}

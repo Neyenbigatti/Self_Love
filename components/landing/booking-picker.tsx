@@ -138,10 +138,10 @@ export function BookingPicker({ treatments }: BookingPickerProps) {
                     setTime(null)
                   }}
                   className={cn(
-                    'flex min-h-15 flex-col items-center justify-center rounded-lg border text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                    'flex min-h-15 cursor-pointer flex-col items-center justify-center rounded-lg border text-sm outline-none transition-[background-color,border-color,box-shadow,transform] duration-150 hover:-translate-y-px hover:shadow-md active:translate-y-0 active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none focus-visible:ring-[3px] focus-visible:ring-ring/60',
                     i === dayIdx
                       ? 'border-brand-sage-btn bg-brand-sage-btn text-white'
-                      : 'border-border bg-card text-foreground hover:bg-brand-sage-light',
+                      : 'border-border bg-card text-foreground hover:border-brand-sage-btn hover:bg-brand-sage-light dark:hover:bg-brand-sage-btn/30',
                   )}
                 >
                   <b>{d.weekday}</b>
@@ -160,10 +160,10 @@ export function BookingPicker({ treatments }: BookingPickerProps) {
                     aria-pressed={t === time}
                     onClick={() => setTime(t)}
                     className={cn(
-                      'inline-flex min-h-11 min-w-19 items-center justify-center rounded-full border px-3.5 text-sm font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                      'inline-flex min-h-11 min-w-19 cursor-pointer items-center justify-center rounded-full border px-3.5 text-sm font-semibold outline-none transition-[background-color,border-color,box-shadow,transform] duration-150 hover:-translate-y-px hover:shadow-md active:translate-y-0 active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none focus-visible:ring-[3px] focus-visible:ring-ring/60',
                       t === time
                         ? 'border-foreground bg-foreground text-background'
-                        : 'border-brand-sage-dark bg-card text-foreground hover:bg-brand-sage-light',
+                        : 'border-brand-sage-dark bg-card text-foreground hover:border-brand-sage-btn hover:bg-brand-sage-light dark:hover:bg-brand-sage-btn/30',
                     )}
                   >
                     {t}
@@ -206,7 +206,7 @@ export function BookingPicker({ treatments }: BookingPickerProps) {
         <Button
           asChild
           size="lg"
-          className="h-12 w-full bg-brand-sage-btn text-base font-semibold text-white hover:bg-brand-sage-btn/90"
+          className="h-12 w-full bg-brand-sage-btn text-base font-semibold text-white hover:bg-brand-sage-btn hover:ring-4 hover:ring-brand-sage-btn/30 hover:shadow-lg hover:shadow-brand-sage-btn/40"
         >
           <Link
             href={buildBookHref(selection)}

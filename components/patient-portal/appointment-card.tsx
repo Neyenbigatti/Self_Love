@@ -135,7 +135,7 @@ export function AppointmentCard({
           {isPending && (
             <Button
               size="sm"
-              className="flex-1 bg-brand-rose text-[#6B3B3B] hover:bg-brand-rose/90 sm:flex-none"
+              className="flex-1 bg-brand-rose text-[#6B3B3B] hover:bg-brand-rose hover:ring-4 hover:ring-brand-rose-dark/50 hover:shadow-lg hover:shadow-brand-rose-dark/40 sm:flex-none"
               onClick={onSendPayment}
             >
               <Wallet className="mr-2 size-4" />
@@ -149,7 +149,7 @@ export function AppointmentCard({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="text-destructive border-destructive/30 hover:bg-destructive/10"
+                  className="text-destructive border-destructive/30 hover:bg-destructive/20 hover:border-destructive/60"
                 >
                   <XCircle className="mr-2 size-4" />
                   Cancelar Turno
@@ -166,7 +166,7 @@ export function AppointmentCard({
                   <AlertDialogCancel>Mantener Turno</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={() => onCancel(appointment.id)}
-                    className="bg-brand-rose text-[#6B3B3B] hover:bg-brand-rose/90"
+                    className="bg-brand-rose text-[#6B3B3B] hover:bg-brand-rose hover:ring-4 hover:ring-brand-rose-dark/50 hover:shadow-lg hover:shadow-brand-rose-dark/40"
                   >
                     Sí, Cancelar
                   </AlertDialogAction>

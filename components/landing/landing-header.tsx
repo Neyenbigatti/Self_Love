@@ -21,7 +21,7 @@ export function BrandMark({ className }: { className?: string }) {
 }
 
 const navLink =
-  'inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-foreground outline-none hover:text-accent focus-visible:ring-[3px] focus-visible:ring-ring/50'
+  'inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-foreground outline-none cursor-pointer transition-colors duration-150 hover:text-accent hover:underline hover:underline-offset-4 active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none focus-visible:ring-[3px] focus-visible:ring-ring/60'
 
 export function LandingHeader({ account }: { account: LandingAccount }) {
   return (

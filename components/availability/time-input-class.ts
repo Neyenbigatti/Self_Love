@@ -1,0 +1,3 @@
+/** Hover/focus/pointer feedback for native time inputs (and their clock indicator). */
+export const TIME_INPUT_CLASS =
+  "cursor-pointer transition-[color,box-shadow,border-color] motion-reduce:transition-none hover:border-primary/60 hover:ring-[3px] hover:ring-primary/15 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:rounded-sm [&::-webkit-calendar-picker-indicator]:opacity-70 hover:[&::-webkit-calendar-picker-indicator]:opacity-100 [&::-webkit-calendar-picker-indicator]:transition-opacity dark:[&::-webkit-calendar-picker-indicator]:invert";

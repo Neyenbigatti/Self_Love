@@ -181,7 +181,7 @@ export function LocationContact() {
 
 export function LandingFooter() {
   const link =
-    'rounded-sm underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring'
+    'cursor-pointer rounded-sm underline underline-offset-4 outline-none transition-colors duration-150 hover:text-accent hover:decoration-2 motion-reduce:transition-none focus-visible:ring-[3px] focus-visible:ring-ring'
   return (
     <footer className="bg-foreground pb-24 pt-10 text-background">
       <div className={`${wrap} grid gap-3`}>

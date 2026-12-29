@@ -34,8 +34,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { CalendarIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -279,11 +286,32 @@ export function ClinicalNotesTab({ patientId }: ClinicalNotesTabProps) {
               <label className="text-sm font-medium mb-1 block">
                 Fecha
               </label>
-              <Input
-                type="date"
-                value={newDate}
-                onChange={(e) => setNewDate(e.target.value)}
-              />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className={cn(
+                      "w-full justify-start text-left font-normal cursor-pointer hover:border-primary/60 hover:ring-[3px] hover:ring-primary/15 motion-reduce:transition-none",
+                      !newDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 size-4" />
+                    {newDate
+                      ? format(new Date(newDate + "T00:00:00"), "PPP", { locale: es })
+                      : "Seleccionar fecha"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={newDate ? new Date(newDate + "T00:00:00") : undefined}
+                    onSelect={(d) => {
+                      if (d) setNewDate(format(d, "yyyy-MM-dd"));
+                    }}
+                  />
+                </PopoverContent>
+              </Popover>
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">

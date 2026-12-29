@@ -12,7 +12,7 @@ interface BookingContextBannerProps {
 const PICKER_HREF = "/"
 
 const linkClass =
-  "shrink-0 rounded-sm text-xs font-medium text-primary underline underline-offset-2 outline-none hover:text-primary/80 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "shrink-0 rounded-sm text-xs font-medium text-primary underline underline-offset-2 outline-none cursor-pointer transition-colors hover:text-primary/70 hover:decoration-2 active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 const hint = "Iniciá sesión o creá tu cuenta para confirmar el turno."
 

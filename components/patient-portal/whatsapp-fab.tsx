@@ -20,7 +20,7 @@ export function WhatsAppFab({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="relative flex size-14 items-center justify-center rounded-full bg-[#25D366] shadow-lg hover:bg-[#20BD5A] transition-all duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
+        className="relative flex size-14 items-center justify-center rounded-full bg-[#25D366] shadow-lg hover:bg-[#20BD5A] transition-all duration-200 hover:scale-110 hover:shadow-xl active:scale-95 motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
         aria-label="Contactanos por WhatsApp"
       >
         {/* Ping animation — ring pulsing outward */}

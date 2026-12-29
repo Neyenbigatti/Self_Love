@@ -53,7 +53,7 @@ export function PatientNavbar() {
         <nav className="hidden items-center gap-1 md:flex">
           <Link
             href="/patient"
-            className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground cursor-pointer transition-colors duration-150 hover:bg-accent/20 hover:text-foreground active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
               <span className="flex items-center gap-2">
                 <Calendar className="size-4" />
@@ -62,7 +62,7 @@ export function PatientNavbar() {
           </Link>
           <Link
             href="/patient/book"
-            className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground cursor-pointer transition-colors duration-150 hover:bg-accent/20 hover:text-foreground active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
               <span className="flex items-center gap-2">
                 <Clock className="size-4" />
@@ -141,7 +141,7 @@ export function PatientNavbar() {
         <nav className="flex flex-col gap-1 p-4">
           <Link
             href="/patient"
-            className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-foreground cursor-pointer transition-colors duration-150 hover:bg-accent/20 active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
             onClick={() => setMobileMenuOpen(false)}
           >
             <Calendar className="size-4" />
@@ -149,7 +149,7 @@ export function PatientNavbar() {
           </Link>
           <Link
             href="/patient/book"
-            className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-foreground cursor-pointer transition-colors duration-150 hover:bg-accent/20 active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
             onClick={() => setMobileMenuOpen(false)}
           >
             <Clock className="size-4" />

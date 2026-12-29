@@ -4,14 +4,17 @@ import { users, verificationTokens } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { verifyTokenInDb } from '@/lib/auth/tokens';
 import { env } from '@/lib/env';
+import { carriedRedirect } from '@/lib/booking/verify-redirect';
 
 /**
  * This endpoint is opened directly from the verification email, so it must
  * never answer with raw JSON: every outcome redirects to the login page
  * ("/login") with a query flag that the login UI turns into a friendly message.
  *
- *   /login?verified=1                 → email verified just now
- *   /login?verified=already           → token already used, account already verified
+ *   /login?verified=1[&redirect=<path>]       → email verified just now
+ *   /login?verified=already[&redirect=<path>] → token already used, account already verified
+ * `redirect` is the booking path carried in the email link; it is re-validated
+ * (patient area only) and dropped when invalid, so it can never be an open redirect.
  *   /login?verify_error=<reason>      → missing | invalid | used | expired | server
  */
 function redirectToLogin(params: Record<string, string>) {
@@ -30,6 +33,8 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const rawToken = searchParams.get('token');
+    const redirect = carriedRedirect(searchParams.get('redirect'));
+    const withRedirect = (params: Record<string, string>) => (redirect ? { ...params, redirect } : params);
 
     if (!rawToken) {
       return redirectToLogin({ verify_error: 'missing' });
@@ -52,7 +57,7 @@ export async function GET(request: Request) {
         .limit(1);
 
       if (owner?.emailVerified) {
-        return redirectToLogin({ verified: 'already' });
+        return redirectToLogin(withRedirect({ verified: 'already' }));
       }
       return redirectToLogin({ verify_error: 'used' });
     }
@@ -73,7 +78,7 @@ export async function GET(request: Request) {
       .set({ usedAt: now })
       .where(eq(verificationTokens.id, found.id));
 
-    return redirectToLogin({ verified: '1' });
+    return redirectToLogin(withRedirect({ verified: '1' }));
   } catch (error) {
     console.error('Verify email error:', error);
     return redirectToLogin({ verify_error: 'server' });

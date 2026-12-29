@@ -119,6 +119,8 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
 
     setIsLoading(true)
     try {
+      // Booking chosen before registering travels inside the verification link (server re-validates)
+      const pendingRedirect = searchParams.get('redirect')
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -127,6 +129,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
           email: formData.email.trim(),
           password: formData.password,
           phone: formData.phone.trim(),
+          ...(pendingRedirect ? { redirect: pendingRedirect } : {}),
         }),
       })
 
@@ -137,8 +140,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
       }
 
       // Keep the chosen booking across verify-email → login (validated, 24 h expiry)
-      const redirect = searchParams.get('redirect')
-      if (redirect) savePendingRedirect(browserStorage(), redirect, Date.now())
+      if (pendingRedirect) savePendingRedirect(browserStorage(), pendingRedirect, Date.now())
 
       // Show success — user needs to check email
       setIsSuccess(true)

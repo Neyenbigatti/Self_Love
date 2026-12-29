@@ -62,6 +62,33 @@ async function main() {
     assert(dup.status === 409 && (await dup.json()).error === 'El email ya está registrado', 'duplicate → 409');
   }
 
+  console.log('\nbooking redirect carried in the verification link (S2/S3)');
+  {
+    const realFetch = globalThis.fetch;
+    let sent = '';
+    globalThis.fetch = (async (_u: unknown, init?: RequestInit) => {
+      sent = String(init?.body ?? '');
+      return new Response(JSON.stringify({ id: 'stub' }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }) as typeof fetch;
+    const mail = (redirect: unknown) => ({ name: 'Nombre', email: `r${++n}@t.com`, password: 'password1', phone: '+5491112345678', redirect });
+    const P = '/patient/book?service=1&date=2025-01-02';
+    console.log = () => {};
+    const ok = await post('10.7.7.1', mail(P));
+    console.log = quietLog;
+    const okBody = sent;
+    assert(ok.status === 201, 'valid redirect → 201');
+    assert(okBody.includes(`&redirect=${encodeURIComponent(P)}`), 'link carries encoded redirect');
+    for (const [i, bad] of ['https://evil.com', '//evil.com', '/dashboard', '/\\evil', 42].entries()) {
+      sent = '';
+      console.log = () => {};
+      const res = await post(`10.7.8.${i}`, mail(bad));
+      console.log = quietLog;
+      assert(res.status === 201 && (await res.json()).message === 'Revisá tu email — te enviamos un link de verificación', `invalid redirect ${JSON.stringify(bad)} → 201 same body`);
+      assert(sent.includes('verify-email?token=') && !sent.includes('redirect='), `invalid redirect ${JSON.stringify(bad)} → link without redirect`);
+    }
+    globalThis.fetch = realFetch;
+  }
+
   finish();
 }
 

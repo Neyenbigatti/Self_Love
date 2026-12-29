@@ -9,6 +9,7 @@ import { generateToken } from '@/lib/auth/tokens';
 import { sendVerificationEmail } from '@/lib/email/verification';
 import { env } from '@/lib/env';
 import { enforceRateLimit, getClientIp, RATE_LIMITS } from '@/lib/security/rate-limit';
+import { carriedRedirect } from '@/lib/booking/verify-redirect';
 import { normalizePhone, PHONE_REQUIRED_MESSAGE, PHONE_INVALID_MESSAGE } from '@/lib/validation/phone';
 
 export async function POST(request: Request) {
@@ -20,6 +21,8 @@ export async function POST(request: Request) {
     const body = await request.json();
     // Only extract fields we accept — role, title, clinicName are intentionally ignored
     const { name, email, password, phone } = body;
+    // Optional booking redirect: validated strictly, silently ignored when invalid
+    const redirect = carriedRedirect(body.redirect);
 
     // ── Validation ──────────────────────────────────────────────────────
     if (!name?.trim()) {
@@ -97,6 +100,7 @@ export async function POST(request: Request) {
       email.trim().toLowerCase(),
       name.trim(),
       raw,
+      redirect,
     );
 
     if (!emailResult.success) {

@@ -6,7 +6,11 @@ import { getSession } from '@/lib/auth';
 import { requireRole } from '@/lib/api/auth-guard';
 import { validate } from '@/lib/api/validators/common';
 import { updatePatientSchema } from '@/lib/api/validators/patients';
-import { serverError, notFound, forbidden } from '@/lib/api/errors';
+import { serverError, notFound, forbidden, conflict } from '@/lib/api/errors';
+import {
+  PATIENT_HAS_HISTORY_MESSAGE,
+  deletePatientCascade,
+} from '@/lib/patients/delete-patient';
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -165,6 +169,42 @@ export async function PATCH(
     return NextResponse.json({ patient });
   } catch (error) {
     console.error('[patients] PATCH error:', error);
+    return serverError(error);
+  }
+}
+
+// ─── DELETE /api/patients/[id] ───────────────────────────────────────────────
+// Professional only: delete a patient with NO clinical history (notes,
+// explorations, medical history). Their appointments (any status) and
+// verification tokens are removed with them, atomically.
+export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { id } = await params;
+    const session = await getSession();
+    const auth = requireRole(session, 'professional');
+    if (!('user' in auth)) return auth;
+
+    const [existing] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.id, id), eq(users.role, 'patient')))
+      .limit(1);
+
+    if (!existing) {
+      return notFound('Paciente no encontrado');
+    }
+
+    const result = await deletePatientCascade(id);
+    if (result === 'has_history') {
+      return conflict(PATIENT_HAS_HISTORY_MESSAGE);
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('[patients] DELETE error:', error);
     return serverError(error);
   }
 }

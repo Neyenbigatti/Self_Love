@@ -10,8 +10,7 @@ import { treatmentNameExists } from '@/lib/api/treatment-names';
 import { isTreatmentNameUniqueViolation } from '@/lib/treatments/unique-name-error';
 import { serverError, notFound, forbidden, conflict } from '@/lib/api/errors';
 
-// Appointment statuses that block deleting a treatment type
-const ACTIVE_APPOINTMENT_STATUSES = ['pending', 'confirmed'] as const;
+import { ACTIVE_APPOINTMENT_STATUSES } from '@/lib/treatments/delete-block';
 
 // ─── PATCH /api/treatment-types/[id] ──────────────────────────────────────────
 // Professional only: update own treatment type

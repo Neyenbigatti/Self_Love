@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { INTERNAL_SERVER_ERROR_MESSAGE } from '@/lib/api/errors';
 import { db } from '@/lib/db';
 import { getSession, isEmailVerified } from '@/lib/auth';
 import { getClinicProfessional } from '@/lib/clinic/professional';
@@ -29,6 +30,6 @@ export async function GET() {
   } catch (error) {
     console.error('Session restore error:', error);
     // Unexpected failure (e.g. DB): NOT "logged out". The client keeps its session on 5xx.
-    return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });
+    return NextResponse.json({ error: INTERNAL_SERVER_ERROR_MESSAGE }, { status: 500 });
   }
 }

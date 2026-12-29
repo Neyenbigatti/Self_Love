@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { INTERNAL_SERVER_ERROR_MESSAGE } from '@/lib/api/errors';
 import { randomUUID } from 'node:crypto';
 import { db } from '@/lib/db';
 import { users, verificationTokens } from '@/lib/db/schema';
@@ -81,7 +82,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Forgot password error:', error);
     return NextResponse.json(
-      { error: 'Error interno del servidor' },
+      { error: INTERNAL_SERVER_ERROR_MESSAGE },
       { status: 500 },
     );
   }

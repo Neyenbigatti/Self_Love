@@ -5,6 +5,7 @@ import { siteOrigin } from '@/lib/seo/origin'
 import { getSession } from '@/lib/auth/session'
 import { getPublicTreatments, type PublicTreatment } from '@/lib/landing/catalog'
 import { formatDuration, priceLabel } from '@/lib/landing/format'
+import { hasPrice } from '@/lib/landing/consult'
 import { WhatsAppFab } from '@/components/patient-portal/whatsapp-fab'
 import { BookingPicker } from '@/components/landing/booking-picker'
 import { LandingHeader, type LandingAccount } from '@/components/landing/landing-header'
@@ -48,6 +49,7 @@ export default async function LandingPage() {
     id: t.id,
     name: t.name,
     summary: `${formatDuration(t.durationMinutes)} · ${priceLabel(t.priceCents)}`,
+    needsPriceConsult: !hasPrice(t.priceCents),
   }))
 
   const jsonLd = buildSalonJsonLd({

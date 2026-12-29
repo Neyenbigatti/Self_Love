@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { ConsultPriceLink } from './consult-price-link'
 import { saveBookingSelection } from '@/lib/booking/context'
 import { browserStorage } from '@/lib/booking/pending'
 import {
@@ -29,6 +30,8 @@ export interface PickerTreatment {
   name: string
   /** pre-formatted, e.g. "45 min · $22.000" or "60 min · Consultar" */
   summary: string
+  /** true when the treatment has no price (null/0): shows "Consultar precio" */
+  needsPriceConsult?: boolean
 }
 
 interface BookingPickerProps {
@@ -111,6 +114,9 @@ export function BookingPicker({ treatments }: BookingPickerProps) {
             Pronto vas a poder elegir el tratamiento acá.
           </p>
         )}
+        {treatment?.needsPriceConsult ? (
+          <ConsultPriceLink treatmentName={treatment.name} className="w-fit" />
+        ) : null}
       </div>
 
       <div role="group" aria-labelledby={`${uid}-days`} className="grid gap-1.5">

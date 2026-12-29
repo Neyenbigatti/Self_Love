@@ -283,6 +283,8 @@ async function main() {
   await errEq(TR.updateTreatmentSchema, { duration: -5 }, 'La duración debe ser un número positivo', 'treatment update duration neg');
   await errEq(TR.updateTreatmentSchema, { name: '' }, 'El nombre es obligatorio', 'treatment update name');
   await errEq(TR.updateTreatmentSchema, { price: -1 }, 'El precio no puede ser negativo', 'treatment update price');
+  await okEq(TR.updateTreatmentSchema, { price: null }, { price: null }, 'treatment update price null (clears)');
+  await errEq(TR.createTreatmentSchema, { ...tr, price: null }, 'Expected number, received null', 'treatment create price null unchanged');
 
   // ── regression: wrong-type inputs must produce only the zod 3 type error ──
   const kinds: [unknown, string][] = [[null, 'null'], [5, 'number'], [[], 'array'], [{}, 'object'], [true, 'boolean']];

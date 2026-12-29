@@ -108,7 +108,7 @@ export function ResetPasswordForm({ onSwitchToLogin, onSwitchToForgot }: ResetPa
         <button
           type="button"
           onClick={onSwitchToForgot}
-          className="mt-2 text-sm lg:text-xs text-accent hover:text-accent/80 transition-colors focus-visible:outline-none focus-visible:underline"
+          className="mt-2 text-sm lg:text-xs text-accent hover:text-accent/70 hover:underline cursor-pointer transition-colors duration-150 active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:underline"
         >
           Solicitar un nuevo enlace
         </button>
@@ -132,7 +132,7 @@ export function ResetPasswordForm({ onSwitchToLogin, onSwitchToForgot }: ResetPa
         <Button
           type="button"
           onClick={onSwitchToLogin}
-          className="mt-2 h-11 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+          className="mt-2 h-11 rounded-xl bg-primary text-primary-foreground font-medium"
         >
           Ir a Iniciar Sesión
         </Button>
@@ -222,7 +222,7 @@ export function ResetPasswordForm({ onSwitchToLogin, onSwitchToForgot }: ResetPa
       <Button
         type="submit"
         disabled={isLoading}
-        className="h-11 w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 transition-all duration-200"
+        className="h-11 w-full rounded-xl bg-primary text-primary-foreground font-medium shadow-md shadow-primary/20"
       >
         {isLoading ? (
           <span className="flex items-center gap-2">
@@ -250,7 +250,7 @@ export function ResetPasswordForm({ onSwitchToLogin, onSwitchToForgot }: ResetPa
       <button
         type="button"
         onClick={onSwitchToForgot}
-        className="w-full text-sm text-accent hover:text-accent/80 font-medium transition-colors focus-visible:outline-none focus-visible:underline"
+        className="w-full text-sm text-accent hover:text-accent/70 hover:underline cursor-pointer font-medium transition-colors duration-150 active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:underline"
       >
         Solicitar un nuevo enlace
       </button>

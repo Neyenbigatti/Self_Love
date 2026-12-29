@@ -1,5 +1,6 @@
 "use client";
 
+import { TIME_INPUT_CLASS } from "./time-input-class";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -304,6 +305,7 @@ export function AvailabilityForm({
               <Input
                 id="startTime"
                 type="time"
+ className={TIME_INPUT_CLASS}
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
                 required
@@ -314,6 +316,7 @@ export function AvailabilityForm({
               <Input
                 id="endTime"
                 type="time"
+ className={TIME_INPUT_CLASS}
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
                 required

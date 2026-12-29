@@ -154,7 +154,7 @@ export function WeekView({
                   onClick={() => onAppointmentClick(apt)}
                   title={`${apt.patientName} — ${apt.treatmentType} (${apt.startTime})`}
                   className={cn(
-                    'w-full rounded-lg border-l-4 px-3 py-2 text-left text-sm transition-all hover:shadow-md',
+                    'w-full rounded-lg border-l-4 px-3 py-2 text-left text-sm cursor-pointer transition-all duration-150 hover:shadow-md hover:-translate-y-px hover:brightness-95 dark:hover:brightness-125 hover:ring-2 hover:ring-current/25 active:translate-y-0 active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     getStatusColor(apt.status),
                   )}
                 >
@@ -273,7 +273,7 @@ export function WeekView({
                       onClick={() => onAppointmentClick(apt)}
                       title={`${apt.patientName} — ${apt.treatmentType} (${apt.startTime})`}
                       className={cn(
-                        "absolute left-1 right-1 rounded-md border-l-2 text-left text-xs overflow-hidden transition-all hover:shadow-md",
+                        "absolute left-1 right-1 rounded-md border-l-2 text-left text-xs overflow-hidden hover:z-10 cursor-pointer transition-all duration-150 hover:shadow-md hover:-translate-y-px hover:brightness-95 dark:hover:brightness-125 hover:ring-2 hover:ring-current/25 active:translate-y-0 active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         getStatusColor(apt.status),
                         isShort ? "px-1.5 py-0.5" : "px-2 py-1"
                       )}

@@ -163,7 +163,7 @@ export function DepositPaymentCard({ patientName, appointment }: DepositPaymentC
       )}
 
       <div className="space-y-2">
-        <Button asChild className="w-full bg-brand-rose text-[#6B3B3B] hover:bg-brand-rose/90">
+        <Button asChild className="w-full bg-brand-rose text-[#6B3B3B] hover:bg-brand-rose hover:ring-4 hover:ring-brand-rose-dark/50 hover:shadow-lg hover:shadow-brand-rose-dark/40">
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
             <MessageCircle className="mr-2 size-4" />
             Enviar comprobante por WhatsApp

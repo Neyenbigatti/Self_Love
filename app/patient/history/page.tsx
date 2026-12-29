@@ -144,7 +144,7 @@ export default function PatientHistoryPage() {
           <p className="mb-4 text-sm text-muted-foreground">{error}</p>
           <button
             onClick={loadAppointments}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-rose px-4 py-2 text-sm font-medium text-[#6B3B3B] transition-colors hover:bg-brand-rose/90"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-rose px-4 py-2 text-sm font-medium text-[#6B3B3B] cursor-pointer transition-all hover:-translate-y-px hover:ring-4 hover:ring-brand-rose-dark/50 hover:shadow-lg hover:shadow-brand-rose-dark/40 active:scale-[0.97] motion-reduce:transform-none"
           >
             <Loader2 className="size-4" />
             Reintentar

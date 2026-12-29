@@ -69,7 +69,7 @@ export function PatientList({
               key={patient.id}
               onClick={() => onSelectPatient(patient)}
               className={cn(
-                "flex items-start gap-4 p-4 text-left transition-colors hover:bg-muted/50 border-b border-border",
+                "flex items-start gap-4 p-4 text-left cursor-pointer transition-colors motion-reduce:transition-none hover:bg-muted/60 hover:shadow-[inset_3px_0_0_var(--color-primary)] active:bg-muted focus-visible:outline-none focus-visible:bg-muted/70 border-b border-border",
                 selectedPatient?.id === patient.id && "bg-muted"
               )}
             >

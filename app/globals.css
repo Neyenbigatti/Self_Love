@@ -161,4 +161,26 @@
   body {
     @apply bg-background text-foreground;
   }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  button:disabled,
+  [role='button'][aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button,
+    a,
+    [role='button'] {
+      transition-duration: 0.01ms !important;
+    }
+    :is(button, a, [role='button']):is(:hover, :active) {
+      translate: none !important;
+      scale: none !important;
+    }
+  }
 }

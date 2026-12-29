@@ -85,7 +85,7 @@ export function PatientSidebar({ isOpen = false, onClose }: PatientSidebarProps)
                   "flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
                   active
                     ? "bg-brand-rose-light text-brand-rose-dark"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                    : "text-muted-foreground hover:bg-accent/20 hover:text-foreground",
                 )}
               >
                 <Icon className="size-4 shrink-0" />
@@ -120,7 +120,7 @@ export function PatientSidebar({ isOpen = false, onClose }: PatientSidebarProps)
         <div className="border-t border-brand-warm-border p-4">
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-muted-foreground cursor-pointer transition-colors duration-150 hover:bg-accent/20 hover:text-foreground active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             <LogOut className="size-4 shrink-0" />
             Cerrar Sesión

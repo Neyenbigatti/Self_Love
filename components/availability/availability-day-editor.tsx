@@ -1,5 +1,6 @@
 "use client";
 
+import { TIME_INPUT_CLASS } from "./time-input-class";
 import { useEffect, useState } from "react";
 import { Ban, Coffee, Loader2, Plus, Trash2 } from "lucide-react";
 import type { AvailabilityRule } from "@/app/dashboard/types";
@@ -245,6 +246,7 @@ export function AvailabilityDayEditor({
                 <div className="grid grid-cols-2 gap-2">
                   <Input
                     type="time"
+ className={TIME_INPUT_CLASS}
                     value={d.startTime}
                     onChange={(e) =>
                       update(d.uid, { startTime: e.target.value })
@@ -253,6 +255,7 @@ export function AvailabilityDayEditor({
                   />
                   <Input
                     type="time"
+ className={TIME_INPUT_CLASS}
                     value={d.endTime}
                     onChange={(e) => update(d.uid, { endTime: e.target.value })}
                     aria-label="Hora de fin"

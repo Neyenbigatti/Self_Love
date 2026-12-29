@@ -95,7 +95,7 @@ export function AuthCard({ initialToken, verification }: AuthCardProps) {
                 "flex-1 py-4 text-sm font-medium transition-all duration-200",
                 mode === "login"
                   ? "text-foreground bg-background/50"
-                  : "text-muted-foreground hover:text-foreground hover:bg-background/30",
+                  : "text-muted-foreground hover:text-foreground hover:bg-background/60 cursor-pointer transition-colors active:scale-[0.98] motion-reduce:transform-none",
               )}
             >
               Iniciar Sesión
@@ -106,7 +106,7 @@ export function AuthCard({ initialToken, verification }: AuthCardProps) {
                 "flex-1 py-4 text-sm font-medium transition-all duration-200",
                 mode === "register"
                   ? "text-foreground bg-background/50"
-                  : "text-muted-foreground hover:text-foreground hover:bg-background/30",
+                  : "text-muted-foreground hover:text-foreground hover:bg-background/60 cursor-pointer transition-colors active:scale-[0.98] motion-reduce:transform-none",
               )}
             >
               Crear Cuenta
@@ -168,11 +168,11 @@ export function AuthCard({ initialToken, verification }: AuthCardProps) {
       {mode !== "reset" && (
         <p className="text-center text-sm lg:text-xs text-muted-foreground mt-6">
           Al continuar, aceptás nuestros{" "}
-          <a href="#" className="underline hover:text-foreground transition-colors">
+          <a href="#" className="underline cursor-pointer hover:text-foreground hover:decoration-2 transition-colors">
             Términos de Servicio
           </a>{" "}
           y nuestra{" "}
-          <a href="#" className="underline hover:text-foreground transition-colors">
+          <a href="#" className="underline cursor-pointer hover:text-foreground hover:decoration-2 transition-colors">
             Política de Privacidad
           </a>
         </p>

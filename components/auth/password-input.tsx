@@ -25,7 +25,7 @@ function PasswordInput({ className, disabled, ...props }: PasswordInputProps) {
         disabled={disabled}
         aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
         aria-pressed={visible}
-        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-muted-foreground cursor-pointer transition-colors hover:bg-accent/20 hover:text-foreground active:scale-95 motion-reduce:transform-none focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
       >
         {visible ? (
           <EyeOff className="size-4" aria-hidden="true" />

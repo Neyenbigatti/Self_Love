@@ -68,7 +68,7 @@ export function MiniCalendar({ selectedDate, onDateSelect, appointments }: MiniC
               {selectedDayAppointments.map((apt) => (
                 <div
                   key={apt.id}
-                  className="flex items-start gap-3 p-2 rounded-md hover:bg-muted/50 transition-colors cursor-pointer"
+                  className="flex items-start gap-3 p-2 rounded-md hover:bg-muted/70 hover:ring-1 hover:ring-primary/30 transition-all motion-reduce:transition-none cursor-pointer"
                 >
                   <Avatar className="size-8">
                     <AvatarImage src={apt.patientAvatar} alt={apt.patientName} />

@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 import { users, verificationTokens } from '@/lib/db/schema';
 import { verifyTokenInDb } from '@/lib/auth/tokens';
 import { hashPassword } from '@/lib/auth';
-import { badRequest } from '@/lib/api/errors';
+import { badRequest, INTERNAL_SERVER_ERROR_MESSAGE } from '@/lib/api/errors';
 
 /**
  * libsql's local (file:) client opens a fresh connection per transaction with
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Reset password error:', error);
     return NextResponse.json(
-      { error: 'Error interno del servidor' },
+      { error: INTERNAL_SERVER_ERROR_MESSAGE },
       { status: 500 },
     );
   }

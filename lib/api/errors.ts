@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+export const INTERNAL_SERVER_ERROR_MESSAGE = 'Error interno del servidor';
+
 export function badRequest(message: string) {
   return NextResponse.json({ error: message }, { status: 400 });
 }
@@ -22,5 +24,5 @@ export function conflict(message: string) {
 
 export function serverError(error: unknown) {
   console.error('[api] Server error:', error);
-  return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });
+  return NextResponse.json({ error: INTERNAL_SERVER_ERROR_MESSAGE }, { status: 500 });
 }

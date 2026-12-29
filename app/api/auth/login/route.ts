@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { INTERNAL_SERVER_ERROR_MESSAGE } from '@/lib/api/errors';
 import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
@@ -94,7 +95,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Login error:', error);
     return NextResponse.json(
-      { error: 'Error interno del servidor' },
+      { error: INTERNAL_SERVER_ERROR_MESSAGE },
       { status: 500 },
     );
   }

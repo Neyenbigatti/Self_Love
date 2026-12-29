@@ -6,12 +6,20 @@ import {
   useState,
   useEffect,
   useCallback,
+  useRef,
   type ReactNode,
 } from 'react';
 import { usePathname } from 'next/navigation';
 import { shouldResetLoggingOut } from '@/lib/auth/protected-redirect';
 import { interpretMeResponse, type MeResult } from '@/lib/auth/me-response';
 import { restoreSessionWithRetry } from '@/lib/auth/restore-session';
+import {
+  AUTH_CHANNEL_NAME,
+  AUTH_STORAGE_KEY,
+  decideCrossTabAction,
+  encodeAuthMessage,
+  type AuthMessageType,
+} from '@/lib/auth/cross-tab';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -57,6 +65,8 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   /** True from logout start until next login; layouts must not redirect to /login meanwhile. */
   isLoggingOut: boolean;
+  /** Increments each time another tab logged in and this tab picked up the new session. */
+  externalLoginCount: number;
 }
 
 // ─── Context ──────────────────────────────────────────────────────────────────
@@ -74,6 +84,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [professional, setProfessional] = useState<ClinicProfessionalInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const [externalLoginCount, setExternalLoginCount] = useState(0);
+  const tabIdRef = useRef<string>('');
+  const channelRef = useRef<BroadcastChannel | null>(null);
 
   const pathname = usePathname();
 
@@ -115,6 +129,68 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     applyMe(result);
   }, [applyMe]);
 
+  const broadcast = useCallback((type: AuthMessageType) => {
+    if (typeof window === 'undefined' || !tabIdRef.current) return;
+    const payload = encodeAuthMessage(type, tabIdRef.current, Date.now());
+    try {
+      if (channelRef.current) {
+        channelRef.current.postMessage(payload);
+      } else {
+        // Fallback: 'storage' events fire in the OTHER tabs only.
+        window.localStorage.setItem(AUTH_STORAGE_KEY, payload);
+        window.localStorage.removeItem(AUTH_STORAGE_KEY);
+      }
+    } catch {
+      // Best effort only.
+    }
+  }, []);
+
+  // Listen for login/logout done in other tabs. Uses fetchMe/applyMe directly,
+  // so handling a message never re-broadcasts.
+  useEffect(() => {
+    tabIdRef.current =
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    let cancelled = false;
+
+    const handle = (raw: unknown) => {
+      const action = decideCrossTabAction(raw, tabIdRef.current);
+      if (action.kind === 'ignore') return;
+      fetchMe()
+        .then((result) => {
+          if (cancelled) return;
+          applyMe(result);
+          if (result.kind === 'session' && action.leaveAuthPages) {
+            setExternalLoginCount((n) => n + 1);
+          }
+        })
+        .catch(() => {});
+    };
+
+    let channel: BroadcastChannel | null = null;
+    let onStorage: ((e: StorageEvent) => void) | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel(AUTH_CHANNEL_NAME);
+      channel.onmessage = (e) => handle(e.data);
+      channelRef.current = channel;
+    } else {
+      onStorage = (e) => {
+        if (e.key === AUTH_STORAGE_KEY && e.newValue) handle(e.newValue);
+      };
+      window.addEventListener('storage', onStorage);
+    }
+
+    return () => {
+      cancelled = true;
+      if (channel) {
+        channel.close();
+        channelRef.current = null;
+      }
+      if (onStorage) window.removeEventListener('storage', onStorage);
+    };
+  }, [applyMe]);
+
   const login = useCallback(
     async (email: string, password: string): Promise<AuthUser> => {
       const res = await fetch('/api/auth/login', {
@@ -131,9 +207,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setIsLoggingOut(false);
       setUser(data.user);
+      broadcast('login');
       return data.user;
     },
-    [],
+    [broadcast],
   );
 
   const register = useCallback(
@@ -161,10 +238,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoggingOut(true);
     setUser(null);
     setProfessional(null);
-  }, []);
+    broadcast('logout');
+  }, [broadcast]);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, professional, refreshSession, login, register, logout, isLoggingOut }}>
+    <AuthContext.Provider value={{ user, isLoading, professional, refreshSession, login, register, logout, isLoggingOut, externalLoginCount }}>
       {children}
     </AuthContext.Provider>
   );

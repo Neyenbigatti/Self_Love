@@ -28,7 +28,7 @@ export default function AuthPage() {
 }
 
 function AuthPageContent() {
-  const { user, isLoading } = useAuth()
+  const { user, isLoading, externalLoginCount } = useAuth()
   const router = useRouter()
   const params = useSearchParams()
   const verification = useVerificationNotice()
@@ -38,15 +38,22 @@ function AuthPageContent() {
   // the register → verify email → login round-trip.
   // Only for visitors who arrive already logged in: a login done in this page
   // is routed by LoginForm itself (both consuming the pending entry would race).
+  // A login detected from ANOTHER tab (externalLoginCount bump) also counts as
+  // "arrived already logged in": this tab did not route it itself.
   const sawAnonymous = useRef(false)
+  const handledExternal = useRef(externalLoginCount)
   useEffect(() => {
     if (!isLoading && !user) sawAnonymous.current = true
+    if (externalLoginCount !== handledExternal.current) {
+      handledExternal.current = externalLoginCount
+      sawAnonymous.current = false
+    }
     if (!isLoading && user && !sawAnonymous.current) {
       const explicit = params.get('redirect')
       const pending = consumePendingRedirect(browserStorage(), user.role, Date.now())
       router.replace(resolveRedirect(explicit ?? pending, user.role))
     }
-  }, [user, isLoading, router, params])
+  }, [user, isLoading, externalLoginCount, router, params])
 
   // Show loading while checking session (avoids flash)
   if (isLoading) {

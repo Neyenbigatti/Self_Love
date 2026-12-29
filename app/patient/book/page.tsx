@@ -11,6 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/lib/auth-context'
+import { ConsultPriceLink } from '@/components/landing/consult-price-link'
+import { hasPrice } from '@/lib/landing/consult'
 import { DepositPaymentCard } from '@/components/patient-portal/deposit-payment-card'
 import { BookingCalendar } from '@/components/patient-portal/booking-calendar'
 import {
@@ -470,12 +472,17 @@ export default function BookAppointmentPage() {
                         {treatment.duration} min
                       </span>
                     </div>
-                    {treatment.price !== null && treatment.price > 0 && (
+                    {hasPrice(treatment.price) && (
                       <Badge variant="secondary" className="text-sm lg:text-xs">
                         {formatPrice(treatment.price)}
                       </Badge>
                     )}
                   </CardContent>
+                  {!hasPrice(treatment.price) && (
+                    <CardContent className="pt-0" onClick={(e) => e.stopPropagation()}>
+                      <ConsultPriceLink treatmentName={treatment.name} />
+                    </CardContent>
+                  )}
                 </Card>
               ))}
             </div>
@@ -528,6 +535,9 @@ export default function BookAppointmentPage() {
                     <> &middot; {formatPrice(selectedTreatment.price)}</>
                   )}
                 </p>
+                {!hasPrice(selectedTreatment.price) && (
+                  <ConsultPriceLink treatmentName={selectedTreatment.name} className="mt-3" />
+                )}
               </div>
 
               {/* Professional */}

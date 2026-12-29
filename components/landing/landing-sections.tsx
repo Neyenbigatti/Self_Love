@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import type { PublicTreatment } from '@/lib/landing/catalog'
 import { formatDuration, formatPriceArs } from '@/lib/landing/format'
+import { hasPrice } from '@/lib/landing/consult'
+import { ConsultPriceLink } from './consult-price-link'
 import { BrandMark } from './landing-header'
 import { ADDRESS, BOOK_LOGIN_HREF, BRAND_NAME, WHATSAPP_DISPLAY } from './constants'
 
@@ -61,7 +63,11 @@ export function TreatmentCatalog({ treatments }: { treatments: PublicTreatment[]
                 </div>
                 <div className="flex items-baseline justify-between border-t border-dashed border-brand-warm-border pt-3">
                   <span className="text-muted-foreground">{formatDuration(t.durationMinutes)}</span>
-                  <b className="text-lg tabular-nums">{formatPriceArs(t.priceCents) ?? 'Consultar'}</b>
+                  {hasPrice(t.priceCents) ? (
+                    <b className="text-lg tabular-nums">{formatPriceArs(t.priceCents)}</b>
+                  ) : (
+                    <ConsultPriceLink treatmentName={t.name} className="min-h-0" />
+                  )}
                 </div>
               </li>
             ))}

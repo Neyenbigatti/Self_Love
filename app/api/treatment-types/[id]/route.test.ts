@@ -240,6 +240,20 @@ async function main() {
     assert(status === 500, `→ 500 (got ${status})`);
   }
 
+  console.log('\nS1 PATCH price null clears, 0/omitted/negative behave');
+  {
+    const priceOf = async (id: string) => (await db.select().from(treatmentTypes).where(eq(treatmentTypes.id, id)))[0]?.price;
+    const id = await make([]);
+    const keep = await patch(id, { duration: 40 });
+    assert(keep.status === 200 && (await priceOf(id)) === 1000, 'omitted price keeps stored price');
+    const neg = await patch(id, { price: -1 });
+    assert(neg.status === 400 && (await priceOf(id)) === 1000, 'negative rejected, price unchanged');
+    const res = await patch(id, { price: null });
+    assert(res.status === 200, `null → 200 (got ${res.status})`);
+    assert((await res.json()).treatmentType.price === null, 'response price null');
+    assert((await priceOf(id)) === null, 'stored price cleared to null');
+  }
+
   console.error = origError;
   finish();
 }

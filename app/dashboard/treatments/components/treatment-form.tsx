@@ -6,7 +6,7 @@ import {
   TREATMENT_SAVE_FALLBACK,
 } from "@/lib/treatments/form-error";
 import { durationError } from "@/lib/treatments/duration";
-import { priceError } from "@/lib/treatments/price";
+import { priceError, priceForRequest } from "@/lib/treatments/price";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -95,7 +95,7 @@ export function TreatmentForm({
         name: name.trim(),
         duration: Number(duration),
         description: description.trim() || undefined,
-        price: price ? Number(price) : undefined,
+        price: priceForRequest(price, isEditing),
         category: category.trim() || undefined,
       };
 
@@ -211,6 +211,9 @@ export function TreatmentForm({
               onChange={(e) => setPrice(e.target.value)}
               placeholder="Ej: 5000 → $50.00"
             />
+            <p className="text-sm lg:text-xs text-muted-foreground">
+              {"Vacío o 0: se muestra 'Consultar'"}
+            </p>
             {price && !isNaN(Number(price)) && Number(price) > 0 && (
               <p className="text-sm lg:text-xs text-muted-foreground">
                 Mostrará: ${(Number(price) / 100).toFixed(2)}

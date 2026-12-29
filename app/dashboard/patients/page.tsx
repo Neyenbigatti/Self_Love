@@ -2,12 +2,13 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { UserCircle, Loader2, ArrowLeft } from "lucide-react";
+import { UserCircle, Loader2, ArrowLeft, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PatientList } from "@/components/patients/patient-list";
 import { PatientDetail } from "@/components/patients/patient-detail";
 import { PatientDialog } from "@/components/patients/patient-dialog";
+import { PatientDeleteDialog } from "@/components/dashboard/patient-delete-dialog";
 import type { Patient } from "@/lib/types";
 import { parseDbTimestamp, parseLocalDate } from "@/lib/date-utils";
 
@@ -54,6 +55,7 @@ export default function PatientsPage() {
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   // Fetch state
   const [loading, setLoading] = useState(true);
@@ -136,6 +138,12 @@ export default function PatientsPage() {
         treatments: prev.treatments,
       };
     });
+  };
+
+  const handlePatientDeleted = () => {
+    // Leave the deleted patient's view and refresh the list from the API.
+    setSelectedPatient(null);
+    setReloadKey((k) => k + 1);
   };
 
   const router = useRouter();
@@ -288,15 +296,26 @@ export default function PatientsPage() {
       >
         {selectedPatient ? (
           <>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSelectedPatient(null)}
-              className="mb-3 -ml-2 lg:hidden"
-            >
-              <ArrowLeft data-icon="inline-start" />
-              Volver
-            </Button>
+            <div className="mb-3 flex items-center justify-between">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSelectedPatient(null)}
+                className="-ml-2 lg:hidden"
+              >
+                <ArrowLeft data-icon="inline-start" />
+                Volver
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setDeleteOpen(true)}
+                className="ml-auto text-destructive hover:text-destructive"
+              >
+                <Trash2 data-icon="inline-start" />
+                Eliminar paciente
+              </Button>
+            </div>
             <PatientDetail
               patient={selectedPatient}
               onEdit={handleEditPatient}
@@ -316,6 +335,16 @@ export default function PatientsPage() {
           </div>
         )}
       </div>
+
+      {selectedPatient && (
+        <PatientDeleteDialog
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          patientId={selectedPatient.id}
+          patientName={selectedPatient.name}
+          onDeleted={handlePatientDeleted}
+        />
+      )}
 
       <PatientDialog
         open={dialogOpen}

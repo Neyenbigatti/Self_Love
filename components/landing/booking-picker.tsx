@@ -135,7 +135,8 @@ export function BookingPicker({ treatments }: BookingPickerProps) {
                   aria-pressed={i === dayIdx}
                   aria-label={d.longLabel}
                   onClick={() => {
-                    setDayIdx(i)
+                    // Toggle: tapping the open day again collapses it.
+                    setDayIdx(i === dayIdx ? null : i)
                     setTime(null)
                   }}
                   className={cn(

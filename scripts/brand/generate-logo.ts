@@ -3,7 +3,9 @@
  * Source: public/brand/Logo_Cosmetologialu.jpeg (calla lily + "LU" mark in sage green,
  * "Lucía Uncal" script in dusty pink below it).
  * Outputs (public/brand): logo-mark.png; (public): icon-light-32x32.png,
- * icon-dark-32x32.png, apple-icon.png.
+ * icon-dark-32x32.png, apple-icon.png, icon-192x192.png (opaque cream, for Google
+ * search favicon: square, multiple of 48px); (app): favicon.ico (PNG-embedded
+ * 16/32/48 ICO, served at /favicon.ico by the Next.js file convention).
  * Run: npx tsx scripts/brand/generate-logo.ts
  *
  * The mark's bounding box is detected from pixel data: non-white pixels are
@@ -12,6 +14,7 @@
  */
 import sharp, { type Color } from 'sharp'
 import path from 'node:path'
+import { writeFileSync } from 'node:fs'
 
 const root = path.resolve(__dirname, '..', '..')
 const SRC = path.join(root, 'public/brand/Logo_Cosmetologialu.jpeg')
@@ -107,7 +110,36 @@ async function main() {
     path.join(root, 'public/apple-icon.png'),
   )
 
-  for (const f of ['public/brand/logo-mark.png', 'public/icon-light-32x32.png', 'public/icon-dark-32x32.png', 'public/apple-icon.png']) {
+  // Opaque favicons (cream background, no transparency)
+  const cream = { r: 250, g: 248, b: 245, alpha: 1 }
+  await (await square(192, 150, cream)).flatten({ background: cream }).toFile(
+    path.join(root, 'public/icon-192x192.png'),
+  )
+  const icoSizes = [16, 32, 48]
+  const icoPngs = await Promise.all(
+    icoSizes.map(async (s) =>
+      (await square(s, Math.round(s * 0.84), cream)).flatten({ background: cream }).toBuffer(),
+    ),
+  )
+  const header = Buffer.alloc(6)
+  header.writeUInt16LE(0, 0) // reserved
+  header.writeUInt16LE(1, 2) // type: icon
+  header.writeUInt16LE(icoSizes.length, 4)
+  let offset = 6 + 16 * icoSizes.length
+  const entries = icoSizes.map((s, i) => {
+    const e = Buffer.alloc(16)
+    e[0] = s
+    e[1] = s
+    e.writeUInt16LE(1, 4) // planes
+    e.writeUInt16LE(32, 6) // bpp
+    e.writeUInt32LE(icoPngs[i].length, 8)
+    e.writeUInt32LE(offset, 12)
+    offset += icoPngs[i].length
+    return e
+  })
+  writeFileSync(path.join(root, 'app/favicon.ico'), Buffer.concat([header, ...entries, ...icoPngs]))
+
+  for (const f of ['public/brand/logo-mark.png', 'public/icon-light-32x32.png', 'public/icon-dark-32x32.png', 'public/apple-icon.png', 'public/icon-192x192.png']) {
     const m = await sharp(path.join(root, f)).metadata()
     console.log(f, m.width + 'x' + m.height)
   }
